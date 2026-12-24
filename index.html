@@ -4742,60 +4742,68 @@ function lbl(s){return s>=90?'Excellent':(s>=70?'Very good':(s>=50?'Good':'Weak'
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 /* Short suggestions only, one per level, ordered Good → Very good → Excellent */
 function core(t){return (t||'').trim().replace(/[؟?.!،,:]+$/,'');}
-/* Suggestion builders: each produces a STRONGER REPHRASING of the user's title —
-   keeps the user's key noun/phrase intact, rewrites with a motivational frame (not a prepend/append). */
-/* Elevated vocabulary: literary, formal, strong — no numbers anywhere */
-var GOOD_VARIANTS=[
-  function(t){return 'جوهر '+t;},
-  function(t){return 'أثر '+t;},
-  function(t){return 'رحلة '+t;},
-  function(t){return 'فنّ '+t;},
-  function(t){return 'مسيرة '+t;},
-  function(t){return 'روح '+t;},
-  function(t){return 'قوة '+t;}
-];
-var VGOOD_VARIANTS=[
-  function(t){return 'اصنع '+t+' في حياتك';},
-  function(t){return 'ابدأ '+t+' اليوم';},
-  function(t){return 'ثق بـ'+t+' اليوم';},
-  function(t){return 'اصنع '+t+' من ذاتك';},
-  function(t){return 'قرّر '+t+' اليوم';},
-  function(t){return 'غيّر '+t+' في حياتك';}
-];
-var EXC_VARIANTS=[
-  function(t){return 'اصنع '+t+' بقوة إرادتك';},
-  function(t){return 'ابدأ '+t+' غيّر حياتك';},
-  function(t){return 'ابدأ '+t+' حرّر ذاتك';},
-  function(t){return 'اصنع '+t+' حرّر إرادتك';},
-  function(t){return 'قرّر '+t+' غيّر حياتك';},
-  function(t){return 'ابدأ '+t+' ثق بنفسك';},
-  function(t){return 'اصنع '+t+' ثق بذاتك';},
-  function(t){return 'اصنع '+t+' اصبر في حياتك';}
-];
-var TPL=[];  /* legacy, no longer used */
-function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
-function sugg(t){var base=core(t),me=t.trim(),out=[],seen={};seen[me]=1;
-  function pickTier(pool,targetMin,targetMax,fallbackAccept){
-    var shuffled=pool.map(function(f){return[Math.random(),f];}).sort(function(a,b){return a[0]-b[0];}).map(function(x){return x[1];});
-    var best=null;
-    for(var i=0;i<shuffled.length;i++){
-      var s=shuffled[i](base);
-      if(seen[s])continue;
-      if(s.length>40||s.split(/\s+/).length>8)continue;
-      var sc=_scorePodTitle(s).score;
-      if(sc>=targetMin&&sc<=targetMax){seen[s]=1;return {t:s,sc:sc};}
-      if(fallbackAccept&&fallbackAccept(sc)&&(!best||Math.abs(sc-(targetMin+targetMax)/2)<Math.abs(best.sc-(targetMin+targetMax)/2))){best={t:s,sc:sc};}
+/* Literary book-title builders: 2-3 word, elevated Arabic, no numbers, no clichés.
+   Each takes the user's full input as `n` and returns an alternative that reads like a book title. */
+function _buildLitSuggs(n){
+  n=(n||'').trim();
+  var na=/^ال/.test(n)?n:'ال'+n.replace(/^(ب|ل|و|ف|ك)/,'');
+  return [
+    // 2-word (noble noun + user's theme)
+    'أسرار '+na, 'جوهر '+na, 'شرارة '+na, 'ميلاد '+na,
+    'ميزان '+na, 'بوابة '+na, 'نور '+na, 'فجر '+na,
+    'صدى '+na, 'أفق '+na, 'رحلة '+na, 'فنّ '+na,
+    'مرآة '+na, 'ينبوع '+na, 'وهج '+na, 'ومضة '+na,
+    'مخاض '+na, 'ولادة '+na, 'مسيرة '+na, 'روح '+na,
+    // 3-word (dense, book-like)
+    'أسرار جوهر '+na, 'بوابة نور '+na,
+    'شرارة ميلاد '+na, 'فجر جديد لـ'+na,
+    'أفق جوهر '+na, 'نداء جوهر '+na,
+    'ميزان جوهر '+na, 'مرآة روح '+na
+  ];
+}
+function sugg(t){
+  var me=(t||'').trim().replace(/[؟?.!،,:]+$/,'');
+  if(!me)return[];
+  /* Collect every title already used across the platform to prevent duplicates */
+  var USED={};
+  function _n(x){return (x||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/\s+/g,' ');}
+  try{(podEpisodes||[]).forEach(function(p){if(p&&p.title)USED[_n(p.title)]=1;});}catch(e){}
+  try{if(typeof videos!=='undefined'&&Array.isArray(videos))videos.forEach(function(v){if(v&&v.title)USED[_n(v.title)]=1;});}catch(e){}
+  USED[_n(me)]=1;
+  var cands=_buildLitSuggs(me);
+  var seen={};
+  var scored=[];
+  cands.forEach(function(c){
+    c=c.replace(/\s+/g,' ').trim();
+    var k=_n(c);
+    if(seen[k]||USED[k])return;
+    seen[k]=1;
+    var lead=c.split(/\s+/)[0];
+    var sc=_scorePodTitle(c).score;
+    scored.push({t:c,sc:sc,lead:lead});
+  });
+  scored.sort(function(){return Math.random()-0.5;});
+  var usedLeads={};
+  function pickRange(min,max){
+    for(var i=0;i<scored.length;i++){
+      if(scored[i]._used||usedLeads[scored[i].lead])continue;
+      if(scored[i].sc>=min&&scored[i].sc<=max){scored[i]._used=true;usedLeads[scored[i].lead]=1;return scored[i];}
     }
-    if(best&&!seen[best.t]){seen[best.t]=1;return best;}
     return null;
   }
-  var good=pickTier(GOOD_VARIANTS,50,69,function(sc){return sc>=40&&sc<70;});
-  if(good)out.push(good);
-  var vg=pickTier(VGOOD_VARIANTS,70,89,function(sc){return sc>=60&&sc<90;});
-  if(vg)out.push(vg);
-  var exc=pickTier(EXC_VARIANTS,90,100,function(sc){return sc>=80;});
-  if(exc)out.push(exc);
-  return out;}
+  var out=[];
+  var good=pickRange(50,69); if(good)out.push(good);
+  var vg=pickRange(70,89);   if(vg)out.push(vg);
+  var exc=pickRange(90,100); if(exc)out.push(exc);
+  if(out.length<3){
+    scored.filter(function(x){return !x._used&&!usedLeads[x.lead];}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;usedLeads[x.lead]=1;out.push(x);});
+  }
+  if(out.length<3){
+    scored.filter(function(x){return !x._used;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;out.push(x);});
+  }
+  out.sort(function(a,b){return a.sc-b.sc;});
+  return out;
+}
 var box,inp,timer;
 function draw(){var v=(inp.value||'').trim();if(!v){box.style.display='none';return;}
   var ev;try{ev=_scorePodTitle(v);}catch(e){return;}var sc=ev.score||0;
