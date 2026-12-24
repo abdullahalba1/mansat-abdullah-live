@@ -4774,11 +4774,13 @@ function _buildLitSuggs(n){
 function sugg(t){
   var me=(t||'').trim().replace(/[؟?.!،,:]+$/,'');
   if(!me)return[];
-  /* Collect every title already used across the platform to prevent duplicates */
+  /* Collect every title already used across the platform — read DIRECTLY from localStorage so cross-script scope isn't an issue */
   var USED={};
   function _n(x){return (x||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/\s+/g,' ');}
-  try{(podEpisodes||[]).forEach(function(p){if(p&&p.title)USED[_n(p.title)]=1;});}catch(e){}
-  try{if(typeof videos!=='undefined'&&Array.isArray(videos))videos.forEach(function(v){if(v&&v.title)USED[_n(v.title)]=1;});}catch(e){}
+  try{var pd=JSON.parse(localStorage.getItem('atyaf_pod')||'[]');pd.forEach(function(p){if(p&&p.title)USED[_n(p.title)]=1;});}catch(e){}
+  try{var vd=JSON.parse(localStorage.getItem('atyaf_videos')||'[]');vd.forEach(function(v){if(v&&v.title)USED[_n(v.title)]=1;});}catch(e){}
+  /* Also persist any suggestion the user has previously SELECTED/APPLIED so it never comes back */
+  try{var picked=JSON.parse(localStorage.getItem('atyaf_pod_picked')||'[]');picked.forEach(function(x){if(x)USED[_n(x)]=1;});}catch(e){}
   USED[_n(me)]=1;
   var cands=_buildLitSuggs(me);
   var seen={};
@@ -4848,7 +4850,7 @@ function boot(){inp=document.getElementById('podTitle');if(!inp||document.getEle
   box=document.createElement('div');box.id='qPodLive';var grid=inp.parentElement;grid.parentElement.appendChild(box);
   inp.addEventListener('input',function(){clearTimeout(timer);timer=setTimeout(draw,120);});
   box.addEventListener('mousedown',function(e){e.preventDefault();});
-  box.addEventListener('click',function(e){var b=e.target.closest('.ql-s');if(b){inp.value=b.getAttribute('data-t');draw();inp.focus();return;}if(e.target.closest('.ql-more'))draw();});
+  box.addEventListener('click',function(e){var b=e.target.closest('.ql-s');if(b){var picked=b.getAttribute('data-t');inp.value=picked;/* remember this pick so it won't be re-suggested */try{var arr=JSON.parse(localStorage.getItem('atyaf_pod_picked')||'[]');if(arr.indexOf(picked)<0){arr.push(picked);if(arr.length>200)arr=arr.slice(-200);localStorage.setItem('atyaf_pod_picked',JSON.stringify(arr));}}catch(x){}draw();inp.focus();return;}if(e.target.closest('.ql-more'))draw();});
   var oA=window.addPod;if(typeof oA==='function'){window.addPod=function(){var r=oA.apply(this,arguments);setTimeout(draw,0);return r;};try{addPod=window.addPod;}catch(x){}}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
