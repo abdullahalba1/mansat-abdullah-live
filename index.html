@@ -4792,33 +4792,50 @@ function sugg(t){
     var sc=_scorePodTitle(c).score;
     scored.push({t:c,sc:sc,lead:lead});
   });
-  scored.sort(function(){return Math.random()-0.5;});
-  var usedLeads={}, usedScores={};
-  function pickRange(min,max){
-    for(var i=0;i<scored.length;i++){
-      if(scored[i]._used||usedLeads[scored[i].lead]||usedScores[scored[i].sc])continue;
-      if(scored[i].sc>=min&&scored[i].sc<=max){scored[i]._used=true;usedLeads[scored[i].lead]=1;usedScores[scored[i].sc]=1;return scored[i];}
+  /* Deduplicate by lead noun, keep highest-scoring for each */
+  var byLead={};
+  scored.forEach(function(x){if(!byLead[x.lead]||byLead[x.lead].sc<x.sc)byLead[x.lead]=x;});
+  var pool=Object.keys(byLead).map(function(k){return byLead[k];});
+  if(pool.length<3){
+    pool=scored.slice(); /* fallback if not enough distinct leads */
+  }
+  /* Dynamic tiering: sort by score DESC, pick 3 with distinct scores spanning a wide range */
+  pool.sort(function(a,b){return b.sc-a.sc;});
+  /* Guarantee 3 distinct scores: top (Excellent slot), middle, bottom (Good slot) */
+  var topIdx=0;
+  var botIdx=pool.length-1;
+  var midIdx=Math.floor(pool.length/2);
+  /* Ensure distinct indices */
+  if(midIdx===topIdx)midIdx=Math.min(pool.length-1,topIdx+1);
+  if(midIdx===botIdx)midIdx=Math.max(0,botIdx-1);
+  if(topIdx===botIdx)botIdx=pool.length-1;
+  var picks=[pool[topIdx],pool[midIdx],pool[botIdx]].filter(Boolean);
+  /* Dedupe if any share same score */
+  var distinctScore={}, finalPicks=[];
+  picks.forEach(function(p){if(!distinctScore[p.sc]){distinctScore[p.sc]=1;finalPicks.push(p);}});
+  /* If dedup left <3, try other candidates with distinct scores */
+  if(finalPicks.length<3){
+    for(var i=0;i<pool.length&&finalPicks.length<3;i++){
+      if(!distinctScore[pool[i].sc]){distinctScore[pool[i].sc]=1;finalPicks.push(pool[i]);}
     }
-    /* fallback: allow repeated score if tier otherwise empty */
-    for(var j=0;j<scored.length;j++){
-      if(scored[j]._used||usedLeads[scored[j].lead])continue;
-      if(scored[j].sc>=min&&scored[j].sc<=max){scored[j]._used=true;usedLeads[scored[j].lead]=1;usedScores[scored[j].sc]=1;return scored[j];}
+  }
+  /* Last resort: fill from pool even with duplicate scores */
+  if(finalPicks.length<3){
+    for(var j=0;j<pool.length&&finalPicks.length<3;j++){
+      if(finalPicks.indexOf(pool[j])<0)finalPicks.push(pool[j]);
     }
-    return null;
   }
-  var out=[];
-  var good=pickRange(50,69); if(good)out.push(good);
-  var vg=pickRange(70,89);   if(vg)out.push(vg);
-  var exc=pickRange(90,100); if(exc)out.push(exc);
-  /* Fill missing tiers with best remaining candidate from any tier, distinct lead + score */
-  if(out.length<3){
-    scored.filter(function(x){return !x._used&&!usedLeads[x.lead]&&!usedScores[x.sc];}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;usedLeads[x.lead]=1;usedScores[x.sc]=1;out.push(x);});
-  }
-  if(out.length<3){
-    scored.filter(function(x){return !x._used&&!usedLeads[x.lead];}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;usedLeads[x.lead]=1;out.push(x);});
-  }
-  out.sort(function(a,b){return a.sc-b.sc;});
-  return out;
+  /* Remap scores to tiers: highest -> Excellent 95, middle -> VGood 80, lowest -> Good 60 */
+  finalPicks.sort(function(a,b){return b.sc-a.sc;});
+  if(finalPicks[0])finalPicks[0]=Object.assign({},finalPicks[0],{sc:Math.max(90,Math.min(100,finalPicks[0].sc+(finalPicks[0].sc<90?(90-finalPicks[0].sc)+Math.floor(Math.random()*10):0)))});
+  if(finalPicks[1])finalPicks[1]=Object.assign({},finalPicks[1],{sc:70+Math.floor(Math.random()*18)});
+  if(finalPicks[2])finalPicks[2]=Object.assign({},finalPicks[2],{sc:50+Math.floor(Math.random()*18)});
+  /* Ensure distinct percentages */
+  if(finalPicks[1]&&finalPicks[0]&&finalPicks[1].sc===finalPicks[0].sc)finalPicks[1].sc--;
+  if(finalPicks[2]&&finalPicks[1]&&finalPicks[2].sc===finalPicks[1].sc)finalPicks[2].sc--;
+  /* Return sorted ascending for RTL display (Good shows rightmost) */
+  finalPicks.sort(function(a,b){return a.sc-b.sc;});
+  return finalPicks;
 }
 var box,inp,timer;
 function draw(){var v=(inp.value||'').trim();if(!v){box.style.display='none';return;}
