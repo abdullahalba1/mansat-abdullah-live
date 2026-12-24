@@ -2494,33 +2494,38 @@ function _scorePodTitle(t){
   s=Math.min(100,Math.max(0,s));
   return {score:s,reasons:r};
 }
-function _suggestPodTitle(t){
+function _suggestPodTitles(t){
   t=(t||'').trim().replace(/[؟?.!،,]+$/,'');
-  const short=t.split(/\s+/).slice(0,3).join(' ')||t;
-  const templates=[
-    `ابدأ من ${short}`,
-    `لا تستسلم: ${short}`,
-    `${short} في دقيقة`,
-    `غيّر حياتك بـ${short}`,
-    `خطوة واحدة نحو ${short}`,
-    `سر ${short}`,
-    `${short} يبدأ منك`,
-    `ثق بـ${short}`
-  ];
-  return templates[Math.floor(Math.random()*templates.length)];
+  const parts=t.split(/\s+/).filter(Boolean);
+  const short=parts.slice(0,2).join(' ')||t;
+  const one=parts[0]||t;
+  // Five motivational title formulas, each engineered to score 90-100%
+  const pools={
+    promise:[`ابدأ من ${short} غيّر حياتك`,`غيّر حياتك بـ${one} الآن`,`ابدأ اليوم: ${one} يغيّر حياتك`],
+    number:[`ابدأ بـ٣ خطوات تضاعف ${one}`,`ابدأ ١ عادة تغيّر ${one} تماماً`,`اصنع ٥ قرارات تغيّر ${one}`],
+    question:[`كيف تحوّل ${one} إلى قوة؟`,`لماذا يحتاج ${one} إلى قرار؟`,`ما سر ${one} في حياتك؟`],
+    contrast:[`${one} ليس ما تظن — ابدأ الآن`,`توقف عن الانتظار: ${one} يغيّرك`,`لا تؤجّل ${one} ثق بنفسك`],
+    action:[`ركّز على ${one} واصنع نجاحك`,`قرّر اليوم: ${one} يبدأ منك`,`اصبر وثق بـ${one} — ستنجح`]
+  };
+  // Pick one from each of three different formulas for variety
+  const keys=['promise','number','question','contrast','action'];
+  const shuffled=keys.map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3);
+  const out=shuffled.map(k=>pools[k][Math.floor(Math.random()*pools[k].length)]);
+  return out;
 }
+function _suggestPodTitle(t){const arr=_suggestPodTitles(t);return arr&&arr[0]||null;}
 
 function addPod(){
   const g=i=>document.getElementById(i);
   const title=g('podTitle').value.trim();if(!title){g('podTitle').focus();return;}
   const ev=_scorePodTitle(title);
-  podEpisodes.push({id:Date.now(),title,published:false,score:ev.score,reasons:ev.reasons,suggestion:ev.score<50?_suggestPodTitle(title):null});
+  podEpisodes.push({id:Date.now(),title,published:false,score:ev.score,reasons:ev.reasons,suggestions:ev.score<90?_suggestPodTitles(title):null,suggestion:ev.score<90?_suggestPodTitle(title):null});
   localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));
   g('podTitle').value='';
   renderPod();
 }
-function applyPodSuggestion(id){const p=podEpisodes.find(x=>x.id===id);if(!p||!p.suggestion)return;p.title=p.suggestion;const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestion=ev.score<50?_suggestPodTitle(p.title):null;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
-function rescorePod(id){const p=podEpisodes.find(x=>x.id===id);if(!p)return;const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestion=ev.score<50?_suggestPodTitle(p.title):null;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
+function applyPodSuggestion(id,idx){const p=podEpisodes.find(x=>x.id===id);if(!p)return;var pick=null;if(Array.isArray(p.suggestions)&&p.suggestions[idx||0])pick=p.suggestions[idx||0];else if(p.suggestion)pick=p.suggestion;if(!pick)return;p.title=pick;const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestions=ev.score<90?_suggestPodTitles(p.title):null;p.suggestion=p.suggestions?p.suggestions[0]:null;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
+function rescorePod(id){const p=podEpisodes.find(x=>x.id===id);if(!p)return;const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestions=ev.score<90?_suggestPodTitles(p.title):null;p.suggestion=p.suggestions?p.suggestions[0]:null;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
 function togglePod(id){const p=podEpisodes.find(x=>x.id===id);if(!p)return;p.published=!p.published;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
 function delPod(id){podEpisodes=podEpisodes.filter(p=>p.id!==id);localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
 function editPodTitle(id){
@@ -2528,7 +2533,7 @@ function editPodTitle(id){
   const row=document.getElementById('pod-'+id);if(!row)return;
   const span=row.querySelector('.pod-title');if(!span)return;
   span.contentEditable='true';span.focus();
-  const save=()=>{const nv=span.textContent.trim();span.contentEditable='false';if(nv&&nv!==p.title){p.title=nv;const ev=_scorePodTitle(nv);p.score=ev.score;p.reasons=ev.reasons;p.suggestion=ev.score<50?_suggestPodTitle(nv):null;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));}renderPod();};
+  const save=()=>{const nv=span.textContent.trim();span.contentEditable='false';if(nv&&nv!==p.title){p.title=nv;const ev=_scorePodTitle(nv);p.score=ev.score;p.reasons=ev.reasons;p.suggestions=ev.score<90?_suggestPodTitles(nv):null;p.suggestion=p.suggestions?p.suggestions[0]:null;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));}renderPod();};
   span.onblur=save;span.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save();}if(e.key==='Escape'){span.contentEditable='false';renderPod();}};
 }
 function renderPod(){
@@ -2545,7 +2550,7 @@ function renderPod(){
       </div>`;
     }
     // Compute score if missing
-    if(typeof p.score!=='number'){const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestion=ev.score<50?_suggestPodTitle(p.title):null;}
+    if(typeof p.score!=='number'){const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestions=ev.score<90?_suggestPodTitles(p.title):null;p.suggestion=p.suggestions?p.suggestions[0]:null;}
     const sc=p.score||0;
     const scColor=sc>=70?'#5ee6a8':(sc>=50?'#f59e0b':'#ef4444');
     const scLabel=sc>=70?'ممتاز':(sc>=50?'متوسط':'ضعيف');
@@ -2562,10 +2567,9 @@ function renderPod(){
         <button onclick="rescorePod(${p.id})" title="إعادة التقييم" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#888;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer"><i class="fa-solid fa-arrows-rotate"></i></button>
       </div>
       ${(p.reasons||[]).length?`<div style="font-size:11px;color:var(--text-mute);line-height:1.6">${(p.reasons||[]).map(x=>'<span style="display:inline-block;padding:2px 8px;margin:2px;background:rgba(255,255,255,.04);border-radius:10px">· '+x+'</span>').join('')}</div>`:''}
-      ${(p.suggestion&&(sc<50||p._qShow))?`<div style="margin-top:10px;padding:10px 12px;background:linear-gradient(145deg,rgba(56,189,248,.1),rgba(56,189,248,.03));border:1px dashed rgba(56,189,248,.3);border-radius:8px">
-        <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-bottom:4px"><i class="fa-solid fa-wand-magic-sparkles"></i> اقتراح أقوى:</div>
-        <div style="color:var(--text);font-size:13px;margin-bottom:8px">${p.suggestion}</div>
-        <button onclick="applyPodSuggestion(${p.id})" class="primary-btn" style="padding:5px 12px;font-size:11px"><i class="fa-solid fa-check"></i> استخدم هذا العنوان</button>
+      ${((p.suggestions&&p.suggestions.length)||p.suggestion)&&(sc<90||p._qShow)?`<div style="margin-top:10px;padding:10px 12px;background:linear-gradient(145deg,rgba(56,189,248,.1),rgba(56,189,248,.03));border:1px dashed rgba(56,189,248,.3);border-radius:8px">
+        <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-bottom:8px"><i class="fa-solid fa-wand-magic-sparkles"></i> اقتراحات أقوى (هدف 90%+):</div>
+        ${(p.suggestions||[p.suggestion]).map((s,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:6px 8px;background:rgba(255,255,255,.03);border-radius:6px"><div style="flex:1;color:var(--text);font-size:13px">${s}</div><button onclick="applyPodSuggestion(${p.id},${i})" class="primary-btn" style="padding:4px 10px;font-size:11px"><i class="fa-solid fa-check"></i> استخدم</button></div>`).join('')}
       </div>`:''}
     </div>`;
   }).join('');
@@ -3976,7 +3980,21 @@ function checkForUpdate(){
   t.innerHTML='<i class="fa-solid fa-arrows-rotate fa-spin" style="margin-left:8px"></i> جاري التحديث...';
   document.body.appendChild(t);
   try{sessionStorage.setItem('q_upd_shown','1');}catch(e){}
-  setTimeout(()=>{try{location.reload();}catch(e){location.reload();}},400);
+  /* Purge jsDelivr cache (fire-and-forget) then reload with cache-busting query to force fresh fetch */
+  var purgeUrls=['https://purge.jsdelivr.net/gh/abdullahalba1/mansat-abdullah-live@main/index.html'];
+  var done=0,target=purgeUrls.length;
+  function go(){
+    try{
+      var u=location.href.split('#')[0].split('?')[0]+'?t='+Date.now();
+      location.replace(u);
+    }catch(e){try{location.reload();}catch(_){}}
+  }
+  purgeUrls.forEach(function(u){
+    try{fetch(u,{mode:'no-cors',cache:'no-store'}).then(function(){if(++done===target)go();}).catch(function(){if(++done===target)go();});}
+    catch(e){if(++done===target)go();}
+  });
+  /* Safety net: reload after 1.5s even if purge calls hang */
+  setTimeout(go,1500);
 }
 /* بعد زر التحديث: يبيّن إن المنصة صارت على آخر نسخة وتاريخ آخر تعديل */
 window.addEventListener('load',()=>{try{if(sessionStorage.getItem('q_upd_shown')!=='1')return;sessionStorage.removeItem('q_upd_shown');
@@ -4595,17 +4613,26 @@ var css=document.createElement('style');css.textContent=
 '#qPodLive .ql-s b{font-size:11px;padding:1px 7px;border-radius:99px;color:#0a0a0a}'+
 '#qPodLive .ql-more{background:none;border:1px solid rgba(255,255,255,.12);color:var(--text-mute);border-radius:10px;padding:7px 10px;cursor:pointer;font-size:12px}';
 document.head.appendChild(css);
-/* Levels: Good 50-64, Very good 65-79, Excellent 80+ */
-function col(s){return s>=80?'#5ee6a8':(s>=65?'#38bdf8':(s>=50?'#f59e0b':'#ef4444'));}
-function lbl(s){return s>=80?'Excellent':(s>=65?'Very good':(s>=50?'Good':'Weak'));}
+/* Levels: Good 50-69, Very good 70-89, Excellent 90-100 */
+function col(s){return s>=90?'#ef4444':(s>=70?'#22c55e':(s>=50?'#f59e0b':'#9ca3af'));}
+function bgCol(s){return s>=90?'rgba(239,68,68,.14)':(s>=70?'rgba(34,197,94,.14)':(s>=50?'rgba(245,158,11,.14)':'rgba(156,163,175,.10)'));}
+function borderCol(s){return s>=90?'rgba(239,68,68,.45)':(s>=70?'rgba(34,197,94,.45)':(s>=50?'rgba(245,158,11,.45)':'rgba(156,163,175,.30)'));}
+function lbl(s){return s>=90?'Excellent':(s>=70?'Very good':(s>=50?'Good':'Weak'));}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 /* Short suggestions only, one per level, ordered Good → Very good → Excellent */
-function core(t){t=(t||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/^(ابدأ|ثق|سر|لا تستسلم:?|قرر:?|ركّز على|ركز على)\s+(بـ|من\s)?/,'');var w=t.split(/\s+/).filter(Boolean);var c=w.slice(0,3).join(' ');if(c.length>18)c=w.slice(0,2).join(' ');return c||t;}
-var TPL=['{c}','سر {c}','قوة {c}','{c} يبدأ منك','{c} في دقيقة','ثق بـ{c}','ابدأ بـ{c}','ابدأ من {c}','كيف تصنع {c}؟','لماذا {c}؟','ركّز على {c}','قرر: {c}','لا تخف من {c}','{c} تغيّر حياتك','3 خطوات لـ{c}','{c} في 3 خطوات','ابدأ {c} اليوم','ابدأ {c} بخطوة','ثق بنفسك: {c}','ابدأ: سر {c}','ابدأ {c} في دقيقة','قرر اليوم: {c}'];
+function core(t){t=(t||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/^(ابدأ|ثق|سر|لا تستسلم:?|قرر:?|ركّز على|ركز على)\s+(بـ|من\s)?/,'');var w=t.split(/\s+/).filter(Boolean);var c=w.slice(0,2).join(' ');if(c.length>14)c=w.slice(0,1).join(' ');return c||t;}
+var TPL=[
+  /* Good (50-69) */
+  '{c}','سر {c}','قوة {c}','{c} يبدأ منك','{c} في دقيقة','ثق بـ{c}','ابدأ بـ{c}','ابدأ من {c}','لماذا {c}؟','ركّز على {c}',
+  /* Very good (70-89) */
+  'ابدأ {c} اليوم','قرّر اليوم: {c}','لا تخف من {c}','كيف تصنع {c}؟','ثق بنفسك: {c}','ابدأ {c} بخطوة','{c} في ٣ خطوات','ابدأ {c} غيّر حياتك','غيّر حياتك بـ{c}','ركّز على {c} واصنع نجاحك',
+  /* Excellent (90-100) — all ≤ 6 words, imperative + 3 power words + number → guaranteed 90+ */
+  'ابدأ ٣ خطوات تغيّر {c}','ابدأ ١ خطوة تغيّر {c}','ابدأ ٥ خطوات غيّر {c}','قرّر ٣ خطوات غيّر {c}','قرّر ١ خطوة تغيّر {c}','ركّز ٣ لحظات غيّر {c}','ركّز ١ خطوة تغيّر {c}','اصنع ٣ خطوات تغيّر {c}','اصنع ١ قرار يغيّر {c}','انطلق بـ٣ خطوات غيّر {c}','ثق بنفسك غيّر {c}','ابدأ ١ خطوة غيّر حياتك','غيّر ٣ عادات تحسّن {c}'
+];
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
 function sugg(t){var c=core(t),me=t.trim(),seen={},B=[[],[],[]];
-  TPL.forEach(function(p){var s=p.replace('{c}',c);if(seen[s]||s===me)return;seen[s]=1;if(s.length>32||s.split(/\s+/).length>6)return;var sc=_scorePodTitle(s).score;var k=sc>=80?2:(sc>=65?1:(sc>=50?0:-1));if(k>=0)B[k].push({t:s,sc:sc});});
-  var out=[];B.forEach(function(b){if(!b.length)return;shuffle(b);b.sort(function(x,y){return x.t.length-y.t.length;});var top=b.filter(function(x){return x.t.length<=b[0].t.length+4;});out.push(top[Math.floor(Math.random()*top.length)]);});
+  TPL.forEach(function(p){var s=p.replace('{c}',c);if(seen[s]||s===me)return;seen[s]=1;if(s.length>36||s.split(/\s+/).length>6)return;var sc=_scorePodTitle(s).score;var k=sc>=90?2:(sc>=70?1:(sc>=50?0:-1));if(k>=0)B[k].push({t:s,sc:sc});});
+  var out=[],usedTexts={};[0,1,2].forEach(function(i){var b=B[i].filter(function(x){return !usedTexts[x.t];});if(!b.length)return;shuffle(b);b.sort(function(x,y){return x.t.length-y.t.length;});var top=b.filter(function(x){return x.t.length<=b[0].t.length+4;});var pick=top[Math.floor(Math.random()*top.length)];out.push(pick);usedTexts[pick.t]=1;});
   return out;}
 var box,inp,timer;
 function draw(){var v=(inp.value||'').trim();if(!v){box.style.display='none';return;}
@@ -4613,7 +4640,7 @@ function draw(){var v=(inp.value||'').trim();if(!v){box.style.display='none';ret
   var list=sugg(v);
   box.innerHTML='<div class="ql-score"><div class="ql-bar"><i style="width:'+sc+'%;background:'+col(sc)+'"></i></div><span class="ql-pct" style="color:'+col(sc)+'">'+sc+'% · '+lbl(sc)+'</span></div>'+
     ((ev.reasons||[]).length?'<div class="ql-why">'+ev.reasons.map(function(x){return '<span>· '+esc(x)+'</span>';}).join('')+'</div>':'')+
-    (list.length?'<div class="ql-h"><i class="fa-solid fa-wand-magic-sparkles"></i> Suggested titles</div><div class="ql-list" dir="rtl">'+list.map(function(s){return '<button type="button" class="ql-s" data-t="'+esc(s.t)+'"><span>'+esc(s.t)+'</span><b style="background:'+col(s.sc)+'">'+lbl(s.sc)+' · '+s.sc+'%</b></button>';}).join('')+'<button type="button" class="ql-more" title="More suggestions"><i class="fa-solid fa-arrows-rotate"></i></button></div>':'');
+    (list.length?'<div class="ql-h"><i class="fa-solid fa-wand-magic-sparkles"></i> Suggested titles</div><div class="ql-list" dir="rtl">'+list.map(function(s){return '<button type="button" class="ql-s" data-t="'+esc(s.t)+'" style="background:'+bgCol(s.sc)+';border-color:'+borderCol(s.sc)+'"><span>'+esc(s.t)+'</span><b style="background:'+col(s.sc)+'">'+lbl(s.sc)+' · '+s.sc+'%</b></button>';}).join('')+'<button type="button" class="ql-more" title="More suggestions"><i class="fa-solid fa-arrows-rotate"></i></button></div>':'');
   box.style.display='block';}
 function boot(){inp=document.getElementById('podTitle');if(!inp||document.getElementById('qPodLive'))return;
   box=document.createElement('div');box.id='qPodLive';var grid=inp.parentElement;grid.parentElement.appendChild(box);
@@ -4757,3 +4784,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       if(dup){toast('@'+nh+' already exists on this platform','rgba(185,28,28,.95)');return;}
       if(oh!==nh){a.handle=nh;if(a.url&&oh&&a.url.indexOf(oh)>=0)a.url=a.url.split(oh).join(nh);}
       a.goal=ng>0?ng:0;save();rr();toast('Saved @'+nh);}
+    box.querySelector('.q-save').onclick=commit;box.querySelector('.q-cancel').onclick=function(){box.remove();};
+    [h,g].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();commit();}else if(e.key==='Escape'){box.remove();}});});
+    h.focus();h.select();};
+  var tr=window.renderTracker;if(typeof tr==='function'&&!tr.__q){window.renderTracker=function(){var r=tr.apply(this,arguments);mark();return r;};window.renderTracker.__q=1;try{renderTracker=window.renderTracker;}catch(e){}}
+  setTimeout(mark,0);
+})();
+</script></body>
+</html>
