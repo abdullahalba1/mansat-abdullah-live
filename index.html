@@ -4782,6 +4782,11 @@ function sugg(t){
   /* Also persist any suggestion the user has previously SELECTED/APPLIED so it never comes back */
   try{var picked=JSON.parse(localStorage.getItem('atyaf_pod_picked')||'[]');picked.forEach(function(x){if(x)USED[_n(x)]=1;});}catch(e){}
   USED[_n(me)]=1;
+  /* Also exclude noble nouns (lead words) recently used across ANY input, so the same prefix never appears twice in a row */
+  var BANNED_LEADS={};
+  try{var recent=JSON.parse(localStorage.getItem('atyaf_pod_recent_leads')||'[]');recent.forEach(function(w){if(w)BANNED_LEADS[w]=1;});}catch(e){}
+  /* Also extract leads from existing podEpisodes/videos titles to avoid stylistic repetition */
+  try{var pd2=JSON.parse(localStorage.getItem('atyaf_pod')||'[]');pd2.forEach(function(p){if(p&&p.title){var lw=p.title.trim().split(/\s+/)[0];if(lw)BANNED_LEADS[lw]=1;}});}catch(e){}
   var cands=_buildLitSuggs(me);
   var seen={};
   var scored=[];
@@ -4794,12 +4799,15 @@ function sugg(t){
     var sc=_scorePodTitle(c).score;
     scored.push({t:c,sc:sc,lead:lead});
   });
-  /* Deduplicate by lead noun, keep highest-scoring for each */
+  /* Deduplicate by lead noun, keep highest-scoring for each; prefer NOT-recently-banned leads */
   var byLead={};
   scored.forEach(function(x){if(!byLead[x.lead]||byLead[x.lead].sc<x.sc)byLead[x.lead]=x;});
-  var pool=Object.keys(byLead).map(function(k){return byLead[k];});
+  var allLeads=Object.keys(byLead).map(function(k){return byLead[k];});
+  var pool=allLeads.filter(function(x){return !BANNED_LEADS[x.lead];});
+  /* If filter leaves too few candidates, reset the recent-lead memory and use everything */
   if(pool.length<3){
-    pool=scored.slice(); /* fallback if not enough distinct leads */
+    pool=allLeads.slice();
+    try{localStorage.setItem('atyaf_pod_recent_leads','[]');}catch(e){}
   }
   /* Group candidates by score bucket, then SHUFFLE within each bucket so the same word (like أسرار) doesn't always win */
   pool.sort(function(a,b){return b.sc-a.sc;});
@@ -4834,6 +4842,15 @@ function sugg(t){
   /* Ensure distinct percentages */
   if(finalPicks[1]&&finalPicks[0]&&finalPicks[1].sc===finalPicks[0].sc)finalPicks[1].sc--;
   if(finalPicks[2]&&finalPicks[1]&&finalPicks[2].sc===finalPicks[1].sc)finalPicks[2].sc--;
+  /* Remember the lead nouns we just shuffled out, so the next call avoids them */
+  try{
+    var usedNow=finalPicks.map(function(x){return x.lead;});
+    var prev=JSON.parse(localStorage.getItem('atyaf_pod_recent_leads')||'[]');
+    var merged=prev.concat(usedNow).filter(function(v,i,a){return v&&a.indexOf(v)===i;});
+    /* Keep up to 15 recent leads so the cycle refreshes naturally */
+    if(merged.length>15)merged=merged.slice(-15);
+    localStorage.setItem('atyaf_pod_recent_leads',JSON.stringify(merged));
+  }catch(e){}
   /* Return sorted ascending for RTL display (Good shows rightmost) */
   finalPicks.sort(function(a,b){return a.sc-b.sc;});
   return finalPicks;
@@ -4981,8 +4998,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       '<div class="q-btns"><button class="q-cancel" type="button">Cancel</button><button class="q-save" type="button">Save</button></div>';
     var add=c.querySelector('.pcard-add');if(add)c.insertBefore(box,add);else c.appendChild(box);
     var h=box.querySelector('.q-h'),g=box.querySelector('.q-g');h.value=a.handle||'';g.value=a.goal?fmtC(a.goal):'';
-    g.addEventListener('input',function(){g.value=fmtC(g.value);});
-    function commit(){var nh=String(h.value||'').trim().replace(/^@+/,'').replace(/\s+/g,'');if(!nh){h.focus();return;}
       var ng=parseInt(String(g.value).replace(/[^\d]/g,''),10)||0;var oh=a.handle;
       var dup=accounts.find(function(x){return x.id!==a.id&&x.plat===a.plat&&String(x.handle).toLowerCase()===nh.toLowerCase();});
       if(dup){toast('@'+nh+' already exists on this platform','rgba(185,28,28,.95)');return;}
