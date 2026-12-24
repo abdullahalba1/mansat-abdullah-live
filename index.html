@@ -3974,13 +3974,56 @@ function settingsLogout(){sessionStorage.removeItem('atyaf_sess');const a=_authD
 function settingsReset(){if(!confirm('سيُحذف اسم المستخدم و PIN. متأكد؟'))return;localStorage.removeItem('atyaf_auth');sessionStorage.removeItem('atyaf_sess');_setMsg('تم حذف بيانات الدخول',true);updateTopAuthBtn();setTimeout(()=>{renderSettings();showLock();},300);}
 window.topAuthClick=topAuthClick;window.updateTopAuthBtn=updateTopAuthBtn;window.renderSettings=renderSettings;window.saveSettings=saveSettings;window.settingsLogout=settingsLogout;window.settingsReset=settingsReset;
 setTimeout(updateTopAuthBtn,100);
+/* === Data-safety snapshot: backup atyaf_* keys before any update/reload, restore on load if storage is suspiciously empty === */
+(function(){
+  function snapshot(){
+    try{
+      var d={_ts:Date.now(),_v:1,data:{}};
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k&&k.indexOf('atyaf_')===0&&k!=='atyaf_ai_key'&&k!=='__atyaf_safe_snapshot')d.data[k]=localStorage.getItem(k);
+      }
+      if(Object.keys(d.data).length)localStorage.setItem('__atyaf_safe_snapshot',JSON.stringify(d));
+    }catch(e){}
+  }
+  function restoreIfEmpty(){
+    try{
+      var snapRaw=localStorage.getItem('__atyaf_safe_snapshot');
+      if(!snapRaw)return;
+      var snap=JSON.parse(snapRaw);if(!snap||!snap.data)return;
+      /* count current atyaf_* keys (excluding snapshot & ai key) */
+      var liveCount=0;
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k&&k.indexOf('atyaf_')===0&&k!=='atyaf_ai_key')liveCount++;
+      }
+      var snapCount=Object.keys(snap.data).length;
+      /* restore only if snapshot had real data but live is nearly empty (lost >=70%) */
+      if(snapCount>=3&&liveCount<Math.max(1,Math.floor(snapCount*0.3))){
+        Object.keys(snap.data).forEach(function(k){try{localStorage.setItem(k,snap.data[k]);}catch(e){}});
+        var t=document.createElement('div');
+        t.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit';
+        t.innerHTML='<i class="fa-solid fa-shield-halved" style="margin-left:8px"></i> تمّت استعادة بياناتك من النسخة الآمنة';
+        (document.body||document.documentElement).appendChild(t);
+        setTimeout(function(){t.remove();},4000);
+      }
+    }catch(e){}
+  }
+  restoreIfEmpty();
+  /* Auto-snapshot every 60s and on page hide/unload */
+  setInterval(snapshot,60000);
+  window.addEventListener('pagehide',snapshot);
+  window.addEventListener('beforeunload',snapshot);
+  window.__atyafSafeSnapshot=snapshot;
+})();
 function checkForUpdate(){
+  /* Safety first: snapshot localStorage before any reload, so update can never lose data */
+  try{if(typeof window.__atyafSafeSnapshot==='function')window.__atyafSafeSnapshot();}catch(e){}
   const t=document.createElement('div');
   t.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#38bdf8,#0369a1);color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit';
   t.innerHTML='<i class="fa-solid fa-arrows-rotate fa-spin" style="margin-left:8px"></i> جاري التحديث...';
   document.body.appendChild(t);
   try{sessionStorage.setItem('q_upd_shown','1');}catch(e){}
-  /* Purge jsDelivr cache (fire-and-forget) then reload with cache-busting query to force fresh fetch */
   var purgeUrls=['https://purge.jsdelivr.net/gh/abdullahalba1/mansat-abdullah-live@main/index.html'];
   var done=0,target=purgeUrls.length;
   function go(){
@@ -3993,7 +4036,6 @@ function checkForUpdate(){
     try{fetch(u,{mode:'no-cors',cache:'no-store'}).then(function(){if(++done===target)go();}).catch(function(){if(++done===target)go();});}
     catch(e){if(++done===target)go();}
   });
-  /* Safety net: reload after 1.5s even if purge calls hang */
   setTimeout(go,1500);
 }
 /* بعد زر التحديث: يبيّن إن المنصة صارت على آخر نسخة وتاريخ آخر تعديل */
