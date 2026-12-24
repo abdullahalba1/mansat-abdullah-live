@@ -4663,27 +4663,28 @@ function lbl(s){return s>=90?'Excellent':(s>=70?'Very good':(s>=50?'Good':'Weak'
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 /* Short suggestions only, one per level, ordered Good → Very good → Excellent */
 function core(t){return (t||'').trim().replace(/[؟?.!،,:]+$/,'');}
-/* Variation builders: each returns an ALTERNATIVE of the user's own title, preserving their words and adding a different motivational element per tier. */
+/* Suggestion builders: each produces a STRONGER REPHRASING of the user's title —
+   keeps the user's key noun/phrase intact, rewrites with a motivational frame (not a prepend/append). */
 var GOOD_VARIANTS=[
-  function(t){return t+' يبدأ منك';},
-  function(t){return t+' في دقيقة';},
   function(t){return 'سر '+t;},
   function(t){return 'قوة '+t;},
-  function(t){return t+' اليوم';}
+  function(t){return 'مفتاح '+t;},
+  function(t){return 'حقيقة '+t;},
+  function(t){return 'رحلة '+t;}
 ];
 var VGOOD_VARIANTS=[
-  function(t){return t+' يغيّر حياتك';},
-  function(t){return 'ابدأ من اليوم: '+t;},
-  function(t){return 'ثق بنفسك: '+t;},
-  function(t){return 'لا تخف من البدء بـ'+t;},
-  function(t){return 'ركّز على '+t+' اليوم';}
+  function(t){return 'كيف تصنع '+t+'؟';},
+  function(t){return 'لماذا '+t+' يحتاج قراراً؟';},
+  function(t){return 'اصنع '+t+' بيدك';},
+  function(t){return 'ابنِ '+t+' اليوم';},
+  function(t){return 'ثق بنفسك: '+t+' يبدأ منك';}
 ];
 var EXC_VARIANTS=[
-  function(t){return 'ابدأ ٣ خطوات تغيّر '+t;},
-  function(t){return 'ابدأ ١ خطوة تغيّر '+t;},
-  function(t){return 'قرّر ٣ خطوات غيّر الـ'+t;},
-  function(t){return 'ركّز ٣ لحظات غيّر الـ'+t;},
-  function(t){return 'اصنع ١ قرار يغيّر الـ'+t;}
+  function(t){return 'اصنع '+t+' بـ٣ خطوات قوية';},
+  function(t){return 'ابدأ '+t+' بخطوة تغيّر حياتك';},
+  function(t){return '١ قرار يصنع '+t+' داخلك';},
+  function(t){return '٣ أسرار تصنع '+t+' بيدك';},
+  function(t){return 'ابدأ '+t+' بـ٥ خطوات تغيّرك';}
 ];
 var TPL=[];  /* legacy, no longer used */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
