@@ -2474,9 +2474,9 @@ function _scorePodTitle(t){
   var s=0, r=[];
   var words=t.split(/\s+/).filter(Boolean);
   var len=t.length;
-  // Ideal literary length: 2-4 words, 6-24 chars
-  if(words.length>=2 && words.length<=4 && len>=6 && len<=28){s+=30;r.push('طول أدبي مثالي');}
-  else if(words.length<=5 && len<=36){s+=15;r.push('طول مقبول');}
+  // Ideal literary length: 2-4 words, 6-40 chars (relaxed to cover longer theme nouns)
+  if(words.length>=2 && words.length<=4 && len>=6 && len<=40){s+=30;r.push('طول أدبي مثالي');}
+  else if(words.length<=5 && len<=50){s+=18;r.push('طول مقبول');}
   else if(words.length===1){r.push('كلمة واحدة');}
   else {r.push('طويل — اختصره');}
   // Elevated literary nouns
@@ -2546,38 +2546,36 @@ function _suggestPodTitles(t){
     var key=_norm(cand);
     if(seen[key]||USED[key])return;  /* skip if duplicate of an existing title anywhere */
     seen[key]=1;
-    /* Capture the lead noun so we can force variety across the 3 picks */
     var leadNoun=cand.split(/\s+/)[0];
     var sc=_scorePodTitle(cand).score;
     scored.push({t:cand,sc:sc,lead:leadNoun});
   });
+  /* Always return exactly 3 (if the pool has 3+), with distinct lead nouns, sorted by tier */
   scored.sort(function(){return Math.random()-0.5;});
   var usedLeads={};
-  function pickTier(min,max){
+  function pickRange(min,max){
     for(var i=0;i<scored.length;i++){
       if(scored[i]._used)continue;
-      if(scored[i].sc<min||scored[i].sc>max)continue;
-      if(usedLeads[scored[i].lead])continue;  /* each of the 3 picks starts with a DIFFERENT noble noun */
-      scored[i]._used=true;usedLeads[scored[i].lead]=1;return scored[i];
-    }
-    /* fallback: allow repeated lead if tier otherwise empty */
-    for(var j=0;j<scored.length;j++){
-      if(scored[j]._used)continue;
-      if(scored[j].sc<min||scored[j].sc>max)continue;
-      scored[j]._used=true;return scored[j];
+      if(usedLeads[scored[i].lead])continue;
+      if(scored[i].sc>=min&&scored[i].sc<=max){scored[i]._used=true;usedLeads[scored[i].lead]=1;return scored[i];}
     }
     return null;
   }
   var out=[];
-  var good=pickTier(50,69);  if(good)out.push(good);
-  var vg  =pickTier(70,89);  if(vg)  out.push(vg);
-  var exc =pickTier(90,100); if(exc) out.push(exc);
+  /* First try: one per tier with distinct leads */
+  var exc=pickRange(90,100); if(exc) out.push(exc);
+  var vg =pickRange(70,89);  if(vg)  out.push(vg);
+  var good=pickRange(50,69); if(good)out.push(good);
+  /* Fill to 3 from any remaining with distinct leads, highest score first */
   if(out.length<3){
-    scored.filter(function(x){return !x._used&&!usedLeads[x.lead];}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){out.push(x);usedLeads[x.lead]=1;});
+    scored.filter(function(x){return !x._used&&!usedLeads[x.lead];}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;usedLeads[x.lead]=1;out.push(x);});
   }
+  /* Last-resort fill: allow repeated lead if still under 3 */
   if(out.length<3){
-    scored.filter(function(x){return !x._used;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){out.push(x);});
+    scored.filter(function(x){return !x._used;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;out.push(x);});
   }
+  /* Final sort for display: Good (lowest) → Very good → Excellent (highest) left-to-right in RTL = Excellent first visually */
+  out.sort(function(a,b){return a.sc-b.sc;});
   return out.map(function(x){return x.t;});
 }
 function _suggestPodTitle(t){const arr=_suggestPodTitles(t);return arr&&arr[0]||null;}
