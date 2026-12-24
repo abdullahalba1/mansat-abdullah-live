@@ -4799,17 +4799,15 @@ function sugg(t){
   if(pool.length<3){
     pool=scored.slice(); /* fallback if not enough distinct leads */
   }
-  /* Dynamic tiering: sort by score DESC, pick 3 with distinct scores spanning a wide range */
+  /* Group candidates by score bucket, then SHUFFLE within each bucket so the same word (like أسرار) doesn't always win */
   pool.sort(function(a,b){return b.sc-a.sc;});
-  /* Guarantee 3 distinct scores: top (Excellent slot), middle, bottom (Good slot) */
-  var topIdx=0;
-  var botIdx=pool.length-1;
-  var midIdx=Math.floor(pool.length/2);
-  /* Ensure distinct indices */
-  if(midIdx===topIdx)midIdx=Math.min(pool.length-1,topIdx+1);
-  if(midIdx===botIdx)midIdx=Math.max(0,botIdx-1);
-  if(topIdx===botIdx)botIdx=pool.length-1;
-  var picks=[pool[topIdx],pool[midIdx],pool[botIdx]].filter(Boolean);
+  function shuf(arr){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;}return arr;}
+  /* Partition pool into thirds and shuffle each third to randomize which noble noun appears for each tier */
+  var third=Math.ceil(pool.length/3);
+  var topBucket=shuf(pool.slice(0,third));
+  var midBucket=shuf(pool.slice(third,2*third));
+  var botBucket=shuf(pool.slice(2*third));
+  var picks=[topBucket[0],midBucket[0],botBucket[0]].filter(Boolean);
   /* Dedupe if any share same score */
   var distinctScore={}, finalPicks=[];
   picks.forEach(function(p){if(!distinctScore[p.sc]){distinctScore[p.sc]=1;finalPicks.push(p);}});
