@@ -2487,7 +2487,8 @@ function _scorePodTitle(t){
   if(tHit.length){s+=Math.min(25,tHit.length*14);r.push('موضوع ملهم: '+tHit.slice(0,2).join('، '));}
   // Book-structure bonus
   if(words.length===2){s+=15;r.push('بنية عنوان كتاب');}
-  else if(words.length===3){s+=10;r.push('بنية عنوان كتاب');}
+  else if(words.length===3){s+=12;r.push('بنية عنوان كتاب');}
+  else if(words.length===4){s+=8;r.push('بنية موسّعة');}
   // Definite article polish
   if(/\bال/.test(t)||/^\S+\s+ال/.test(t)){s+=5;}
   // Penalties
@@ -4748,17 +4749,20 @@ function _buildLitSuggs(n){
   n=(n||'').trim();
   var na=/^ال/.test(n)?n:'ال'+n.replace(/^(ب|ل|و|ف|ك)/,'');
   return [
-    // 2-word (noble noun + user's theme)
-    'أسرار '+na, 'جوهر '+na, 'شرارة '+na, 'ميلاد '+na,
+    // --- GOOD tier (simple non-elevated prefix, aims for 50-69) ---
+    'لغة '+na, 'ملامح '+na, 'خيوط '+na, 'ألوان '+na, 'طريق '+na,
+    // --- VERY GOOD tier (one noble noun + user's theme, aims 70-89) ---
+    'جوهر '+na, 'شرارة '+na, 'ميلاد '+na,
     'ميزان '+na, 'بوابة '+na, 'نور '+na, 'فجر '+na,
     'صدى '+na, 'أفق '+na, 'رحلة '+na, 'فنّ '+na,
     'مرآة '+na, 'ينبوع '+na, 'وهج '+na, 'ومضة '+na,
     'مخاض '+na, 'ولادة '+na, 'مسيرة '+na, 'روح '+na,
-    // 3-word (dense, book-like)
+    // --- EXCELLENT tier (two noble nouns + user's theme, aims 90-100) ---
     'أسرار جوهر '+na, 'بوابة نور '+na,
     'شرارة ميلاد '+na, 'فجر جديد لـ'+na,
     'أفق جوهر '+na, 'نداء جوهر '+na,
-    'ميزان جوهر '+na, 'مرآة روح '+na
+    'ميزان جوهر '+na, 'مرآة روح '+na,
+    'ومضة نور '+na, 'شرارة فجر '+na, 'ميلاد نور '+na
   ];
 }
 function sugg(t){
