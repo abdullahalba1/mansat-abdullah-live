@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>معاينة القالب الأسود الكاتم</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg-0:#060606;
+  --bg-1:#0c0c0c;
+  --surface:#111111;
+  --surface-raised:#1a1a1a;
+  --surface-field:#1f1f1f;
+  --border:rgba(255,255,255,.06);
+  --border-strong:rgba(255,255,255,.12);
+  --text:#f5f5f5;
+  --text-dim:#a8a8a8;
+  --text-mute:#6b6b6b;
+  --accent:#38bdf8;
+  --accent-2:#0369a1;
+  --gold:#e6c87a;
+  --ok:#5ee6a8;
+  --warn:#ffb86b;
+  --danger:#ff6b8a;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'IBM Plex Sans Arabic',system-ui,sans-serif}
+body{background:var(--bg-0);color:var(--text);padding:28px;min-height:100vh}
+h1{font-size:18px;margin-bottom:6px;color:var(--text)}
+.sub{color:var(--text-mute);font-size:13px;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{
+  background:linear-gradient(145deg,#161616 0%,#0e0e0e 100%);
+  border:1px solid var(--border);
+  border-radius:16px;padding:16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.04),
+    0 1px 0 rgba(255,255,255,.02),
+    0 10px 24px rgba(0,0,0,.6),
+    0 2px 6px rgba(0,0,0,.4);
+}
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.kpi-label{font-size:12px;color:var(--text-dim)}
+.kpi-value{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.kpi-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(145deg,#1c1c1c,#0a0a0a);
+  border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;color:var(--accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 4px 10px rgba(0,0,0,.5);
+}
+.kpi-delta{font-size:11px;color:var(--ok);margin-top:4px}
+
+.card{
+  background:linear-gradient(145deg,#141414 0%,#0b0b0b 100%);
+  border:1px solid var(--border);
+  border-radius:20px;padding:22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.04),
+    0 20px 50px rgba(0,0,0,.6),
+    0 4px 12px rgba(0,0,0,.4);
+  margin-bottom:20px;
+}
+.card-title{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title i{color:var(--accent)}
+
+.form-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.field label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:7px;font-weight:500}
+.field input, .field select{
+  width:100%;padding:12px 14px;font-size:14px;
+  color:var(--text);
+  background:linear-gradient(145deg,#1c1c1c 0%,#131313 100%);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:12px;outline:none;
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,.6),
+    inset 0 -1px 0 rgba(255,255,255,.03),
+    0 1px 0 rgba(255,255,255,.04);
+  transition:all .2s;
+  font-family:inherit;
+}
+.field input:focus, .field select:focus{
+  border-color:rgba(56,189,248,.45);
+  box-shadow:
+    inset 0 2px 4px rgba(0,0,0,.6),
+    0 0 0 4px rgba(56,189,248,.12),
+    0 4px 14px rgba(56,189,248,.18);
+}
+.field input::placeholder{color:var(--text-mute)}
+
+.btn{
+  padding:12px 20px;font-size:14px;font-weight:600;
+  background:linear-gradient(145deg,#2a2a2a 0%,#151515 100%);
+  color:var(--text);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    0 6px 16px rgba(0,0,0,.5),
+    0 2px 4px rgba(0,0,0,.3);
+  transition:transform .15s;
+  font-family:inherit;
+}
+.btn-primary{
+  background:linear-gradient(145deg,#0ea5e9 0%,#0369a1 100%);
+  border-color:rgba(56,189,248,.3);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.2),
+    0 8px 20px rgba(3,105,161,.45),
+    0 2px 6px rgba(0,0,0,.4);
+}
+.btn:hover{transform:translateY(-1px)}
+
+table{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:4px}
+th{font-size:11px;color:var(--text-mute);text-align:right;padding:6px 12px;font-weight:600}
+td{
+  background:linear-gradient(145deg,#161616 0%,#0e0e0e 100%);
+  padding:10px 12px;font-size:13px;color:var(--text);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+td:first-child{border-right:1px solid var(--border);border-radius:0 10px 10px 0}
+td:last-child{border-left:1px solid var(--border);border-radius:10px 0 0 10px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600}
+.pill-long{background:rgba(56,189,248,.14);color:#38bdf8}
+.pill-pub{background:rgba(94,230,168,.14);color:#5ee6a8}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
+.compare > div{padding:14px;border-radius:14px}
+.old-side{background:linear-gradient(180deg,#031827,#052033);border:1px solid rgba(255,255,255,.06)}
+.new-side{background:#060606;border:1px solid rgba(255,255,255,.06)}
+.tag{display:inline-block;padding:4px 10px;border-radius:8px;font-size:11px;font-weight:700;margin-bottom:10px}
+.tag-old{background:rgba(3,105,161,.3);color:#bae6fd}
+.tag-new{background:rgba(255,255,255,.08);color:#f5f5f5}
+.swatch{display:inline-block;width:40px;height:40px;border-radius:10px;margin-left:8px;border:1px solid var(--border);vertical-align:middle}
+</style>
+</head>
+<body>
+
+<h1>معاينة القالب الأسود الكاتم مع الحقول البارزة</h1>
+<div class="sub">قبل التنفيذ على كامل المنصة — راجع الألوان، التدرّج، ومستوى بروز الحقول</div>
+
+<div class="compare">
+  <div class="old-side">
+    <span class="tag tag-old">الحالي</span>
+    <div style="height:14px"></div>
+    <div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px;backdrop-filter:blur(24px)">
+      <div style="font-size:12px;color:#9ec0d6;margin-bottom:6px">عنوان الحلقة</div>
+      <input placeholder="مثال" style="width:100%;padding:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);border-radius:10px;color:#edf7ff;font-family:inherit">
+    </div>
+  </div>
+  <div class="new-side">
+    <span class="tag tag-new">المقترح — أسود كاتم + حقول بارزة</span>
+    <div style="height:14px"></div>
+    <div class="card" style="margin:0;padding:14px">
+      <div class="field">
+        <label>عنوان الحلقة</label>
+        <input placeholder="مثال">
+      </div>
+    </div>
+  </div>
+</div>
+
+<h1 style="margin-top:8px">البطاقات والمؤشرات (KPI)</h1>
+<div class="sub">خلفية سوداء كاتمة، بطاقات بتدرّج داخلي خفيف وظلّ عميق</div>
+<div class="grid">
+  <div class="kpi">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">المتابعون</div>
+        <div class="kpi-value">24.5K</div>
+        <div class="kpi-delta">+1,240 هذا الأسبوع</div>
+      </div>
+      <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">المشاهدات</div>
+        <div class="kpi-value">1.2M</div>
+        <div class="kpi-delta">+14%</div>
+      </div>
+      <div class="kpi-icon" style="color:var(--gold)"><i class="fa-solid fa-eye"></i></div>
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">التفاعل</div>
+        <div class="kpi-value">8.4%</div>
+        <div class="kpi-delta">+0.6%</div>
+      </div>
+      <div class="kpi-icon" style="color:var(--ok)"><i class="fa-solid fa-heart"></i></div>
+    </div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-top">
+      <div>
+        <div class="kpi-label">الحلقات</div>
+        <div class="kpi-value">27</div>
+        <div class="kpi-delta">+2 هذا الشهر</div>
+      </div>
+      <div class="kpi-icon" style="color:var(--warn)"><i class="fa-solid fa-podcast"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-circle-plus"></i>إضافة حلقة — الحقول البارزة</div>
+  <div class="form-grid">
+    <div class="field"><label>الساعة</label><input type="time" value="14:30"></div>
+    <div class="field"><label>حكم أهل البيت عليهم السلام</label>
+      <select><option>مستحب</option><option>واجب</option><option>مباح</option></select>
+    </div>
+    <div class="field"><label>عنوان الحلقة</label><input placeholder="مثال: الحلقة 28"></div>
+    <div class="field"><label>النوع</label><select><option>طويل</option><option>شورت</option></select></div>
+    <div class="field"><label>تاريخ النشر</label><input type="date" value="2026-12-18"></div>
+    <div class="field"><label>المشاهدات</label><input type="number" value="12400"></div>
+  </div>
+  <div style="margin-top:18px;display:flex;gap:10px">
+    <button class="btn btn-primary"><i class="fa-solid fa-plus"></i>إضافة الحلقة</button>
+    <button class="btn"><i class="fa-solid fa-rotate"></i>مسح</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><i class="fa-solid fa-table-list"></i>جدول الحلقات</div>
+  <table>
+    <thead><tr><th>#</th><th>الساعة</th><th>الحكم</th><th>العنوان</th><th>النوع</th><th>المشاهدات</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>14:30</td><td><span class="pill pill-long">مستحب</span></td><td>مقدمة البودكاست</td><td><span class="pill pill-long">طويل</span></td><td>12,400</td></tr>
+      <tr><td>2</td><td>20:00</td><td><span class="pill pill-long">مباح</span></td><td>ضيف الحلقة</td><td><span class="pill pill-long">طويل</span></td><td>8,200</td></tr>
+      <tr><td>3</td><td>18:15</td><td><span class="pill pill-pub">واجب</span></td><td>مشهد قصير</td><td><span class="pill pill-long">شورت</span></td><td>24,100</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card" style="background:linear-gradient(145deg,#0a0a0a,#060606)">
+  <div class="card-title"><i class="fa-solid fa-palette"></i>اللوحة اللونية</div>
+  <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:12px;color:var(--text-dim)">
+    <div><span class="swatch" style="background:#060606"></span>الخلفية #060606</div>
+    <div><span class="swatch" style="background:#111111"></span>السطح #111111</div>
+    <div><span class="swatch" style="background:#1a1a1a"></span>مرتفع #1a1a1a</div>
+    <div><span class="swatch" style="background:#1f1f1f"></span>الحقل #1f1f1f</div>
+    <div><span class="swatch" style="background:#38bdf8"></span>اللون المميّز</div>
+    <div><span class="swatch" style="background:#e6c87a"></span>الذهبي</div>
+  </div>
+</div>
+
+</body>
+</html>

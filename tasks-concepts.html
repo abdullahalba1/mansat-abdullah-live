@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>أفكار قالب قسم المهام</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'IBM Plex Sans Arabic',sans-serif}
+body{background:#060606;color:#f5f5f5;padding:30px;min-height:100vh}
+h1{font-size:18px;margin-bottom:6px}
+.sub{color:#6b6b6b;font-size:13px;margin-bottom:22px}
+.concept{margin-bottom:40px;padding:22px;background:linear-gradient(145deg,#141414,#0b0b0b);border:1px solid rgba(255,255,255,.06);border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.concept h2{font-size:14px;color:#38bdf8;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.concept .cdesc{font-size:12px;color:#a8a8a8;margin-bottom:18px}
+
+/* ===== Concept 1: Timeline Vertical ===== */
+.tl{position:relative;padding-right:28px}
+.tl::before{content:"";position:absolute;right:11px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,#38bdf8,#0369a1,transparent)}
+.tl-day{position:relative;margin-bottom:22px}
+.tl-day::before{content:"";position:absolute;right:-21px;top:6px;width:14px;height:14px;border-radius:50%;background:linear-gradient(145deg,#38bdf8,#0369a1);box-shadow:0 0 0 4px #060606,0 0 12px rgba(56,189,248,.5)}
+.tl-date{font-weight:700;font-size:14px;margin-bottom:10px}
+.tl-date small{color:#6b6b6b;font-weight:400;margin-right:8px;font-size:11px}
+.tl-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:10px;margin-bottom:6px;font-size:13px}
+.tl-item.done{opacity:.5;text-decoration:line-through}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:#5ee6a8}
+.tl-dot.p{background:#ffb86b}
+
+/* ===== Concept 2: Kanban Status Cards ===== */
+.kan{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.kcol2{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px;min-height:280px}
+.kcol2-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:6px 8px}
+.kcol2-head strong{font-size:13px}
+.kcol2-head .kcnt{background:rgba(56,189,248,.14);color:#38bdf8;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.kcard{background:linear-gradient(145deg,#1a1a1a,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px;margin-bottom:8px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.kcard .kt{font-size:13px;font-weight:600;margin-bottom:6px}
+.kcard .km{font-size:11px;color:#6b6b6b;display:flex;align-items:center;gap:6px}
+.pri{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700}
+.pri-h{background:rgba(255,107,138,.18);color:#ff6b8a}
+.pri-m{background:rgba(255,184,107,.18);color:#ffb86b}
+.pri-l{background:rgba(94,230,168,.18);color:#5ee6a8}
+
+/* ===== Concept 3: Today-focus + Ring ===== */
+.tf{display:grid;grid-template-columns:260px 1fr;gap:20px}
+.ring-card{background:linear-gradient(145deg,#1a1a1a,#0a0a0a);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:20px;text-align:center}
+.ring{position:relative;width:180px;height:180px;margin:10px auto 14px}
+.ring svg{transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:14}
+.ring circle:first-child{stroke:rgba(255,255,255,.06)}
+.ring circle:last-child{stroke:url(#grad);stroke-linecap:round}
+.ring-pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-pct b{font-size:38px;font-weight:700}
+.ring-pct span{font-size:11px;color:#6b6b6b;margin-top:4px}
+.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.stat{background:rgba(255,255,255,.03);border-radius:10px;padding:10px;text-align:center}
+.stat b{font-size:20px;font-weight:700;color:#38bdf8}
+.stat s{display:block;font-size:10px;color:#6b6b6b;margin-top:2px;text-decoration:none}
+.today-list{background:linear-gradient(145deg,#141414,#0b0b0b);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:18px}
+.today-list h3{font-size:14px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.tl-today{display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,.02);border-radius:10px;margin-bottom:6px}
+.chk{width:20px;height:20px;border-radius:6px;border:2px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:11px}
+.chk.on{background:linear-gradient(145deg,#38bdf8,#0369a1);border-color:#38bdf8;color:#042233}
+
+/* ===== Concept 4: Weekly calendar ===== */
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.wk-day{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px;min-height:140px}
+.wk-day.today{background:linear-gradient(145deg,rgba(56,189,248,.15),rgba(56,189,248,.05));border-color:rgba(56,189,248,.4)}
+.wk-head{font-size:11px;color:#6b6b6b;text-align:center;margin-bottom:10px}
+.wk-head b{display:block;color:#f5f5f5;font-size:16px;margin-top:2px}
+.wk-chip{background:rgba(255,255,255,.04);border-radius:6px;padding:5px 8px;font-size:10px;margin-bottom:4px;border-right:3px solid #38bdf8}
+.wk-chip.done{opacity:.45;text-decoration:line-through}
+.wk-chip.pri{border-right-color:#ff6b8a}
+
+.pick{background:rgba(56,189,248,.1);border:1px dashed rgba(56,189,248,.4);padding:14px 18px;border-radius:12px;margin-top:10px;font-size:13px;color:#bae6fd}
+</style>
+</head>
+<body>
+
+<h1>أفكار قالب جديد لقسم المهام</h1>
+<div class="sub">اختر رقم واحد (1 / 2 / 3 / 4) وسأطبّقه</div>
+
+<!-- ============== 1 ============== -->
+<div class="concept">
+  <h2><i class="fa-solid fa-stream" style="color:#38bdf8"></i> 1. خط زمني رأسي (Timeline)</h2>
+  <div class="cdesc">كل يوم نقطة على الخط، والمهام تحتها. يحكي قصة إنتاجك يوماً بيوم.</div>
+  <div class="tl">
+    <div class="tl-day">
+      <div class="tl-date">الخميس 17 ديسمبر<small>مكتمل</small></div>
+      <div class="tl-item done"><span class="tl-dot"></span>توصيل باسل و اية الصباح</div>
+      <div class="tl-item done"><span class="tl-dot"></span>كتابة مشاهد مولد سيد الشهداء عليه السلام</div>
+      <div class="tl-item done"><span class="tl-dot"></span>كتابة مشاهد مولد العباس بن علي عليهما السلام</div>
+    </div>
+    <div class="tl-day">
+      <div class="tl-date">الأحد 20 ديسمبر<small>قيد التنفيذ</small></div>
+      <div class="tl-item"><span class="tl-dot p"></span>توليد صور مشاهد ميلاد سيد الشهداء</div>
+      <div class="tl-item"><span class="tl-dot p"></span>توليد مشاهد ميلاد العباس بن علي</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== 2 ============== -->
+<div class="concept">
+  <h2><i class="fa-solid fa-columns" style="color:#38bdf8"></i> 2. أعمدة بالحالة (Kanban)</h2>
+  <div class="cdesc">ثلاثة أعمدة: اليوم، هذا الأسبوع، مكتمل. اسحب المهمة بين الأعمدة.</div>
+  <div class="kan">
+    <div class="kcol2">
+      <div class="kcol2-head"><strong>اليوم</strong><span class="kcnt">4</span></div>
+      <div class="kcard"><div class="kt">توليد صور مشاهد ميلاد سيد الشهداء</div><div class="km"><span class="pri pri-h">عالي</span> 20/12</div></div>
+      <div class="kcard"><div class="kt">توليد مشاهد ميلاد العباس بن علي</div><div class="km"><span class="pri pri-m">متوسط</span> 20/12</div></div>
+    </div>
+    <div class="kcol2">
+      <div class="kcol2-head"><strong>هذا الأسبوع</strong><span class="kcnt">5</span></div>
+      <div class="kcard"><div class="kt">توليد مشاهد ميلاد الحجة بن الحسن</div><div class="km"><span class="pri pri-l">عادي</span> 20/12</div></div>
+    </div>
+    <div class="kcol2">
+      <div class="kcol2-head"><strong>مكتمل</strong><span class="kcnt">7</span></div>
+      <div class="kcard" style="opacity:.55"><div class="kt" style="text-decoration:line-through">كتابة مشاهد مولد سيد الشهداء</div><div class="km">17/12 ✓</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== 3 ============== -->
+<div class="concept">
+  <h2><i class="fa-solid fa-chart-pie" style="color:#38bdf8"></i> 3. تركيز على اليوم + مؤشر الإنجاز</h2>
+  <div class="cdesc">دائرة تقدّم كبيرة + قائمة مهام اليوم فقط. الأنسب لتركيز صباحي.</div>
+  <div class="tf">
+    <div class="ring-card">
+      <div class="ring">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs>
+          <circle cx="90" cy="90" r="76"/>
+          <circle cx="90" cy="90" r="76" stroke-dasharray="477" stroke-dashoffset="286"/>
+        </svg>
+        <div class="ring-pct"><b>44%</b><span>إنجاز اليوم</span></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><b>7</b><s>مكتمل</s></div>
+        <div class="stat"><b>9</b><s>معلّق</s></div>
+      </div>
+    </div>
+    <div class="today-list">
+      <h3><i class="fa-solid fa-sun" style="color:#e6c87a"></i> مهام اليوم — الأحد 20 ديسمبر</h3>
+      <div class="tl-today"><button class="chk"><i class="fa-solid fa-check"></i></button><div style="flex:1">توليد صور مشاهد ميلاد سيد الشهداء</div></div>
+      <div class="tl-today"><button class="chk"><i class="fa-solid fa-check"></i></button><div style="flex:1">توليد مشاهد ميلاد العباس بن علي</div></div>
+      <div class="tl-today"><button class="chk on"><i class="fa-solid fa-check"></i></button><div style="flex:1;opacity:.5;text-decoration:line-through">مكالمة مع فريق الإنتاج</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============== 4 ============== -->
+<div class="concept">
+  <h2><i class="fa-regular fa-calendar" style="color:#38bdf8"></i> 4. تقويم أسبوعي</h2>
+  <div class="cdesc">عرض 7 أيام في صف واحد، كل يوم عمود صغير بمهامه. يعطي رؤية أسبوعية كاملة.</div>
+  <div class="wk">
+    <div class="wk-day"><div class="wk-head">السبت<b>19</b></div><div class="wk-chip done">مراجعة</div></div>
+    <div class="wk-day today"><div class="wk-head">الأحد<b>20</b></div><div class="wk-chip pri">توليد مشاهد الشهداء</div><div class="wk-chip">توليد مشاهد العباس</div><div class="wk-chip">توليد مشاهد علي الأكبر</div></div>
+    <div class="wk-day"><div class="wk-head">الاثنين<b>21</b></div></div>
+    <div class="wk-day"><div class="wk-head">الثلاثاء<b>22</b></div><div class="wk-chip">تصوير</div></div>
+    <div class="wk-day"><div class="wk-head">الأربعاء<b>23</b></div></div>
+    <div class="wk-day"><div class="wk-head">الخميس<b>24</b></div><div class="wk-chip">مونتاج</div></div>
+    <div class="wk-day"><div class="wk-head">الجمعة<b>25</b></div></div>
+  </div>
+</div>
+
+<div class="pick"><i class="fa-regular fa-hand-pointer"></i> اختر رقم الفكرة (1 / 2 / 3 / 4) وسأستبدل بها قسم المهام الحالي</div>
+
+</body>
+</html>
