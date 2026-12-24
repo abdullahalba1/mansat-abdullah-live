@@ -2466,8 +2466,10 @@ function composeSave(){
 // === Podcast episodes ===
 let podEpisodes=(function(){try{return JSON.parse(localStorage.getItem('atyaf_pod')||'[]');}catch(e){return [];}})();
 
-// Literary book-title scoring for motivational Arabic podcast episodes (2-4 words, elevated vocabulary, no clichés, no numbers)
-var _POD_ELEVATED=['أسرار','سرّ','جوهر','فنّ','فن','أفق','آفاق','بوابة','شرارة','ميلاد','رحلة','بحر','قمة','ذروة','نداء','صدى','بصيرة','ميزان','سلّم','جناح','مرآة','ينبوع','نجم','شمس','لحظة','فجر','حدود','صناعة','أرض','أثر','روح','ومضة','ضوء','ظلال','وهج','بريق','فضاء','مدار','مسار','ذاكرة','خارطة','بوصلة','مفتاح','خاتم','ظل','قاع','سماء','نور','قوة','قوّة','ملامح','رسائل','خيوط','تمكين','إتقان','نهضة','عظمة','مجد','أجنحة','مداخل','مخاض','ولادة'];
+// Literary book-title scoring. Elevated vocabulary split into HIGH-impact and MEDIUM-impact for tier variety.
+var _POD_ELEVATED_HI=['أسرار','سرّ','جوهر','أفق','آفاق','بوابة','شرارة','ميلاد','نداء','بصيرة','ميزان','ينبوع','فجر','ومضة','وهج','نور','تمكين','إتقان','نهضة','مخاض','ولادة'];
+var _POD_ELEVATED_MED=['فنّ','فن','رحلة','مسيرة','مرآة','صدى','سلّم','جناح','نجم','شمس','لحظة','حدود','صناعة','أرض','أثر','روح','ضوء','ظلال','بريق','فضاء','مدار','مسار','ذاكرة','خارطة','بوصلة','مفتاح','سماء','قوة','قوّة','ملامح','رسائل','خيوط','أجنحة','مداخل','بحر','قمة','ذروة','عظمة','مجد'];
+var _POD_ELEVATED=[].concat(_POD_ELEVATED_HI,_POD_ELEVATED_MED);
 var _POD_THEME=['نجاح','فشل','إرادة','عزيمة','إصرار','حلم','أحلام','هدف','أهداف','طموح','شغف','أمل','إلهام','تغيير','بداية','بدايات','خوف','شجاعة','حياة','نفس','ذات','ذاتك','عقل','قلب','خطوة','يوم','بناء','تطوير','انضباط','إنتاجية','صعود','نهوض','وعي','معنى','ذكاء','قرار','مجد','عظمة','قدر','مصير','طاقة','إرث','تمكين','إتقان','نهضة','تركيز','تأمل','سكينة','صمت','رضا','ثقة','صبر','تواضع','شجاعة'];
 function _scorePodTitle(t){
   t=(t||'').trim();if(!t)return {score:0,reasons:[]};
@@ -2479,9 +2481,13 @@ function _scorePodTitle(t){
   else if(words.length<=5 && len<=50){s+=18;r.push('طول مقبول');}
   else if(words.length===1){r.push('كلمة واحدة');}
   else {r.push('طويل — اختصره');}
-  // Elevated literary nouns
-  var eHit=_POD_ELEVATED.filter(function(w){return t.indexOf(w)>=0;});
-  if(eHit.length){s+=Math.min(40,eHit.length*22);r.push('مفردات أدبية: '+eHit.slice(0,2).join('، '));}
+  // Elevated literary nouns — HIGH-impact words worth more than MEDIUM-impact ones
+  var hiHit=_POD_ELEVATED_HI.filter(function(w){return t.indexOf(w)>=0;});
+  var medHit=_POD_ELEVATED_MED.filter(function(w){return t.indexOf(w)>=0;});
+  var allElev=hiHit.concat(medHit);
+  if(hiHit.length){s+=Math.min(44,hiHit.length*26);}
+  if(medHit.length){s+=Math.min(22,medHit.length*14);}
+  if(allElev.length){r.push('مفردات أدبية: '+allElev.slice(0,2).join('، '));}
   // Theme words (self-development / ambition)
   var tHit=_POD_THEME.filter(function(w){return t.indexOf(w)>=0;});
   if(tHit.length){s+=Math.min(25,tHit.length*14);r.push('موضوع ملهم: '+tHit.slice(0,2).join('، '));}
@@ -4747,22 +4753,22 @@ function core(t){return (t||'').trim().replace(/[؟?.!،,:]+$/,'');}
    Each takes the user's full input as `n` and returns an alternative that reads like a book title. */
 function _buildLitSuggs(n){
   n=(n||'').trim();
-  var na=/^ال/.test(n)?n:'ال'+n.replace(/^(ب|ل|و|ف|ك)/,'');
+  /* Smart particle: only prepend ال if the input is a SINGLE noun that doesn't already start with ال or a question/pronoun */
+  var parts=n.split(/\s+/).filter(Boolean);
+  var starts=parts[0]||'';
+  var skipAl=parts.length>1 || /^(ال|من|ماذا|كيف|لماذا|هل|أي|هذا|هذه|أنا|أنت|نحن|هم|هي|هو)/.test(starts);
+  var na=skipAl?n:'ال'+n.replace(/^(ب|ل|و|ف|ك)/,'');
   return [
-    // --- GOOD tier (simple non-elevated prefix, aims for 50-69) ---
-    'لغة '+na, 'ملامح '+na, 'خيوط '+na, 'ألوان '+na, 'طريق '+na,
-    // --- VERY GOOD tier (one noble noun + user's theme, aims 70-89) ---
-    'جوهر '+na, 'شرارة '+na, 'ميلاد '+na,
-    'ميزان '+na, 'بوابة '+na, 'نور '+na, 'فجر '+na,
-    'صدى '+na, 'أفق '+na, 'رحلة '+na, 'فنّ '+na,
-    'مرآة '+na, 'ينبوع '+na, 'وهج '+na, 'ومضة '+na,
-    'مخاض '+na, 'ولادة '+na, 'مسيرة '+na, 'روح '+na,
-    // --- EXCELLENT tier (two noble nouns + user's theme, aims 90-100) ---
-    'أسرار جوهر '+na, 'بوابة نور '+na,
-    'شرارة ميلاد '+na, 'فجر جديد لـ'+na,
-    'أفق جوهر '+na, 'نداء جوهر '+na,
-    'ميزان جوهر '+na, 'مرآة روح '+na,
-    'ومضة نور '+na, 'شرارة فجر '+na, 'ميلاد نور '+na
+    // --- GOOD tier (simple non-literary prefix, aims 50-69) ---
+    'لغة '+na, 'طريق '+na, 'درب '+na, 'صوت '+na, 'عالم '+na,
+    // --- VERY GOOD tier (one MEDIUM elevated + user's theme, aims 70-89) ---
+    'رحلة '+na, 'مسيرة '+na, 'مرآة '+na, 'صدى '+na,
+    'فنّ '+na, 'روح '+na, 'مفتاح '+na, 'رسائل '+na,
+    'ملامح '+na, 'خيوط '+na, 'أثر '+na, 'ضوء '+na,
+    // --- EXCELLENT tier (one HIGH elevated + user's theme, aims 90-100) ---
+    'أسرار '+na, 'جوهر '+na, 'ميلاد '+na, 'شرارة '+na,
+    'بوابة '+na, 'فجر '+na, 'نور '+na, 'ميزان '+na,
+    'وهج '+na, 'ومضة '+na, 'أفق '+na, 'ينبوع '+na
   ];
 }
 function sugg(t){
@@ -4787,11 +4793,16 @@ function sugg(t){
     scored.push({t:c,sc:sc,lead:lead});
   });
   scored.sort(function(){return Math.random()-0.5;});
-  var usedLeads={};
+  var usedLeads={}, usedScores={};
   function pickRange(min,max){
     for(var i=0;i<scored.length;i++){
-      if(scored[i]._used||usedLeads[scored[i].lead])continue;
-      if(scored[i].sc>=min&&scored[i].sc<=max){scored[i]._used=true;usedLeads[scored[i].lead]=1;return scored[i];}
+      if(scored[i]._used||usedLeads[scored[i].lead]||usedScores[scored[i].sc])continue;
+      if(scored[i].sc>=min&&scored[i].sc<=max){scored[i]._used=true;usedLeads[scored[i].lead]=1;usedScores[scored[i].sc]=1;return scored[i];}
+    }
+    /* fallback: allow repeated score if tier otherwise empty */
+    for(var j=0;j<scored.length;j++){
+      if(scored[j]._used||usedLeads[scored[j].lead])continue;
+      if(scored[j].sc>=min&&scored[j].sc<=max){scored[j]._used=true;usedLeads[scored[j].lead]=1;usedScores[scored[j].sc]=1;return scored[j];}
     }
     return null;
   }
@@ -4799,11 +4810,12 @@ function sugg(t){
   var good=pickRange(50,69); if(good)out.push(good);
   var vg=pickRange(70,89);   if(vg)out.push(vg);
   var exc=pickRange(90,100); if(exc)out.push(exc);
+  /* Fill missing tiers with best remaining candidate from any tier, distinct lead + score */
   if(out.length<3){
-    scored.filter(function(x){return !x._used&&!usedLeads[x.lead];}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;usedLeads[x.lead]=1;out.push(x);});
+    scored.filter(function(x){return !x._used&&!usedLeads[x.lead]&&!usedScores[x.sc];}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;usedLeads[x.lead]=1;usedScores[x.sc]=1;out.push(x);});
   }
   if(out.length<3){
-    scored.filter(function(x){return !x._used;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;out.push(x);});
+    scored.filter(function(x){return !x._used&&!usedLeads[x.lead];}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){x._used=true;usedLeads[x.lead]=1;out.push(x);});
   }
   out.sort(function(a,b){return a.sc-b.sc;});
   return out;
