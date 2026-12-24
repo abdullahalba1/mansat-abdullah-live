@@ -2483,8 +2483,8 @@ function _scorePodTitle(t){
   const power=['ابدأ','توقف','غيّر','غير','انهض','قم','افعل','لا تستسلم','لا تخف','ثق','آمن','آمنْ','اصنع','اصبر','ركز','ركّز','قرر','قرّر','حرر','حرّر','انطلق','تحدى','تحدَّ','نجاح','فشل','قوة','إرادة','عزيمة','إصرار','حلم','أحلام','هدف','أهداف','طموح','شغف','أمل','إلهام','تحفيز','دافع','تغيير','بداية','نهاية','قوي','ضعف','خوف','شجاعة','حياة','نفسك','ذاتك','ذاتي','روحك','عقلك','قلبك','السر','سر','مفتاح','خطوة','لحظة','دقيقة','ثانية','يوم'];
   const hit=power.filter(w=>t.includes(w));
   if(hit.length){s+=Math.min(28,hit.length*10);r.push('كلمات تحفيزية: '+hit.slice(0,3).join('، '));}
-  // Direct address (2nd person) — key for motivational
-  if(/\b(أنت|انت|نفسك|ذاتك|حياتك|عقلك|قلبك|يدك|أمامك|قدراتك|طريقك)\b/.test(t)){s+=12;r.push('خطاب مباشر');}
+  // Direct address (2nd person) — key for motivational (Arabic-aware, no \b)
+  if(/(?:أنت|انت|نفسك|ذاتك|حياتك|عقلك|قلبك|روحك|يدك|أمامك|قدراتك|طريقك|إرادتك|نجاحك|مسارك|قوتك|يومك|أيامك|بصمتك|قدرك|مستقبلك|طموحك|شغفك|عزيمتك|إصرارك|تركيزك|تفكيرك|تقدمك)/.test(t)){s+=12;r.push('خطاب مباشر');}
   // Imperative opener
   if(/^(ابدأ|توقف|لا\s|غيّر|غير|قم|افعل|انهض|ثق|اصنع|ركز|ركّز|قرر|قرّر|انطلق|تحدى|تحدَّ|اصبر|حرر|حرّر)/.test(t)){s+=15;r.push('افتتاحية تحفيزية');}
   // Numbers (steps/days)
@@ -4680,11 +4680,13 @@ var VGOOD_VARIANTS=[
   function(t){return 'ثق بنفسك: '+t+' يبدأ منك';}
 ];
 var EXC_VARIANTS=[
-  function(t){return 'اصنع '+t+' بـ٣ خطوات قوية';},
-  function(t){return 'ابدأ '+t+' بخطوة تغيّر حياتك';},
-  function(t){return '١ قرار يصنع '+t+' داخلك';},
-  function(t){return '٣ أسرار تصنع '+t+' بيدك';},
-  function(t){return 'ابدأ '+t+' بـ٥ خطوات تغيّرك';}
+  function(t){return 'اصنع '+t+' بقوة نفسك';},
+  function(t){return 'ابدأ '+t+' غيّر حياتك';},
+  function(t){return 'قرّر '+t+' يبدأ منك';},
+  function(t){return 'ابدأ '+t+' حرّر إرادتك';},
+  function(t){return 'اصنع '+t+' حرّك قلبك';},
+  function(t){return 'ابدأ '+t+' غيّر مسارك';},
+  function(t){return 'اصنع '+t+' بقوة إرادتك';}
 ];
 var TPL=[];  /* legacy, no longer used */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
