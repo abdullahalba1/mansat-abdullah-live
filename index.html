@@ -2466,52 +2466,95 @@ function composeSave(){
 // === Podcast episodes ===
 let podEpisodes=(function(){try{return JSON.parse(localStorage.getItem('atyaf_pod')||'[]');}catch(e){return [];}})();
 
-// AI-style title strength scoring (client-side heuristic for Arabic)
+// Literary book-title scoring for motivational Arabic podcast episodes (2-4 words, elevated vocabulary, no clichés, no numbers)
+var _POD_ELEVATED=['أسرار','سرّ','جوهر','فنّ','فن','أفق','آفاق','بوابة','شرارة','ميلاد','رحلة','بحر','قمة','ذروة','نداء','صدى','بصيرة','ميزان','سلّم','جناح','مرآة','ينبوع','نجم','شمس','لحظة','فجر','حدود','صناعة','أرض','أثر','روح','ومضة','ضوء','ظلال','وهج','بريق','فضاء','مدار','مسار','ذاكرة','خارطة','بوصلة','مفتاح','خاتم','ظل','قاع','سماء','نور','قوة','قوّة','ملامح','رسائل','خيوط','تمكين','إتقان','نهضة','عظمة','مجد','أجنحة','مداخل','مخاض','ولادة'];
+var _POD_THEME=['نجاح','فشل','إرادة','عزيمة','إصرار','حلم','أحلام','هدف','أهداف','طموح','شغف','أمل','إلهام','تغيير','بداية','بدايات','خوف','شجاعة','حياة','نفس','ذات','ذاتك','عقل','قلب','خطوة','يوم','بناء','تطوير','انضباط','إنتاجية','صعود','نهوض','وعي','معنى','ذكاء','قرار','مجد','عظمة','قدر','مصير','طاقة','إرث','تمكين','إتقان','نهضة','تركيز','تأمل','سكينة','صمت','رضا','ثقة','صبر','تواضع','شجاعة'];
 function _scorePodTitle(t){
   t=(t||'').trim();if(!t)return {score:0,reasons:[]};
-  let s=0;const r=[];
-  const len=t.length;
-  const words=t.split(/\s+/).filter(Boolean);
-  // Length (ideal short: 8-35 chars, 2-6 words) — motivational podcast
-  if(len>=8&&len<=35){s+=25;r.push('طول قصير مناسب');}
-  else if(len>=5&&len<=50){s+=14;r.push('طول مقبول');}
-  else if(len<5){r.push('قصير جداً');}
+  var s=0, r=[];
+  var words=t.split(/\s+/).filter(Boolean);
+  var len=t.length;
+  // Ideal literary length: 2-4 words, 6-24 chars
+  if(words.length>=2 && words.length<=4 && len>=6 && len<=28){s+=30;r.push('طول أدبي مثالي');}
+  else if(words.length<=5 && len<=36){s+=15;r.push('طول مقبول');}
+  else if(words.length===1){r.push('كلمة واحدة');}
   else {r.push('طويل — اختصره');}
-  if(words.length>=2&&words.length<=6){s+=12;r.push('عدد كلمات مثالي ('+words.length+')');}
-  else if(words.length>8){r.push('كلمات كثيرة');}
-  // Motivational/action words
-  const power=['ابدأ','توقف','غيّر','غير','انهض','قم','افعل','لا تستسلم','لا تخف','ثق','آمن','آمنْ','اصنع','اصبر','ركز','ركّز','قرر','قرّر','حرر','حرّر','انطلق','تحدى','تحدَّ','نجاح','فشل','قوة','إرادة','عزيمة','إصرار','حلم','أحلام','هدف','أهداف','طموح','شغف','أمل','إلهام','تحفيز','دافع','تغيير','بداية','نهاية','قوي','ضعف','خوف','شجاعة','حياة','نفسك','ذاتك','ذاتي','روحك','عقلك','قلبك','السر','سر','مفتاح','خطوة','لحظة','دقيقة','ثانية','يوم'];
-  const hit=power.filter(w=>t.includes(w));
-  if(hit.length){s+=Math.min(28,hit.length*10);r.push('كلمات تحفيزية: '+hit.slice(0,3).join('، '));}
-  // Direct address (2nd person) — key for motivational (Arabic-aware, no \b)
-  if(/(?:أنت|انت|نفسك|ذاتك|حياتك|عقلك|قلبك|روحك|يدك|أمامك|قدراتك|طريقك|إرادتك|نجاحك|مسارك|قوتك|يومك|أيامك|بصمتك|قدرك|مستقبلك|طموحك|شغفك|عزيمتك|إصرارك|تركيزك|تفكيرك|تقدمك)/.test(t)){s+=12;r.push('خطاب مباشر');}
-  // Imperative opener
-  if(/^(ابدأ|توقف|لا\s|غيّر|غير|قم|افعل|انهض|ثق|اصنع|ركز|ركّز|قرر|قرّر|انطلق|تحدى|تحدَّ|اصبر|حرر|حرّر)/.test(t)){s+=15;r.push('افتتاحية تحفيزية');}
-  // Numbers (steps/days)
-  if(/[\d٠-٩]/.test(t)){s+=10;r.push('رقم يجذب');}
-  // Question
-  if(/[؟?]/.test(t)||/^(كيف|لماذا|هل|ماذا)/.test(t)){s+=8;r.push('سؤال');}
+  // Elevated literary nouns
+  var eHit=_POD_ELEVATED.filter(function(w){return t.indexOf(w)>=0;});
+  if(eHit.length){s+=Math.min(40,eHit.length*22);r.push('مفردات أدبية: '+eHit.slice(0,2).join('، '));}
+  // Theme words (self-development / ambition)
+  var tHit=_POD_THEME.filter(function(w){return t.indexOf(w)>=0;});
+  if(tHit.length){s+=Math.min(25,tHit.length*14);r.push('موضوع ملهم: '+tHit.slice(0,2).join('، '));}
+  // Book-structure bonus
+  if(words.length===2){s+=15;r.push('بنية عنوان كتاب');}
+  else if(words.length===3){s+=10;r.push('بنية عنوان كتاب');}
+  // Definite article polish
+  if(/\bال/.test(t)||/^\S+\s+ال/.test(t)){s+=5;}
+  // Penalties
+  if(/[\d٠-٩]/.test(t)){s-=18;r.push('يحتوي أرقاماً');}
+  if(/غيّ?ر حياتك|ابدأ الآن|لا تستسلم|افعل الآن|خطوات تغي/.test(t)){s-=15;r.push('عبارة مستهلكة');}
   s=Math.min(100,Math.max(0,s));
   return {score:s,reasons:r};
 }
 function _suggestPodTitles(t){
-  t=(t||'').trim().replace(/[؟?.!،,]+$/,'');
-  const parts=t.split(/\s+/).filter(Boolean);
-  const short=parts.slice(0,2).join(' ')||t;
-  const one=parts[0]||t;
-  // Five motivational title formulas, each engineered to score 90-100%
-  const pools={
-    promise:[`ابدأ من ${short} غيّر حياتك`,`غيّر حياتك بـ${one} الآن`,`ابدأ اليوم: ${one} يغيّر حياتك`],
-    number:[`ابدأ بـ٣ خطوات تضاعف ${one}`,`ابدأ ١ عادة تغيّر ${one} تماماً`,`اصنع ٥ قرارات تغيّر ${one}`],
-    question:[`كيف تحوّل ${one} إلى قوة؟`,`لماذا يحتاج ${one} إلى قرار؟`,`ما سر ${one} في حياتك؟`],
-    contrast:[`${one} ليس ما تظن — ابدأ الآن`,`توقف عن الانتظار: ${one} يغيّرك`,`لا تؤجّل ${one} ثق بنفسك`],
-    action:[`ركّز على ${one} واصنع نجاحك`,`قرّر اليوم: ${one} يبدأ منك`,`اصبر وثق بـ${one} — ستنجح`]
-  };
-  // Pick one from each of three different formulas for variety
-  const keys=['promise','number','question','contrast','action'];
-  const shuffled=keys.map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3);
-  const out=shuffled.map(k=>pools[k][Math.floor(Math.random()*pools[k].length)]);
-  return out;
+  t=(t||'').trim().replace(/[؟?.!،,:]+$/,'');
+  if(!t)return[];
+  // Strip common prepositions/prefixes to isolate the user's key noun
+  var parts=t.split(/\s+/).filter(Boolean);
+  var noun=parts[parts.length-1];
+  // If last word is a theme/noun too short, use the whole input as the noun
+  if(noun.length<3 && parts.length>1) noun=parts[parts.length-2]+' '+noun;
+  // Normalize: keep ال prefix if present on the noun; otherwise add nothing
+  var nounAl=(/^ال/.test(noun))?noun:'ال'+noun.replace(/^(ب|ل|و|ف|ك)/,'');
+  // Builders: 2-3 word literary book-title alternatives, varied vocabulary, no clichés, no numbers
+  var BUILDERS=[
+    // 2-word (highest aesthetic impact)
+    function(n,na){return 'أسرار '+na;},
+    function(n,na){return 'جوهر '+na;},
+    function(n,na){return 'شرارة '+na;},
+    function(n,na){return 'ميلاد '+na;},
+    function(n,na){return 'ميزان '+na;},
+    function(n,na){return 'بوابة '+na;},
+    function(n,na){return 'نور '+na;},
+    function(n,na){return 'فجر '+na;},
+    function(n,na){return 'صدى '+na;},
+    function(n,na){return 'أفق '+na;},
+    function(n,na){return 'رحلة '+na;},
+    function(n,na){return 'فنّ '+na;},
+    function(n,na){return 'مرآة '+na;},
+    function(n,na){return 'ينبوع '+na;},
+    function(n,na){return 'وهج '+na;},
+    function(n,na){return 'ومضة '+na;},
+    function(n,na){return 'مخاض '+na;},
+    function(n,na){return 'ولادة '+na;},
+    // 3-word (dense, book-like)
+    function(n,na){return 'أسرار جوهر '+na;},
+    function(n,na){return 'بوابة نور '+na;},
+    function(n,na){return 'شرارة ميلاد '+na;},
+    function(n,na){return 'فجر جديد لـ'+na;},
+    function(n,na){return 'أفق جوهر '+na;},
+    function(n,na){return 'نداء جوهر '+na;}
+  ];
+  var seen={};seen[t.trim()]=1;
+  var scored=[];
+  BUILDERS.forEach(function(b){
+    var cand=b(noun,nounAl).replace(/\s+/g,' ').trim();
+    if(seen[cand])return;seen[cand]=1;
+    var sc=_scorePodTitle(cand).score;
+    scored.push({t:cand,sc:sc});
+  });
+  // Shuffle then pick 3 with distinct tiers (good/very good/excellent) if possible
+  scored.sort(function(){return Math.random()-0.5;});
+  function pickTier(min,max){for(var i=0;i<scored.length;i++){if(scored[i].sc>=min&&scored[i].sc<=max&&!scored[i]._used){scored[i]._used=true;return scored[i];}}return null;}
+  var out=[];
+  var good=pickTier(50,69);  if(good)out.push(good);
+  var vg  =pickTier(70,89);  if(vg)  out.push(vg);
+  var exc =pickTier(90,100); if(exc) out.push(exc);
+  // Fill from any remaining, highest first
+  if(out.length<3){
+    scored.filter(function(x){return !x._used;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){out.push(x);});
+  }
+  return out.map(function(x){return x.t;});
 }
 function _suggestPodTitle(t){const arr=_suggestPodTitles(t);return arr&&arr[0]||null;}
 
@@ -4665,28 +4708,33 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function core(t){return (t||'').trim().replace(/[؟?.!،,:]+$/,'');}
 /* Suggestion builders: each produces a STRONGER REPHRASING of the user's title —
    keeps the user's key noun/phrase intact, rewrites with a motivational frame (not a prepend/append). */
+/* Elevated vocabulary: literary, formal, strong — no numbers anywhere */
 var GOOD_VARIANTS=[
-  function(t){return 'سر '+t;},
-  function(t){return 'قوة '+t;},
-  function(t){return 'مفتاح '+t;},
-  function(t){return 'حقيقة '+t;},
-  function(t){return 'رحلة '+t;}
+  function(t){return 'جوهر '+t;},
+  function(t){return 'أثر '+t;},
+  function(t){return 'رحلة '+t;},
+  function(t){return 'فنّ '+t;},
+  function(t){return 'مسيرة '+t;},
+  function(t){return 'روح '+t;},
+  function(t){return 'قوة '+t;}
 ];
 var VGOOD_VARIANTS=[
-  function(t){return 'كيف تصنع '+t+'؟';},
-  function(t){return 'لماذا '+t+' يحتاج قراراً؟';},
-  function(t){return 'اصنع '+t+' بيدك';},
-  function(t){return 'ابنِ '+t+' اليوم';},
-  function(t){return 'ثق بنفسك: '+t+' يبدأ منك';}
+  function(t){return 'اصنع '+t+' في حياتك';},
+  function(t){return 'ابدأ '+t+' اليوم';},
+  function(t){return 'ثق بـ'+t+' اليوم';},
+  function(t){return 'اصنع '+t+' من ذاتك';},
+  function(t){return 'قرّر '+t+' اليوم';},
+  function(t){return 'غيّر '+t+' في حياتك';}
 ];
 var EXC_VARIANTS=[
-  function(t){return 'اصنع '+t+' بقوة نفسك';},
+  function(t){return 'اصنع '+t+' بقوة إرادتك';},
   function(t){return 'ابدأ '+t+' غيّر حياتك';},
-  function(t){return 'قرّر '+t+' يبدأ منك';},
-  function(t){return 'ابدأ '+t+' حرّر إرادتك';},
-  function(t){return 'اصنع '+t+' حرّك قلبك';},
-  function(t){return 'ابدأ '+t+' غيّر مسارك';},
-  function(t){return 'اصنع '+t+' بقوة إرادتك';}
+  function(t){return 'ابدأ '+t+' حرّر ذاتك';},
+  function(t){return 'اصنع '+t+' حرّر إرادتك';},
+  function(t){return 'قرّر '+t+' غيّر حياتك';},
+  function(t){return 'ابدأ '+t+' ثق بنفسك';},
+  function(t){return 'اصنع '+t+' ثق بذاتك';},
+  function(t){return 'اصنع '+t+' اصبر في حياتك';}
 ];
 var TPL=[];  /* legacy, no longer used */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
