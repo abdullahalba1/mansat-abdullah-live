@@ -2499,12 +2499,16 @@ function _scorePodTitle(t){
 function _suggestPodTitles(t){
   t=(t||'').trim().replace(/[؟?.!،,:]+$/,'');
   if(!t)return[];
+  /* Build the set of titles already used across the whole platform — we never suggest one that matches any of them */
+  var USED={};
+  function _norm(x){return (x||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/\s+/g,' ');}
+  try{(podEpisodes||[]).forEach(function(p){if(p&&p.title)USED[_norm(p.title)]=1;});}catch(e){}
+  try{if(typeof videos!=='undefined'&&Array.isArray(videos))videos.forEach(function(v){if(v&&v.title)USED[_norm(v.title)]=1;});}catch(e){}
+  USED[_norm(t)]=1;
   // Strip common prepositions/prefixes to isolate the user's key noun
   var parts=t.split(/\s+/).filter(Boolean);
   var noun=parts[parts.length-1];
-  // If last word is a theme/noun too short, use the whole input as the noun
   if(noun.length<3 && parts.length>1) noun=parts[parts.length-2]+' '+noun;
-  // Normalize: keep ال prefix if present on the noun; otherwise add nothing
   var nounAl=(/^ال/.test(noun))?noun:'ال'+noun.replace(/^(ب|ل|و|ف|ك)/,'');
   // Builders: 2-3 word literary book-title alternatives, varied vocabulary, no clichés, no numbers
   var BUILDERS=[
@@ -2535,22 +2539,42 @@ function _suggestPodTitles(t){
     function(n,na){return 'أفق جوهر '+na;},
     function(n,na){return 'نداء جوهر '+na;}
   ];
-  var seen={};seen[t.trim()]=1;
+  var seen={};
   var scored=[];
   BUILDERS.forEach(function(b){
     var cand=b(noun,nounAl).replace(/\s+/g,' ').trim();
-    if(seen[cand])return;seen[cand]=1;
+    var key=_norm(cand);
+    if(seen[key]||USED[key])return;  /* skip if duplicate of an existing title anywhere */
+    seen[key]=1;
+    /* Capture the lead noun so we can force variety across the 3 picks */
+    var leadNoun=cand.split(/\s+/)[0];
     var sc=_scorePodTitle(cand).score;
-    scored.push({t:cand,sc:sc});
+    scored.push({t:cand,sc:sc,lead:leadNoun});
   });
-  // Shuffle then pick 3 with distinct tiers (good/very good/excellent) if possible
   scored.sort(function(){return Math.random()-0.5;});
-  function pickTier(min,max){for(var i=0;i<scored.length;i++){if(scored[i].sc>=min&&scored[i].sc<=max&&!scored[i]._used){scored[i]._used=true;return scored[i];}}return null;}
+  var usedLeads={};
+  function pickTier(min,max){
+    for(var i=0;i<scored.length;i++){
+      if(scored[i]._used)continue;
+      if(scored[i].sc<min||scored[i].sc>max)continue;
+      if(usedLeads[scored[i].lead])continue;  /* each of the 3 picks starts with a DIFFERENT noble noun */
+      scored[i]._used=true;usedLeads[scored[i].lead]=1;return scored[i];
+    }
+    /* fallback: allow repeated lead if tier otherwise empty */
+    for(var j=0;j<scored.length;j++){
+      if(scored[j]._used)continue;
+      if(scored[j].sc<min||scored[j].sc>max)continue;
+      scored[j]._used=true;return scored[j];
+    }
+    return null;
+  }
   var out=[];
   var good=pickTier(50,69);  if(good)out.push(good);
   var vg  =pickTier(70,89);  if(vg)  out.push(vg);
   var exc =pickTier(90,100); if(exc) out.push(exc);
-  // Fill from any remaining, highest first
+  if(out.length<3){
+    scored.filter(function(x){return !x._used&&!usedLeads[x.lead];}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){out.push(x);usedLeads[x.lead]=1;});
+  }
   if(out.length<3){
     scored.filter(function(x){return !x._used;}).sort(function(a,b){return b.sc-a.sc;}).slice(0,3-out.length).forEach(function(x){out.push(x);});
   }
@@ -2561,6 +2585,20 @@ function _suggestPodTitle(t){const arr=_suggestPodTitles(t);return arr&&arr[0]||
 function addPod(){
   const g=i=>document.getElementById(i);
   const title=g('podTitle').value.trim();if(!title){g('podTitle').focus();return;}
+  /* Reject duplicate: title already in pod episodes or in published videos */
+  var _n=function(x){return (x||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/\s+/g,' ');};
+  var keyT=_n(title);
+  var dup=(podEpisodes||[]).some(function(p){return _n(p.title)===keyT;})
+       || (typeof videos!=='undefined' && Array.isArray(videos) && videos.some(function(v){return _n(v.title)===keyT;}));
+  if(dup){
+    var t=document.createElement('div');
+    t.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#ef4444,#991b1b);color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit';
+    t.innerHTML='<i class="fa-solid fa-triangle-exclamation" style="margin-left:8px"></i> هذا العنوان موجود مسبقاً';
+    document.body.appendChild(t);
+    setTimeout(function(){t.remove();},2600);
+    g('podTitle').focus();g('podTitle').select();
+    return;
+  }
   const ev=_scorePodTitle(title);
   podEpisodes.push({id:Date.now(),title,published:false,score:ev.score,reasons:ev.reasons,suggestions:ev.score<90?_suggestPodTitles(title):null,suggestion:ev.score<90?_suggestPodTitle(title):null});
   localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));
