@@ -4620,19 +4620,52 @@ function borderCol(s){return s>=90?'rgba(239,68,68,.45)':(s>=70?'rgba(34,197,94,
 function lbl(s){return s>=90?'Excellent':(s>=70?'Very good':(s>=50?'Good':'Weak'));}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 /* Short suggestions only, one per level, ordered Good → Very good → Excellent */
-function core(t){t=(t||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/^(ابدأ|ثق|سر|لا تستسلم:?|قرر:?|ركّز على|ركز على)\s+(بـ|من\s)?/,'');var w=t.split(/\s+/).filter(Boolean);var c=w.slice(0,2).join(' ');if(c.length>14)c=w.slice(0,1).join(' ');return c||t;}
-var TPL=[
-  /* Good (50-69) */
-  '{c}','سر {c}','قوة {c}','{c} يبدأ منك','{c} في دقيقة','ثق بـ{c}','ابدأ بـ{c}','ابدأ من {c}','لماذا {c}؟','ركّز على {c}',
-  /* Very good (70-89) */
-  'ابدأ {c} اليوم','قرّر اليوم: {c}','لا تخف من {c}','كيف تصنع {c}؟','ثق بنفسك: {c}','ابدأ {c} بخطوة','{c} في ٣ خطوات','ابدأ {c} غيّر حياتك','غيّر حياتك بـ{c}','ركّز على {c} واصنع نجاحك',
-  /* Excellent (90-100) — all ≤ 6 words, imperative + 3 power words + number → guaranteed 90+ */
-  'ابدأ ٣ خطوات تغيّر {c}','ابدأ ١ خطوة تغيّر {c}','ابدأ ٥ خطوات غيّر {c}','قرّر ٣ خطوات غيّر {c}','قرّر ١ خطوة تغيّر {c}','ركّز ٣ لحظات غيّر {c}','ركّز ١ خطوة تغيّر {c}','اصنع ٣ خطوات تغيّر {c}','اصنع ١ قرار يغيّر {c}','انطلق بـ٣ خطوات غيّر {c}','ثق بنفسك غيّر {c}','ابدأ ١ خطوة غيّر حياتك','غيّر ٣ عادات تحسّن {c}'
+function core(t){return (t||'').trim().replace(/[؟?.!،,:]+$/,'');}
+/* Variation builders: each returns an ALTERNATIVE of the user's own title, preserving their words and adding a different motivational element per tier. */
+var GOOD_VARIANTS=[
+  function(t){return t+' يبدأ منك';},
+  function(t){return t+' في دقيقة';},
+  function(t){return 'سر '+t;},
+  function(t){return 'قوة '+t;},
+  function(t){return t+' اليوم';}
 ];
+var VGOOD_VARIANTS=[
+  function(t){return t+' يغيّر حياتك';},
+  function(t){return 'ابدأ من اليوم: '+t;},
+  function(t){return 'ثق بنفسك: '+t;},
+  function(t){return 'لا تخف من البدء بـ'+t;},
+  function(t){return 'ركّز على '+t+' اليوم';}
+];
+var EXC_VARIANTS=[
+  function(t){return 'ابدأ ٣ خطوات تغيّر '+t;},
+  function(t){return 'ابدأ ١ خطوة تغيّر '+t;},
+  function(t){return 'قرّر ٣ خطوات غيّر الـ'+t;},
+  function(t){return 'ركّز ٣ لحظات غيّر الـ'+t;},
+  function(t){return 'اصنع ١ قرار يغيّر الـ'+t;}
+];
+var TPL=[];  /* legacy, no longer used */
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
-function sugg(t){var c=core(t),me=t.trim(),seen={},B=[[],[],[]];
-  TPL.forEach(function(p){var s=p.replace('{c}',c);if(seen[s]||s===me)return;seen[s]=1;if(s.length>36||s.split(/\s+/).length>6)return;var sc=_scorePodTitle(s).score;var k=sc>=90?2:(sc>=70?1:(sc>=50?0:-1));if(k>=0)B[k].push({t:s,sc:sc});});
-  var out=[],usedTexts={};[0,1,2].forEach(function(i){var b=B[i].filter(function(x){return !usedTexts[x.t];});if(!b.length)return;shuffle(b);b.sort(function(x,y){return x.t.length-y.t.length;});var top=b.filter(function(x){return x.t.length<=b[0].t.length+4;});var pick=top[Math.floor(Math.random()*top.length)];out.push(pick);usedTexts[pick.t]=1;});
+function sugg(t){var base=core(t),me=t.trim(),out=[],seen={};seen[me]=1;
+  function pickTier(pool,targetMin,targetMax,fallbackAccept){
+    var shuffled=pool.map(function(f){return[Math.random(),f];}).sort(function(a,b){return a[0]-b[0];}).map(function(x){return x[1];});
+    var best=null;
+    for(var i=0;i<shuffled.length;i++){
+      var s=shuffled[i](base);
+      if(seen[s])continue;
+      if(s.length>40||s.split(/\s+/).length>8)continue;
+      var sc=_scorePodTitle(s).score;
+      if(sc>=targetMin&&sc<=targetMax){seen[s]=1;return {t:s,sc:sc};}
+      if(fallbackAccept&&fallbackAccept(sc)&&(!best||Math.abs(sc-(targetMin+targetMax)/2)<Math.abs(best.sc-(targetMin+targetMax)/2))){best={t:s,sc:sc};}
+    }
+    if(best&&!seen[best.t]){seen[best.t]=1;return best;}
+    return null;
+  }
+  var good=pickTier(GOOD_VARIANTS,50,69,function(sc){return sc>=40&&sc<70;});
+  if(good)out.push(good);
+  var vg=pickTier(VGOOD_VARIANTS,70,89,function(sc){return sc>=60&&sc<90;});
+  if(vg)out.push(vg);
+  var exc=pickTier(EXC_VARIANTS,90,100,function(sc){return sc>=80;});
+  if(exc)out.push(exc);
   return out;}
 var box,inp,timer;
 function draw(){var v=(inp.value||'').trim();if(!v){box.style.display='none';return;}
