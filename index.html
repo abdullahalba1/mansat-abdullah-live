@@ -1252,7 +1252,11 @@ select option{background:#fff;color:#000}
         <div class="card-head">
           <div><div class="card-title"><i class="fa-solid fa-table-list"></i>جميع الفيديوهات</div>
             <div class="card-sub">قابل للتعديل مباشرة — انقر على أي خانة</div></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+            <div style="position:relative">
+              <i class="fa-solid fa-magnifying-glass" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text-mute);font-size:12px;pointer-events:none"></i>
+              <input type="search" id="vidSearch" placeholder="ابحث عن عنوان…" oninput="renderChannel()" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 28px 7px 12px;color:var(--text);font-family:inherit;font-size:12px;width:170px;text-align:right">
+            </div>
             <button class="tab-pill active" onclick="sortVideos('date')">حسب التاريخ</button>
             <button class="tab-pill" onclick="sortVideos('views')">حسب المشاهدات</button>
             <button class="tab-pill" onclick="sortVideos('likes')">حسب التفاعل</button>
@@ -2211,7 +2215,9 @@ function renderChannel(){
   const el2=document.getElementById('chShort');if(el2)el2.textContent=shortCount;
 
   // videos table
-  const sorted=[...videos].sort((a,b)=>sortKey==='date'?(((b.date?+new Date(b.date):Infinity)-(a.date?+new Date(a.date):Infinity))||(b.id-a.id)):b[sortKey]-a[sortKey]);
+  const _vq=(document.getElementById('vidSearch')?.value||'').trim().toLowerCase();
+  const _filtered=_vq?videos.filter(v=>(v.title||'').toLowerCase().includes(_vq)):videos;
+  const sorted=[..._filtered].sort((a,b)=>sortKey==='date'?(((b.date?+new Date(b.date):Infinity)-(a.date?+new Date(a.date):Infinity))||(b.id-a.id)):b[sortKey]-a[sortKey]);
   const nn=x=>(x==null||x===''||isNaN(x))?'—':x;
   const today=new Date();
   document.getElementById('vTbody').innerHTML=sorted.map((v,i)=>{
