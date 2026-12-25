@@ -2289,19 +2289,19 @@ function renderTracker(){
       <div class="bulk-sub">أدخل العدد الجديد لأي حساب ثم اضغط Enter</div>
     </div>
     <div class="bulk-rows">
-      ${accounts.map(a=>{const p=PLAT[a.plat];const short=fmt(a.count);const full=(a.count).toLocaleString('en-US');const showFull=short!==full;return `<div class="bulk-row br-${a.plat}">
+      ${accounts.map(a=>{const p=PLAT[a.plat];const curShort=fmt(a.count);const curFull=(a.count).toLocaleString('en-US');const prevShort=fmt(a.prev);const prevFull=(a.prev).toLocaleString('en-US');const showPrevFull=prevShort!==prevFull;return `<div class="bulk-row br-${a.plat}">
         <div class="bulk-row-main">
           <div class="bulk-row-side bulk-row-old">
             <div class="bulk-row-lbl">الرقم القديم</div>
-            <div class="bulk-row-oldval">${short}${showFull?`<span class="bulk-row-oldfull">${full}</span>`:''}</div>
+            <div class="bulk-row-oldval">${prevShort}${showPrevFull?`<span class="bulk-row-oldfull">${prevFull}</span>`:''}</div>
           </div>
           <div class="bulk-row-side bulk-row-inp">
             <div class="bulk-row-lbl">كتابة الرقم</div>
-            <input type="number" inputmode="numeric" placeholder="—" translate="no" id="inp-${a.id}" data-orig="${full}" oninput="var nv=document.getElementById('nv-${a.id}');if(nv){if(this.value){nv.textContent=Number(this.value).toLocaleString('en-US');nv.classList.add('nv-live');}else{nv.textContent=this.dataset.orig;nv.classList.remove('nv-live');}}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
+            <input type="number" inputmode="numeric" placeholder="—" translate="no" id="inp-${a.id}" data-orig="${curFull}" oninput="var nv=document.getElementById('nv-${a.id}');if(nv){if(this.value){nv.textContent=Number(this.value).toLocaleString('en-US');nv.classList.add('nv-live');}else{nv.textContent=this.dataset.orig;nv.classList.remove('nv-live');}}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
           </div>
           <div class="bulk-row-side bulk-row-new">
             <div class="bulk-row-lbl">الرقم الجديد</div>
-            <div class="bulk-row-newval" id="nv-${a.id}">${full}</div>
+            <div class="bulk-row-newval" id="nv-${a.id}">${curFull}</div>
           </div>
         </div>
         <div class="bulk-row-han">@${a.handle}</div>
