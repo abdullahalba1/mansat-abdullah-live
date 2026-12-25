@@ -4348,10 +4348,42 @@ select option,.add-form select option{background:#141414;color:#ffffff}
     }catch(e){console.warn('dedupe',e);return 0;}
   };
   function note(t){try{var b=document.createElement('div');b.textContent=t;b.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(58,101,147,.97);color:#fff;padding:12px 22px;border-radius:12px;z-index:99999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(b);setTimeout(function(){b.remove();},3200);}catch(e){}}
-  ['addTask','addScheduled','composeSave'].forEach(function(fn){
+  /* BEFORE-hook on addTask: if the typed title already matches an existing task, block the add and show a top-centered orange toast */
+  function _tkPrecheck(){
+    try{
+      var inp=document.getElementById('taskTitleInp');if(!inp)return null;
+      var v=(inp.value||'').trim();if(!v||typeof tasks==='undefined'||!Array.isArray(tasks))return null;
+      var w=words(v);if(!w.length)return null;
+      var hit=tasks.find(function(t){return t&&t.title&&same(t.title,v);});
+      if(!hit)return null;
+      return hit;
+    }catch(e){return null;}
+  }
+  function _tkToastDup(hit){
+    try{
+      var statusTxt={done:'✓ تمت',partial:'◐ جزئياً',no:'✗ لم تُنفّذ'}[hit.status]||'في الانتظار';
+      var dayTxt=hit.day||'غير محدد';
+      var b=document.createElement('div');
+      b.innerHTML='<i class="fa-solid fa-triangle-exclamation" style="font-size:22px"></i><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px">المهمة موجودة مسبقاً</span><span style="font-size:12px;opacity:.9;font-weight:500">«'+hit.title+'» — '+dayTxt+' · '+statusTxt+'</span></div>';
+      b.style.cssText='position:fixed;top:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(245,158,11,.98),rgba(217,119,6,.98));color:#fff;padding:16px 22px;border-radius:14px;font-weight:700;display:flex;align-items:center;gap:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:999999;max-width:92vw;font-family:inherit;transition:opacity .4s,transform .4s';
+      document.body.appendChild(b);
+      setTimeout(function(){b.style.opacity='0';b.style.transform='translateX(-50%) translateY(-10px)';setTimeout(function(){b.remove();},500);},3500);
+    }catch(e){}
+  }
+  var _oldAddTask=window.addTask;
+  if(typeof _oldAddTask==='function'){
+    window.addTask=function(){
+      var hit=_tkPrecheck();
+      if(hit){_tkToastDup(hit);return;}
+      var r=_oldAddTask.apply(this,arguments);var n=window.qMergeDupTasks();
+      if(n)note('المهمة موجودة مسبقاً — تم دمجها مع المهمة الموجودة');
+      return r;
+    };
+  }
+  ['addScheduled','composeSave'].forEach(function(fn){
     var orig=window[fn];if(typeof orig!=='function')return;
     window[fn]=function(){var r=orig.apply(this,arguments);var n=window.qMergeDupTasks();
-      if(n&&fn!=='addScheduled'&&!(fn==='composeSave'&&typeof _cmpKind!=='undefined'&&_cmpKind==='post'))note('المهمة موجودة مسبقاً — تم دمجها مع المهمة الموجودة');
+      if(n&&!(fn==='composeSave'&&typeof _cmpKind!=='undefined'&&_cmpKind==='post'))note('المهمة موجودة مسبقاً — تم دمجها مع المهمة الموجودة');
       return r;};
   });
   function boot(){window.qMergeDupTasks();}
