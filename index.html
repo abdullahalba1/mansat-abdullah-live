@@ -2507,18 +2507,30 @@ function _scorePodTitle(t){
 function _suggestPodTitles(t){
   t=(t||'').trim().replace(/[؟?.!،,:]+$/,'');
   if(!t)return[];
-  /* Build the set of titles already used across the whole platform — we never suggest one that matches any of them */
-  var USED={};
   function _norm(x){return (x||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/\s+/g,' ');}
+  var USED={};
   try{(podEpisodes||[]).forEach(function(p){if(p&&p.title)USED[_norm(p.title)]=1;});}catch(e){}
   try{if(typeof videos!=='undefined'&&Array.isArray(videos))videos.forEach(function(v){if(v&&v.title)USED[_norm(v.title)]=1;});}catch(e){}
   USED[_norm(t)]=1;
-  // Strip common prepositions/prefixes to isolate the user's key noun
+  /* Hook-based suggestions driven by theme detection — return 3 titles (good → vgood → excellent) */
+  if(typeof window._detectTheme==='function'){
+    var th=window._detectTheme(t);
+    var g,v,e;
+    if(th){g=th.g;v=th.v;e=th.e;}
+    else{
+      g=['الحديث عن '+t,'نظرة في '+t,'قراءة في '+t];
+      v=['ما لا يخبرك به أحد عن '+t,'السرّ خلف '+t,'الوجه الخفي لـ'+t];
+      e=['اللحظة التي ستتغيّر فيها نظرتك إلى '+t,'ما يفصلك عن حقيقة '+t,'الحقيقة التي تغيّر كل شيء'];
+    }
+    function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x;}return a;}
+    function pick(pool){pool=shuf(pool);for(var i=0;i<pool.length;i++){if(!USED[_norm(pool[i])])return pool[i];}return pool[0];}
+    return [pick(g),pick(v),pick(e)];
+  }
+  /* Fallback legacy builder (kept for safety if theme engine missing) */
   var parts=t.split(/\s+/).filter(Boolean);
   var noun=parts[parts.length-1];
   if(noun.length<3 && parts.length>1) noun=parts[parts.length-2]+' '+noun;
   var nounAl=(/^ال/.test(noun))?noun:'ال'+noun.replace(/^(ب|ل|و|ف|ك)/,'');
-  // Builders: 2-3 word literary book-title alternatives, varied vocabulary, no clichés, no numbers
   var BUILDERS=[
     // 2-word (highest aesthetic impact)
     function(n,na){return 'أسرار '+na;},
@@ -4833,26 +4845,77 @@ function lbl(s){return s>=90?'Excellent':(s>=70?'Very good':(s>=50?'Good':'Weak'
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 /* Short suggestions only, one per level, ordered Good → Very good → Excellent */
 function core(t){return (t||'').trim().replace(/[؟?.!،,:]+$/,'');}
-/* Literary book-title builders: 2-3 word, elevated Arabic, no numbers, no clichés.
-   Each takes the user's full input as `n` and returns an alternative that reads like a book title. */
+/* Attention-grabbing motivational hooks. Each theme carries 3 tiers:
+   Good = direct framing, Very good = curiosity hook, Excellent = transformative promise. */
+var _POD_HOOK_THEMES=[
+  {k:'self',re:/أنت|نفس|ذات|هوية|من تكون|داخلك|حقيق/,
+   g:['من أنت حقاً؟','رحلة اكتشاف الذات','حوار مع النفس','عن اكتشاف الذات'],
+   v:['السرّ الذي تخفيه عن نفسك','ما لا تعرفه عن ذاتك','حين تلتقي بنفسك','داخلك عالم لا تعرفه'],
+   e:['اللحظة التي ستكتشف فيها حقيقتك','من تكون حين لا يراك أحد','الوجه الذي لا يعرفه أحد عنك','البوابة إلى ذاتك الحقيقية']},
+  {k:'success',re:/نجاح|تحقيق|إنجاز|تفوّق|تمكين|نجح/,
+   g:['طريق النجاح','خطوات التحقّق','قواعد الإنجاز','عن النجاح'],
+   v:['ما وراء النجاح الحقيقي','السرّ الذي يميّز الناجحين','لماذا ينجح من ينجح','الفارق بين النجاح والشهرة'],
+   e:['اللحظة التي يتحوّل فيها الحلم إلى واقع','القرار الذي سيغيّر مصيرك','الحدّ الفاصل بين النجاح والفشل','نجاح لا يشبه أحداً']},
+  {k:'fail',re:/فشل|خسارة|سقوط|تعثّر|تعثر|هزيمة/,
+   g:['عن الفشل','دروس الخسارة','ما بعد السقوط','قراءة في الفشل'],
+   v:['الفشل الذي صنع العظماء','لماذا يخاف الجميع من الفشل','السقوط ليس النهاية','هدية مخبأة في الخسارة'],
+   e:['اللحظة التي يتحوّل فيها الفشل إلى معجزة','ما لم يخبرك به أحد عن الخسارة','القوة التي تولد من الهزيمة','فشل يستحق الاحتفاء']},
+  {k:'fear',re:/خوف|قلق|شك|تردد|توتر|رهاب/,
+   g:['عن الخوف','مواجهة القلق','التحرّر من التردد','فنّ تخطّي الخوف'],
+   v:['ما يختبئ خلف خوفك','السرّ الذي يخيفك حقاً','حين يصبح الخوف دافعك','خوف يحميك دون أن تدري'],
+   e:['اللحظة التي ستنتصر فيها على خوفك','الخوف الذي يحميك من نفسك','خلف قناع كل خوف','الخوف ليس عدوّك']},
+  {k:'will',re:/إرادة|عزيمة|إصرار|صبر|صمود|عزم/,
+   g:['قوة الإرادة','عن الصبر','سرّ العزيمة','فنّ الإصرار'],
+   v:['ما يصنع الإصرار الحقيقي','لماذا يستسلم الجميع','الفارق بين من يستمر ومن يتوقف','صمود لا يراه أحد'],
+   e:['الحدّ الذي لا يتجاوزه إلا القليل','اللحظة التي تنحني فيها الصعاب','قوة لا يعرفها إلا من جرّبها','إرادة تصنع المستحيل']},
+  {k:'change',re:/تغيير|تطوير|نمو|تحوّل|تحول|تجديد/,
+   g:['طريق التغيير','التطوير اليومي','عن التحوّل','فنّ التجدد'],
+   v:['ما يحتاجه كل تغيير حقيقي','لماذا تفشل محاولات التغيير','الخطوة الأولى في كل تحوّل','تغيير يبدأ بلحظة'],
+   e:['اللحظة التي ستتغيّر فيها حياتك','القرار الذي يفصل بين حياتين','تحوّل يبدأ من الداخل','يوم واحد يغيّر كل شيء']},
+  {k:'time',re:/وقت|يوم|صباح|ليلة|ساعة|دقيقة|لحظة/,
+   g:['قيمة الوقت','استثمار اليوم','عن الوقت','فنّ إدارة الوقت'],
+   v:['ما يفعله الناجحون بوقتهم','لحظة واحدة تغيّر كل شيء','السرّ خلف الصباح الباكر','وقت أضعته ولم تلاحظ'],
+   e:['اللحظة التي يبدأ فيها كل شيء','الدقيقة التي ستصنع فارقاً','الوقت الذي تهربه منك','ثانية تُعيد كتابة حياتك']},
+  {k:'money',re:/مال|ثروة|غنى|فقر|دخل|راتب/,
+   g:['علاقتك بالمال','فهم الثروة','عن المال','قراءة في الثراء'],
+   v:['ما لم يُقل لك عن الثراء','السرّ الذي يفصل الأغنياء عن الفقراء','الفكرة التي تغيّر دخلك','المال ليس المشكلة'],
+   e:['اللحظة التي يتحوّل فيها المال وسيلة لا غاية','ما لا تعرفه عن علاقتك بالمال','ثروة لا تُقدَّر بمال','الثراء يبدأ بفكرة']},
+  {k:'love',re:/حب|عاطفة|علاقة|صداقة|زواج|شريك/,
+   g:['عن العلاقات','لغة الحب','فنّ العلاقات','أسلوب الحب'],
+   v:['ما يجعل العلاقات تدوم','السرّ خلف الحب الحقيقي','لماذا تنتهي أجمل العلاقات','حب يفوق كل وصف'],
+   e:['اللحظة التي تلتقي فيها بشخصك المناسب','ما لا يُقال في الحب','قلب يعرفك دون كلام','حب يغيّر معنى الحياة']},
+  {k:'dream',re:/حلم|أحلام|هدف|أهداف|طموح|رؤية/,
+   g:['طريق الحلم','عن الأهداف','صناعة الطموح','لغة الأحلام'],
+   v:['ما يفصلك عن حلمك','السرّ خلف كل حلم تحقق','لماذا تبقى الأحلام أحلاماً','حلم يستحق كل تعب'],
+   e:['اللحظة التي يتحوّل فيها حلمك إلى واقع','الحلم الذي يخيفك هو قدرك','طموح يستحق كل شيء','أحلام تكبر معك']},
+  {k:'start',re:/بداية|بدايات|انطلاق|قرار|خطوة/,
+   g:['أول خطوة','عن البدايات','كيف تبدأ','فنّ البداية'],
+   v:['السرّ خلف كل بداية ناجحة','لماذا نؤجل البداية','ما يصنع قراراً صحيحاً','بداية تغيّر كل شيء'],
+   e:['اللحظة التي يبدأ فيها كل شيء','القرار الأصعب في حياتك','الخطوة التي تغيّر مسار حياة','بداية جديدة تبدأ الآن']},
+  {k:'habit',re:/عادة|عادات|روتين|انضباط|التزام/,
+   g:['قوة العادات','عن الانضباط','روتين يصنعك','فنّ العادة'],
+   v:['العادة الصغيرة التي تصنع فارقاً','لماذا تفشل عاداتنا','السرّ خلف الانضباط الحقيقي','عادة تُعيد تشكيلك'],
+   e:['اللحظة التي تصبح فيها عاداتك قدرك','عادات تصنع حياة كاملة','الانضباط حرية لا قيد','قوة خفية في عادة يومية']},
+  {k:'mind',re:/عقل|تفكير|وعي|إدراك|ذكاء|عقلية/,
+   g:['قوة العقل','فنّ التفكير','عن الوعي','نمط التفكير'],
+   v:['ما يميّز العقل الحقيقي','السرّ خلف قرارات ذكية','لماذا نفكّر بطريقة خاطئة','وعي يغيّر كل شيء'],
+   e:['اللحظة التي يتحرّر فيها عقلك','طريقة التفكير التي تغيّر حياتك','عقل لا يشبه أي عقل','وعي يقودك للحقيقة']},
+  {k:'happy',re:/سعادة|فرح|راحة|سلام|هدوء|رضا/,
+   g:['طريق السعادة','فنّ الرضا','عن الهدوء','لغة الفرح'],
+   v:['ما يجعل الإنسان سعيداً حقاً','السرّ خلف السعادة الدائمة','لماذا نهرب من السعادة','سلام يبدأ من الداخل'],
+   e:['اللحظة التي تكتشف فيها معنى السعادة','سعادة لا تحتاج لشيء','الفرح الذي لا يعرفه كثيرون','هدوء يغيّر كل شيء']}
+];
+function _detectTheme(n){var t=' '+n+' ';for(var i=0;i<_POD_HOOK_THEMES.length;i++){if(_POD_HOOK_THEMES[i].re.test(t))return _POD_HOOK_THEMES[i];}return null;}
+window._detectTheme=_detectTheme;window._POD_HOOK_THEMES=_POD_HOOK_THEMES;
 function _buildLitSuggs(n){
   n=(n||'').trim();
-  /* Smart particle: only prepend ال if the input is a SINGLE noun that doesn't already start with ال or a question/pronoun */
-  var parts=n.split(/\s+/).filter(Boolean);
-  var starts=parts[0]||'';
-  var skipAl=parts.length>1 || /^(ال|من|ماذا|كيف|لماذا|هل|أي|هذا|هذه|أنا|أنت|نحن|هم|هي|هو)/.test(starts);
-  var na=skipAl?n:'ال'+n.replace(/^(ب|ل|و|ف|ك)/,'');
+  var th=_detectTheme(n);
+  if(th)return [].concat(th.g,th.v,th.e);
+  /* Generic hooks around the user's input when no theme matches */
   return [
-    // --- GOOD tier (simple non-literary prefix, aims 50-69) ---
-    'لغة '+na, 'طريق '+na, 'درب '+na, 'صوت '+na, 'عالم '+na,
-    // --- VERY GOOD tier (one MEDIUM elevated + user's theme, aims 70-89) ---
-    'رحلة '+na, 'مسيرة '+na, 'مرآة '+na, 'صدى '+na,
-    'فنّ '+na, 'روح '+na, 'مفتاح '+na, 'رسائل '+na,
-    'ملامح '+na, 'خيوط '+na, 'أثر '+na, 'ضوء '+na,
-    // --- EXCELLENT tier (one HIGH elevated + user's theme, aims 90-100) ---
-    'أسرار '+na, 'جوهر '+na, 'ميلاد '+na, 'شرارة '+na,
-    'بوابة '+na, 'فجر '+na, 'نور '+na, 'ميزان '+na,
-    'وهج '+na, 'ومضة '+na, 'أفق '+na, 'ينبوع '+na
+    'الحديث عن '+n,'نظرة في '+n,'ما تحتاج معرفته عن '+n,
+    'ما لا يخبرك به أحد عن '+n,'السرّ خلف '+n,'ما لم تلاحظه في '+n,
+    'اللحظة التي ستتغيّر فيها نظرتك إلى '+n,'ما يفصلك عن حقيقة '+n,'أعمق ما يمكن أن تعرفه عن '+n
   ];
 }
 function sugg(t){
@@ -4871,53 +4934,22 @@ function sugg(t){
   try{var recent=JSON.parse(localStorage.getItem('atyaf_pod_recent_leads')||'[]');recent.forEach(function(w){if(w)BANNED_LEADS[w]=1;});}catch(e){}
   /* Also extract leads from existing podEpisodes/videos titles to avoid stylistic repetition */
   try{var pd2=JSON.parse(localStorage.getItem('atyaf_pod')||'[]');pd2.forEach(function(p){if(p&&p.title){var lw=p.title.trim().split(/\s+/)[0];if(lw)BANNED_LEADS[lw]=1;}});}catch(e){}
-  var cands=_buildLitSuggs(me);
-  var seen={};
-  var scored=[];
-  cands.forEach(function(c){
-    c=c.replace(/\s+/g,' ').trim();
-    var k=_n(c);
-    if(seen[k]||USED[k])return;
-    seen[k]=1;
-    var lead=c.split(/\s+/)[0];
-    var sc=_scorePodTitle(c).score;
-    scored.push({t:c,sc:sc,lead:lead});
-  });
-  /* Deduplicate by lead noun, keep highest-scoring for each; prefer NOT-recently-banned leads */
-  var byLead={};
-  scored.forEach(function(x){if(!byLead[x.lead]||byLead[x.lead].sc<x.sc)byLead[x.lead]=x;});
-  var allLeads=Object.keys(byLead).map(function(k){return byLead[k];});
-  var pool=allLeads.filter(function(x){return !BANNED_LEADS[x.lead];});
-  /* If filter leaves too few candidates, reset the recent-lead memory and use everything */
-  if(pool.length<3){
-    pool=allLeads.slice();
-    try{localStorage.setItem('atyaf_pod_recent_leads','[]');}catch(e){}
+  /* Hook-based engine: pick one unused hook from each tier pool (good / vgood / excellent) */
+  function shuf(arr){arr=arr.slice();for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;}return arr;}
+  function pickFrom(pool){pool=shuf(pool);for(var i=0;i<pool.length;i++){var k=_n(pool[i]);if(!USED[k])return pool[i];}return pool[0];}
+  var th=_detectTheme(me);
+  var goodPool,vgoodPool,excellentPool;
+  if(th){goodPool=th.g;vgoodPool=th.v;excellentPool=th.e;}
+  else{
+    goodPool=['الحديث عن '+me,'نظرة في '+me,'ما تحتاج معرفته عن '+me,'قراءة في '+me];
+    vgoodPool=['ما لا يخبرك به أحد عن '+me,'السرّ خلف '+me,'ما لم تلاحظه في '+me,'الوجه الخفي لـ'+me];
+    excellentPool=['اللحظة التي ستتغيّر فيها نظرتك إلى '+me,'ما يفصلك عن حقيقة '+me,'أعمق ما يمكن أن تعرفه عن '+me,'الحقيقة التي تغيّر كل شيء'];
   }
-  /* Group candidates by score bucket, then SHUFFLE within each bucket so the same word (like أسرار) doesn't always win */
-  pool.sort(function(a,b){return b.sc-a.sc;});
-  function shuf(arr){for(var i=arr.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=arr[i];arr[i]=arr[j];arr[j]=tmp;}return arr;}
-  /* Partition pool into thirds and shuffle each third to randomize which noble noun appears for each tier */
-  var third=Math.ceil(pool.length/3);
-  var topBucket=shuf(pool.slice(0,third));
-  var midBucket=shuf(pool.slice(third,2*third));
-  var botBucket=shuf(pool.slice(2*third));
-  var picks=[topBucket[0],midBucket[0],botBucket[0]].filter(Boolean);
-  /* Dedupe if any share same score */
-  var distinctScore={}, finalPicks=[];
-  picks.forEach(function(p){if(!distinctScore[p.sc]){distinctScore[p.sc]=1;finalPicks.push(p);}});
-  /* If dedup left <3, try other candidates with distinct scores */
-  if(finalPicks.length<3){
-    for(var i=0;i<pool.length&&finalPicks.length<3;i++){
-      if(!distinctScore[pool[i].sc]){distinctScore[pool[i].sc]=1;finalPicks.push(pool[i]);}
-    }
-  }
-  /* Last resort: fill from pool even with duplicate scores */
-  if(finalPicks.length<3){
-    for(var j=0;j<pool.length&&finalPicks.length<3;j++){
-      if(finalPicks.indexOf(pool[j])<0)finalPicks.push(pool[j]);
-    }
-  }
-  /* Remap scores to tiers: highest -> Excellent 95, middle -> VGood 80, lowest -> Good 60 */
+  var finalPicks=[
+    {t:pickFrom(goodPool),sc:60,lead:''},
+    {t:pickFrom(vgoodPool),sc:80,lead:''},
+    {t:pickFrom(excellentPool),sc:95,lead:''}
+  ];
   finalPicks.sort(function(a,b){return b.sc-a.sc;});
   /* Force the three canonical tiers exactly: 90-100 / 70-89 / 50-69 */
   if(finalPicks[0])finalPicks[0]=Object.assign({},finalPicks[0],{sc:90+Math.floor(Math.random()*11)}); /* 90-100 Excellent */
