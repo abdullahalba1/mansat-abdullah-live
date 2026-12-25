@@ -621,6 +621,17 @@ select option{background:#fff;color:#000}
 .vtable td input[type="number"]{max-width:60px!important;padding:5px 4px;font-size:11px}
 .vtable td input[type="text"]{padding:5px 8px;font-size:12px}
 .vtable td input[type="date"]{font-size:10.5px;padding:5px 2px}
+/* Compact mode: hide auto-calculated columns (CTR, min/view, retention, period, daily) */
+.vtable-wrap.compact .vtable th:nth-child(11),
+.vtable-wrap.compact .vtable td:nth-child(11),
+.vtable-wrap.compact .vtable th:nth-child(12),
+.vtable-wrap.compact .vtable td:nth-child(12),
+.vtable-wrap.compact .vtable th:nth-child(13),
+.vtable-wrap.compact .vtable td:nth-child(13),
+.vtable-wrap.compact .vtable th:nth-child(14),
+.vtable-wrap.compact .vtable td:nth-child(14),
+.vtable-wrap.compact .vtable th:nth-child(15),
+.vtable-wrap.compact .vtable td:nth-child(15){display:none}
 .vtable tbody tr:nth-child(even){background:rgba(255,255,255,.015)}
 .vtable tbody tr:hover{background:rgba(255,255,255,.03)}
 .vtable .vtitle{font-weight:600;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1271,9 +1282,10 @@ select option{background:#fff;color:#000}
             <button class="tab-pill" onclick="document.getElementById('csvFile').click()" style="background:rgba(230,200,122,.18);color:#e6c87a"><i class="fa-solid fa-file-arrow-up"></i> استيراد CSV</button>
             <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)">
             <button class="tab-pill" onclick="resetVideos()" style="background:rgba(56,189,248,.18);color:#bae6fd"><i class="fa-solid fa-rotate"></i> تحديث من الملف</button>
+            <button class="tab-pill" id="vColToggle" onclick="var w=document.getElementById('vWrap');w.classList.toggle('compact');this.innerHTML=w.classList.contains('compact')?'<i class=\'fa-solid fa-table-columns\'></i> كل الأعمدة':'<i class=\'fa-solid fa-compress\'></i> عرض مُكثّف';" style="background:rgba(163,120,230,.18);color:#c4b5fd"><i class="fa-solid fa-table-columns"></i> كل الأعمدة</button>
           </div>
         </div>
-        <div class="vtable-wrap">
+        <div class="vtable-wrap compact" id="vWrap">
           <table class="vtable">
             <thead><tr>
               <th>#</th>
