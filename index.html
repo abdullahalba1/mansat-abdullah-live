@@ -681,8 +681,8 @@ select option{background:#fff;color:#000}
 .bulk-title{font-size:16px;font-weight:900;color:#fff;display:flex;align-items:center;gap:10px}
 .bulk-ic{width:32px;height:32px;border-radius:9px;background:#0284c7;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
 .bulk-sub{font-size:12px;color:var(--text-mute)}
-.bulk-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px;margin-bottom:16px}
-.bulk-row{display:grid;grid-template-columns:36px 1fr 130px;gap:12px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;transition:.2s;min-width:0}
+.bulk-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:10px;margin-bottom:16px}
+.bulk-row{display:grid;grid-template-columns:36px 1fr 120px;gap:10px;align-items:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;transition:.2s;min-width:0}
 .bulk-row:hover{filter:brightness(1.15)}
 .bulk-row.br-ig{background:linear-gradient(135deg,#f77737 0%,#e1306c 50%,#833ab4 100%);border-color:transparent}
 .bulk-row.br-sn{background:#fffc00;border-color:transparent}
@@ -697,7 +697,7 @@ select option{background:#fff;color:#000}
 .bulk-row-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0;background:transparent}
 .bulk-row-ic i{color:#fff !important;filter:none}
 .bulk-row-info{min-width:0}
-.bulk-row-han{font-size:13px;color:#fff;font-weight:700;direction:ltr;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-row-han{font-size:12px;color:#fff;font-weight:700;direction:ltr;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .bulk-row-cur{font-size:14px;color:#fff;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin-top:3px;letter-spacing:-.3px}
 .bulk-row-full{font-size:10px;color:#fff;opacity:.5;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;direction:ltr;margin-top:1px}
 .bulk-row-edit{display:flex;flex-direction:column;gap:3px}
@@ -2280,12 +2280,12 @@ function renderTracker(){
       <div class="bulk-sub">أدخل العدد الجديد لأي حساب ثم اضغط Enter</div>
     </div>
     <div class="bulk-rows">
-      ${accounts.map(a=>{const p=PLAT[a.plat];return `<div class="bulk-row br-${a.plat}">
+      ${accounts.map(a=>{const p=PLAT[a.plat];const short=fmt(a.count);const full=(a.count).toLocaleString('en-US');const showFull=short!==full;return `<div class="bulk-row br-${a.plat}">
         <div class="bulk-row-ic"><i class="${p.icon}"></i></div>
         <div class="bulk-row-info">
           <div class="bulk-row-han">@${a.handle}</div>
-          <div class="bulk-row-cur">${fmt(a.count)}</div>
-          <div class="bulk-row-full">${(a.count).toLocaleString('en-US')}</div>
+          <div class="bulk-row-cur">${short}</div>
+          ${showFull?`<div class="bulk-row-full">${full}</div>`:''}
         </div>
         <input type="number" inputmode="numeric" placeholder="عدد جديد" translate="no" id="inp-${a.id}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
       </div>`;}).join('')}
