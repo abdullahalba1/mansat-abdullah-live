@@ -682,16 +682,17 @@ select option{background:#fff;color:#000}
 .bulk-ic{width:32px;height:32px;border-radius:9px;background:#0284c7;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
 .bulk-sub{font-size:12px;color:var(--text-mute)}
 .bulk-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:10px;margin-bottom:16px}
-.bulk-row{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid rgba(0,0,0,.15);border-radius:14px;padding:12px 14px;transition:.2s;min-width:0}
-.bulk-row:hover{border-color:rgba(0,0,0,.35)}
-.bulk-row::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:140px;height:140px;background-size:contain;background-position:center;background-repeat:no-repeat;opacity:.07;pointer-events:none;z-index:0;filter:brightness(0)}
+.bulk-row{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px 14px;transition:.2s;min-width:0}
+.bulk-row:hover{border-color:rgba(255,255,255,.4)}
+.bulk-row::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:150px;height:150px;background-size:contain;background-position:center;background-repeat:no-repeat;opacity:.6;pointer-events:none;z-index:0;filter:brightness(0)}
 .bulk-row>*{position:relative;z-index:1}
-.bulk-row-main{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}
+.bulk-row-main{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:center}
 .bulk-row-side{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.bulk-row-lbl{font-size:10px;color:#000;opacity:.55;font-weight:700;letter-spacing:.3px}
-.bulk-row-new input{width:100%;max-width:140px;padding:9px 10px;background:rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.2);border-radius:10px;color:#000;font-size:16px;text-align:center;font-weight:900;font-family:inherit;direction:ltr;font-variant-numeric:tabular-nums}
-.bulk-row-new input::placeholder{color:#000;opacity:.3;font-weight:600;font-size:18px}
-.bulk-row-new input:focus{outline:none;border-color:#0284c7;background:rgba(2,132,199,.08)}
+.bulk-row-lbl{font-size:10px;color:#000;opacity:.6;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.bulk-row-newval{font-size:18px;color:#0284c7;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.3px;line-height:1.1;direction:ltr;min-height:22px}
+.bulk-row-inp input{width:100%;max-width:120px;padding:8px 8px;background:rgba(255,255,255,.7);border:1px solid rgba(0,0,0,.2);border-radius:10px;color:#000;font-size:15px;text-align:center;font-weight:900;font-family:inherit;direction:ltr;font-variant-numeric:tabular-nums}
+.bulk-row-inp input::placeholder{color:#000;opacity:.3;font-weight:600;font-size:16px}
+.bulk-row-inp input:focus{outline:none;border-color:#0284c7;background:rgba(2,132,199,.08)}
 .bulk-row-oldval{font-size:18px;color:#000;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.3px;line-height:1.1;direction:ltr;display:flex;flex-direction:column;align-items:center;gap:2px}
 .bulk-row-oldfull{font-size:10px;opacity:.55;font-weight:600}
 .bulk-row.br-ig::before{background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 448 512'%3E%3Cpath d='M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z'/%3E%3C/svg%3E")}
@@ -2290,11 +2291,15 @@ function renderTracker(){
       ${accounts.map(a=>{const p=PLAT[a.plat];const short=fmt(a.count);const full=(a.count).toLocaleString('en-US');const showFull=short!==full;return `<div class="bulk-row br-${a.plat}">
         <div class="bulk-row-main">
           <div class="bulk-row-side bulk-row-new">
-            <div class="bulk-row-lbl">جديد</div>
-            <input type="number" inputmode="numeric" placeholder="—" translate="no" id="inp-${a.id}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
+            <div class="bulk-row-lbl">الرقم الجديد</div>
+            <div class="bulk-row-newval" id="nv-${a.id}">—</div>
+          </div>
+          <div class="bulk-row-side bulk-row-inp">
+            <div class="bulk-row-lbl">كتابة الرقم</div>
+            <input type="number" inputmode="numeric" placeholder="—" translate="no" id="inp-${a.id}" oninput="var nv=document.getElementById('nv-${a.id}');if(nv)nv.textContent=this.value?Number(this.value).toLocaleString('en-US'):'—';" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
           </div>
           <div class="bulk-row-side bulk-row-old">
-            <div class="bulk-row-lbl">القديم</div>
+            <div class="bulk-row-lbl">الرقم القديم</div>
             <div class="bulk-row-oldval">${short}${showFull?`<span class="bulk-row-oldfull">${full}</span>`:''}</div>
           </div>
         </div>
