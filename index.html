@@ -1957,7 +1957,7 @@ function renderTracker(){
       <div class="pcard-prev">آخر تحديث: ${(Number(a.count)||0).toLocaleString('en-US')} متابع</div>
       ${a.goal?`<div class="pcard-bar"><i style="width:${goalPct}%"></i></div>`:''}
       <div class="pcard-foot"><span>الهدف: ${a.goal?fmt(a.goal):'—'}</span><span>${a.goal?goalPct.toFixed(0)+'%':''}</span></div>
-      ${a.goal&&a.count<a.goal?`<div style="display:flex;justify-content:flex-end;font-size:11px;color:var(--text-mute);margin-top:2px">باقي <b style="color:#f59e0b;margin:0 4px">${fmt(a.goal-a.count)}</b> للوصول</div>`:''}
+      ${a.goal&&a.count<a.goal?`<div style="display:flex;justify-content:flex-end;font-size:11px;color:var(--text-mute);margin-top:2px">باقي <b style="color:#ef4444;margin:0 4px">${fmt(a.goal-a.count)}</b> للوصول</div>`:''}
       <div class="pcard-add">
         <input type="number" inputmode="numeric" placeholder="عدد جديد…" id="inp-${a.id}">
         <button onclick="updateAccount(${a.id})">تحديث</button>
