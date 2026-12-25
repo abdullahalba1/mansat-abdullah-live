@@ -2605,12 +2605,13 @@ function addPod(){
     return;
   }
   const ev=_scorePodTitle(title);
-  podEpisodes.push({id:Date.now(),title,published:false,score:ev.score,reasons:ev.reasons,suggestions:ev.score<90?_suggestPodTitles(title):null,suggestion:ev.score<90?_suggestPodTitle(title):null});
+  var _wasPicked=false;try{var _picked=JSON.parse(localStorage.getItem('atyaf_pod_picked')||'[]');if(_picked.indexOf(title)>=0)_wasPicked=true;}catch(e){}
+  podEpisodes.push({id:Date.now(),title,published:false,picked:_wasPicked,score:ev.score,reasons:ev.reasons,suggestions:(_wasPicked||ev.score>=90)?null:_suggestPodTitles(title),suggestion:(_wasPicked||ev.score>=90)?null:_suggestPodTitle(title)});
   localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));
   g('podTitle').value='';
   renderPod();
 }
-function applyPodSuggestion(id,idx){const p=podEpisodes.find(x=>x.id===id);if(!p)return;var pick=null;if(Array.isArray(p.suggestions)&&p.suggestions[idx||0])pick=p.suggestions[idx||0];else if(p.suggestion)pick=p.suggestion;if(!pick)return;p.title=pick;const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestions=ev.score<90?_suggestPodTitles(p.title):null;p.suggestion=p.suggestions?p.suggestions[0]:null;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
+function applyPodSuggestion(id,idx){const p=podEpisodes.find(x=>x.id===id);if(!p)return;var pick=null;if(Array.isArray(p.suggestions)&&p.suggestions[idx||0])pick=p.suggestions[idx||0];else if(p.suggestion)pick=p.suggestion;if(!pick)return;p.title=pick;p.picked=true;p._qShow=false;const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestions=null;p.suggestion=null;try{var arr=JSON.parse(localStorage.getItem('atyaf_pod_picked')||'[]');if(arr.indexOf(pick)<0){arr.push(pick);if(arr.length>200)arr=arr.slice(-200);localStorage.setItem('atyaf_pod_picked',JSON.stringify(arr));}}catch(e){}localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
 function rescorePod(id){const p=podEpisodes.find(x=>x.id===id);if(!p)return;const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestions=ev.score<90?_suggestPodTitles(p.title):null;p.suggestion=p.suggestions?p.suggestions[0]:null;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
 function togglePod(id){const p=podEpisodes.find(x=>x.id===id);if(!p)return;p.published=!p.published;localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
 function delPod(id){podEpisodes=podEpisodes.filter(p=>p.id!==id);localStorage.setItem('atyaf_pod',JSON.stringify(podEpisodes));renderPod();}
@@ -2653,7 +2654,7 @@ function renderPod(){
         <button onclick="rescorePod(${p.id})" title="إعادة التقييم" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#888;border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer"><i class="fa-solid fa-arrows-rotate"></i></button>
       </div>
       ${(p.reasons||[]).length?`<div style="font-size:11px;color:var(--text-mute);line-height:1.6">${(p.reasons||[]).map(x=>'<span style="display:inline-block;padding:2px 8px;margin:2px;background:rgba(255,255,255,.04);border-radius:10px">· '+x+'</span>').join('')}</div>`:''}
-      ${((p.suggestions&&p.suggestions.length)||p.suggestion)&&(sc<90||p._qShow)?`<div style="margin-top:10px;padding:10px 12px;background:linear-gradient(145deg,rgba(56,189,248,.1),rgba(56,189,248,.03));border:1px dashed rgba(56,189,248,.3);border-radius:8px">
+      ${!p.picked&&((p.suggestions&&p.suggestions.length)||p.suggestion)&&(sc<90||p._qShow)?`<div style="margin-top:10px;padding:10px 12px;background:linear-gradient(145deg,rgba(56,189,248,.1),rgba(56,189,248,.03));border:1px dashed rgba(56,189,248,.3);border-radius:8px">
         <div style="font-size:11px;color:#38bdf8;font-weight:700;margin-bottom:8px"><i class="fa-solid fa-wand-magic-sparkles"></i> اقتراحات أقوى (هدف 90%+):</div>
         ${(p.suggestions||[p.suggestion]).map((s,i)=>`<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;padding:6px 8px;background:rgba(255,255,255,.03);border-radius:6px"><div style="flex:1;color:var(--text);font-size:13px">${s}</div><button onclick="applyPodSuggestion(${p.id},${i})" class="primary-btn" style="padding:4px 10px;font-size:11px"><i class="fa-solid fa-check"></i> استخدم</button></div>`).join('')}
       </div>`:''}
