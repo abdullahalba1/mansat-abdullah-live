@@ -634,7 +634,7 @@ select option{background:#fff;color:#000}
 .pc-ac-edit-btn{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#cbd5e1;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;z-index:3}
 .pc-ac-edit-btn:hover{background:#0284c7;color:#fff;border-color:#0284c7}
 .pc-ac-edit-btn.open{background:#0284c7;color:#fff;border-color:#0284c7}
-.pc-ac-edit{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px}
+.pc-ac-edit{margin-bottom:10px;padding-bottom:10px;border-bottom:1px dashed rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px;padding-top:30px}
 .pc-ac-edit label{display:block;font-size:10px;color:#94a3b8;font-weight:700}
 .pc-ac-edit-row{display:flex;align-items:stretch;gap:0;margin-top:3px}
 .pc-ac-edit-row span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:7px 0 0 7px;padding:0 8px;display:flex;align-items:center;font-weight:800;color:#cbd5e1;font-size:12px;border-left:0}
@@ -2276,6 +2276,15 @@ function renderTracker(){
       return `<div class="pc-ac" data-id="${a.id}" style="${opacity}">
         ${crown?`<span class="pc-ac-crown">${crown}</span>`:''}
         <button class="pc-ac-edit-btn" title="تعديل" onclick="toggleAcEdit('${a.id}')"><i class="fa-solid fa-pen"></i></button>
+        <div class="pc-ac-edit" id="ed-${a.id}" style="display:none">
+          <label>اليوزر<div class="pc-ac-edit-row"><span>@</span><input type="text" id="edh-${a.id}" value="${a.handle}" translate="no" dir="ltr"></div></label>
+          <label>عدد المتابعين <span style="opacity:.55;font-weight:500">(اختياري)</span><input type="number" id="edc-${a.id}" value="${a.count}" translate="no" dir="ltr" inputmode="numeric" placeholder="اتركه فارغ لعدم التعديل"></label>
+          <label>الهدف<input type="number" id="edg-${a.id}" value="${a.goal||''}" placeholder="بدون هدف" translate="no" dir="ltr" inputmode="numeric"></label>
+          <div class="pc-ac-edit-actions">
+            <button class="pc-ac-edit-save" onclick="saveAcEdit('${a.id}')"><i class="fa-solid fa-check"></i> حفظ</button>
+            <button class="pc-ac-edit-cancel" onclick="toggleAcEdit('${a.id}')">إلغاء</button>
+          </div>
+        </div>
         <div class="pc-ac-top">
           <div class="pc-ac-left"><div class="pc-ac-cnt-wrap"><div class="pc-ac-cnt ${cntCls}">${fmt(a.count)}</div><div class="pc-ac-cnt-full">${(a.count).toLocaleString('en-US')}</div></div><a href="${accURL(a)}" target="_blank" rel="noopener" class="pc-ac-han">@${a.handle}</a></div>
           <span class="pc-ac-chg ${chgCls}">${chgIcon} ${d>=0?'+':''}${fmt(Math.abs(d))}</span>
@@ -2286,15 +2295,6 @@ function renderTracker(){
           <div class="pc-ac-pct" style="color:${bCls==='fire'||bCls==='gold'?'#fbbf24':(bCls==='red'?'#f87171':(bCls==='gray'?'#94a3b8':'#5ee6a8'))}">${goalPct.toFixed(0)}%</div>
         </div>`:''}
         <div class="pc-ac-time ${ta.stale?'stale':''}">${ta.txt}${remaining}</div>
-        <div class="pc-ac-edit" id="ed-${a.id}" style="display:none">
-          <label>اليوزر<div class="pc-ac-edit-row"><span>@</span><input type="text" id="edh-${a.id}" value="${a.handle}" translate="no" dir="ltr"></div></label>
-          <label>عدد المتابعين <span style="opacity:.55;font-weight:500">(اختياري)</span><input type="number" id="edc-${a.id}" value="${a.count}" translate="no" dir="ltr" inputmode="numeric" placeholder="اتركه فارغ لعدم التعديل"></label>
-          <label>الهدف<input type="number" id="edg-${a.id}" value="${a.goal||''}" placeholder="بدون هدف" translate="no" dir="ltr" inputmode="numeric"></label>
-          <div class="pc-ac-edit-actions">
-            <button class="pc-ac-edit-save" onclick="saveAcEdit('${a.id}')"><i class="fa-solid fa-check"></i> حفظ</button>
-            <button class="pc-ac-edit-cancel" onclick="toggleAcEdit('${a.id}')">إلغاء</button>
-          </div>
-        </div>
       </div>`;
     }).join('')+Array(emptySlots).fill(`<button class="pc-ac-empty" onclick="document.getElementById('addAccountBtn')?.click()">＋ حساب ${p.name}</button>`).join('');
     return `<div class="plat-card pc-${platKey}">
