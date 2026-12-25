@@ -2288,7 +2288,7 @@ function renderTracker(){
         <div class="pc-ac-time ${ta.stale?'stale':''}">${ta.txt}${remaining}</div>
         <div class="pc-ac-edit" id="ed-${a.id}" style="display:none">
           <label>اليوزر<div class="pc-ac-edit-row"><span>@</span><input type="text" id="edh-${a.id}" value="${a.handle}" translate="no" dir="ltr"></div></label>
-          <label>عدد المتابعين<input type="number" id="edc-${a.id}" value="${a.count}" translate="no" dir="ltr" inputmode="numeric"></label>
+          <label>عدد المتابعين <span style="opacity:.55;font-weight:500">(اختياري)</span><input type="number" id="edc-${a.id}" value="${a.count}" translate="no" dir="ltr" inputmode="numeric" placeholder="اتركه فارغ لعدم التعديل"></label>
           <label>الهدف<input type="number" id="edg-${a.id}" value="${a.goal||''}" placeholder="بدون هدف" translate="no" dir="ltr" inputmode="numeric"></label>
           <div class="pc-ac-edit-actions">
             <button class="pc-ac-edit-save" onclick="saveAcEdit('${a.id}')"><i class="fa-solid fa-check"></i> حفظ</button>
@@ -2468,13 +2468,14 @@ function saveAcEdit(id){
   const a=accounts.find(x=>x.id===id);if(!a)return;
   const h=document.getElementById('edh-'+id);const c=document.getElementById('edc-'+id);const g=document.getElementById('edg-'+id);
   const newH=(h?h.value:'').trim().replace(/^@+/,'');
-  const newC=parseInt(c?c.value:'');
+  const cRaw=c?c.value.trim():'';
+  const newC=cRaw!==''?parseInt(cRaw):null;
   const newG=g&&g.value!==''?parseInt(g.value):null;
   if(!newH){alert('اليوزر مطلوب');return;}
-  if(!Number.isFinite(newC)||newC<0){alert('عدد المتابعين غير صحيح');return;}
+  if(newC!==null&&(!Number.isFinite(newC)||newC<0)){alert('عدد المتابعين غير صحيح');return;}
   if(newG!==null&&(!Number.isFinite(newG)||newG<0)){alert('الهدف غير صحيح');return;}
   a.handle=newH;
-  if(newC!==a.count){a.prev=a.count;a.count=newC;a.history=(a.history||[]).concat(newC).slice(-10);const log=LS('atyaf_log',[]);log.push({plat:a.plat,handle:a.handle,delta:newC-a.prev,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'}),manual:true});SS('atyaf_log',log);}
+  if(newC!==null&&newC!==a.count){a.prev=a.count;a.count=newC;a.history=(a.history||[]).concat(newC).slice(-10);const log=LS('atyaf_log',[]);log.push({plat:a.plat,handle:a.handle,delta:newC-a.prev,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'}),manual:true});SS('atyaf_log',log);}
   a.goal=newG;
   SS('atyaf_accounts',accounts);
   renderTracker();
