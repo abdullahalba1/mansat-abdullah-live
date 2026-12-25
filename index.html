@@ -2297,7 +2297,7 @@ function renderTracker(){
           </div>
           <div class="bulk-row-side bulk-row-inp">
             <div class="bulk-row-lbl">كتابة الرقم</div>
-            <input type="number" inputmode="numeric" placeholder="—" translate="no" id="inp-${a.id}" data-orig="${curFull}" oninput="var nv=document.getElementById('nv-${a.id}');if(nv){if(this.value){nv.textContent=Number(this.value).toLocaleString('en-US');nv.classList.add('nv-live');}else{nv.textContent=this.dataset.orig;nv.classList.remove('nv-live');}}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
+            <input type="number" inputmode="numeric" placeholder="+" translate="no" id="inp-${a.id}" data-cur="${a.count}" data-orig="${curFull}" oninput="var nv=document.getElementById('nv-${a.id}');if(nv){if(this.value!==''){var sum=Number(this.dataset.cur)+Number(this.value);nv.textContent=sum.toLocaleString('en-US');nv.classList.add('nv-live');}else{nv.textContent=this.dataset.orig;nv.classList.remove('nv-live');}}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
           </div>
           <div class="bulk-row-side bulk-row-new">
             <div class="bulk-row-lbl">الرقم الجديد</div>
@@ -2437,8 +2437,8 @@ function updateAllAccounts(){
   accounts.forEach(a=>{
     const inp=document.getElementById('inp-'+a.id);
     if(!inp||inp.value===''||inp.value==null)return;
-    const v=parseInt(inp.value);if(!Number.isFinite(v)||v<0)return;
-    const delta=v-a.count;
+    const delta=parseInt(inp.value);if(!Number.isFinite(delta)||delta===0)return;
+    const v=a.count+delta;if(v<0)return;
     a.prev=a.count;a.count=v;a.history=(a.history||[]).concat(v).slice(-10);
     log.push({plat:a.plat,handle:a.handle,delta,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'})});
     inp.value='';changed++;
