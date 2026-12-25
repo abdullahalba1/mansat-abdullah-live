@@ -2209,6 +2209,7 @@ function updateAccount(id){
   if(!v||v<0)return;
   const a=accounts.find(x=>x.id===id);const delta=v-a.count;
   a.prev=a.count;a.count=v;a.history=(a.history||[]).concat(v).slice(-10);
+  SS('atyaf_accounts',accounts);
   const log=LS('atyaf_log',[]);
   log.push({plat:a.plat,handle:a.handle,delta,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'})});
   SS('atyaf_log',log);
