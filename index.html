@@ -672,6 +672,26 @@ select option{background:#fff;color:#000}
 .pc-foot input:focus{outline:none;border-color:#ec4899}
 .pc-foot button{padding:7px 10px;background:linear-gradient(135deg,#ec4899,#8b5cf6);border:0;border-radius:8px;color:#fff;font-weight:900;cursor:pointer;font-size:11px;white-space:nowrap;font-family:inherit}
 
+/* ===== Unified bulk-update strip ===== */
+.bulk-strip{background:linear-gradient(145deg,rgba(236,72,153,.08),rgba(139,92,246,.05));border:1px solid rgba(236,72,153,.25);border-radius:20px;padding:22px;margin-top:4px;box-shadow:0 10px 40px rgba(236,72,153,.1)}
+.bulk-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.bulk-title{font-size:16px;font-weight:900;color:#fff;display:flex;align-items:center;gap:10px}
+.bulk-ic{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#ec4899,#8b5cf6);display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.bulk-sub{font-size:12px;color:var(--text-mute)}
+.bulk-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.bulk-row{display:grid;grid-template-columns:36px 1fr 100px;gap:10px;align-items:center;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;transition:.2s}
+.bulk-row:hover{background:rgba(255,255,255,.05);border-color:rgba(236,72,153,.3)}
+.bulk-row-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0}
+.bulk-row-info{min-width:0}
+.bulk-row-han{font-size:12px;color:#fff;font-weight:700;direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-row-cur{font-size:10px;color:var(--text-mute);direction:ltr;text-align:right;font-variant-numeric:tabular-nums;margin-top:2px}
+.bulk-row input{width:100%;padding:8px 10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1);border-radius:9px;color:#fff;font-size:13px;text-align:center;font-weight:700;font-family:inherit;direction:ltr}
+.bulk-row input::placeholder{color:#64748b;font-weight:500;font-size:11px}
+.bulk-row input:focus{outline:none;border-color:#ec4899;background:rgba(0,0,0,.5)}
+.bulk-btn{width:100%;padding:14px 24px;background:linear-gradient(135deg,#ec4899,#8b5cf6);border:0;border-radius:14px;color:#fff;font-weight:900;cursor:pointer;font-size:14px;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 10px 30px rgba(236,72,153,.3);transition:.2s}
+.bulk-btn:hover{transform:translateY(-2px);box-shadow:0 15px 40px rgba(236,72,153,.4)}
+.bulk-btn small{opacity:.75;font-weight:600;font-size:11px}
+
 .lg-ig{background:linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045)}
 .lg-tt{background:#000;color:#fff}
 .lg-yt{background:#ff0000}
@@ -2213,7 +2233,7 @@ function renderTracker(){
       const crown=(goalPct>=100)?'👑':(goalPct>=80?'🏆':'');
       const remaining=a.goal?(a.count<a.goal?` · بقي ${fmt(a.goal-a.count)}`:' · الهدف تحقق ✓'):'';
       const opacity=(g===0&&d===0)?'opacity:.78;':'';
-      return `<div class="pc-ac" data-id="${a.id}" style="${opacity}" onclick="var t=event.target;if(t.tagName==='INPUT'||t.tagName==='BUTTON'||t.tagName==='A')return;this.classList.toggle('editing');var i=this.querySelector('input[type=number]');if(i&&this.classList.contains('editing'))setTimeout(()=>i.focus(),50);">
+      return `<div class="pc-ac" data-id="${a.id}" style="${opacity}">
         ${crown?`<span class="pc-ac-crown">${crown}</span>`:''}
         <div class="pc-ac-top">
           <div class="pc-ac-left"><div class="pc-ac-cnt ${cntCls}">${fmt(a.count)}</div><a href="${accURL(a)}" target="_blank" rel="noopener" class="pc-ac-han">@${a.handle}</a></div>
@@ -2225,7 +2245,6 @@ function renderTracker(){
           <div class="pc-ac-pct" style="color:${bCls==='fire'||bCls==='gold'?'#fbbf24':(bCls==='red'?'#f87171':(bCls==='gray'?'#94a3b8':'#5ee6a8'))}">${goalPct.toFixed(0)}%</div>
         </div>`:''}
         <div class="pc-ac-time ${ta.stale?'stale':''}">${ta.txt}${remaining}</div>
-        <div class="pc-ac-edit" translate="no"><input type="number" inputmode="numeric" placeholder="العدد الجديد" translate="no" id="inp-${a.id}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}"><button onclick="updateAccount(${a.id})">✓</button></div>
       </div>`;
     }).join('')+Array(emptySlots).fill(`<button class="pc-ac-empty" onclick="document.getElementById('addAccountBtn')?.click()">＋ حساب ${p.name}</button>`).join('');
     return `<div class="plat-card pc-${platKey}">
@@ -2234,12 +2253,23 @@ function renderTracker(){
         <div class="pc-head-r"><div class="pc-name">${p.name}</div><div class="pc-count">${accs.length} ${accs.length===1?'حساب':'حسابات'}</div><div class="pc-ic ${p.cls}"><i class="${p.icon}"></i></div></div>
       </div>
       <div class="pc-body">${accsHtml}</div>
-      <div class="pc-foot">
-        <input type="number" inputmode="numeric" placeholder="تحديث سريع للمنصة" translate="no" id="plat-inp-${platKey}" onkeydown="if(event.key==='Enter'){event.preventDefault();platQuickUpdate('${platKey}');}">
-        <button onclick="platQuickUpdate('${platKey}')">⏎</button>
-      </div>
     </div>`;
-  }).join('');
+  }).join('')+
+  // Unified bulk-update strip below all platform cards
+  `<div class="bulk-strip" style="grid-column:1/-1">
+    <div class="bulk-head">
+      <div class="bulk-title"><span class="bulk-ic">⚡</span>تحديث دفعة واحدة</div>
+      <div class="bulk-sub">أدخل العدد الجديد لأي حساب ثم اضغط Enter</div>
+    </div>
+    <div class="bulk-rows">
+      ${accounts.map(a=>{const p=PLAT[a.plat];return `<div class="bulk-row">
+        <div class="bulk-row-ic ${p.cls}"><i class="${p.icon}"></i></div>
+        <div class="bulk-row-info"><div class="bulk-row-han">@${a.handle}</div><div class="bulk-row-cur">${fmt(a.count)}</div></div>
+        <input type="number" inputmode="numeric" placeholder="عدد جديد" translate="no" id="inp-${a.id}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
+      </div>`;}).join('')}
+    </div>
+    <button class="bulk-btn" onclick="updateAllAccounts()"><i class="fa-solid fa-bolt"></i> تحديث كل الحسابات <small>(Enter)</small></button>
+  </div>`;
 
   const total=accounts.reduce((s,a)=>s+a.count,0);
   const prevTotal=accounts.reduce((s,a)=>s+a.prev,0);
