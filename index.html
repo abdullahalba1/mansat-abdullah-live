@@ -1557,7 +1557,8 @@ new Chart(mainCtx,{
 
 // Sparklines
 function spark(id,data,color){
-  const ctx=document.getElementById(id).getContext('2d');
+  var el=document.getElementById(id);if(!el)return;
+  const ctx=el.getContext('2d');
   const g=ctx.createLinearGradient(0,0,0,50);
   g.addColorStop(0,color+'55');g.addColorStop(1,color+'00');
   new Chart(ctx,{type:'line',data:{labels:data.map(()=>''),datasets:[{data,borderColor:color,backgroundColor:g,fill:true,tension:.4,borderWidth:1.5,pointRadius:0}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}}}});
