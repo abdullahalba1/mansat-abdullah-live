@@ -654,8 +654,12 @@ select option{background:#fff;color:#000}
 .pc-ac-time.stale::before{background:#f87171;animation:pcPulse 1.5s infinite}
 .pc-ac-time.stale{color:#f87171;font-weight:800}
 @keyframes pcPulse{50%{opacity:.3}}
+.pc-ac{cursor:pointer}
+.pc-ac:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
 .pc-ac-crown{position:absolute;top:6px;left:8px;font-size:14px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
-.pc-ac-edit{margin-top:8px;display:flex;gap:5px}
+.pc-ac-edit{margin-top:8px;display:none;gap:5px}
+.pc-ac.editing .pc-ac-edit{display:flex}
+.pc-ac.editing{border-color:rgba(236,72,153,.4);background:rgba(236,72,153,.05)}
 .pc-ac-edit input{flex:1;min-width:0;padding:6px 8px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:7px;color:#fff;font-size:11px;text-align:center;font-weight:700;font-family:inherit;direction:ltr}
 .pc-ac-edit input:focus{outline:none;border-color:#ec4899}
 .pc-ac-edit button{padding:6px 10px;background:linear-gradient(135deg,#ec4899,#8b5cf6);border:0;border-radius:7px;color:#fff;font-weight:900;cursor:pointer;font-size:11px;font-family:inherit}
@@ -2208,7 +2212,7 @@ function renderTracker(){
       const crown=(goalPct>=100)?'👑':(goalPct>=80?'🏆':'');
       const remaining=a.goal?(a.count<a.goal?` · بقي ${fmt(a.goal-a.count)}`:' · الهدف تحقق ✓'):'';
       const opacity=(g===0&&d===0)?'opacity:.78;':'';
-      return `<div class="pc-ac" data-id="${a.id}" style="${opacity}">
+      return `<div class="pc-ac" data-id="${a.id}" style="${opacity}" onclick="var t=event.target;if(t.tagName==='INPUT'||t.tagName==='BUTTON'||t.tagName==='A')return;this.classList.toggle('editing');var i=this.querySelector('input[type=number]');if(i&&this.classList.contains('editing'))setTimeout(()=>i.focus(),50);">
         ${crown?`<span class="pc-ac-crown">${crown}</span>`:''}
         <div class="pc-ac-top">
           <div class="pc-ac-left"><div class="pc-ac-cnt ${cntCls}">${fmt(a.count)}</div><a href="${accURL(a)}" target="_blank" rel="noopener" class="pc-ac-han">@${a.handle}</a></div>
