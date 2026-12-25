@@ -621,6 +621,81 @@ select option{background:#fff;color:#000}
 .vtable td input[type="number"]{max-width:60px!important;padding:5px 4px;font-size:11px}
 .vtable td input[type="text"]{padding:5px 8px;font-size:12px}
 .vtable td input[type="date"]{font-size:10.5px;padding:5px 2px}
+/* ===== Videos cards layout (1080x1440 ratio) ===== */
+.v-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;width:100%}
+.v-filters{display:flex;gap:4px;background:rgba(255,255,255,.03);padding:4px;border-radius:12px;border:1px solid var(--glass-brd)}
+.v-fbtn{background:transparent;border:0;color:var(--text-mute);font-family:inherit;font-size:13px;font-weight:600;padding:8px 16px;border-radius:9px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:7px}
+.v-fbtn:hover{color:#fff}
+.v-fbtn.active{background:linear-gradient(135deg,#3C698B,#5EADC4);color:#fff;box-shadow:0 4px 14px rgba(60,105,139,.35)}
+.v-count{background:rgba(255,255,255,.14);padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;min-width:22px;text-align:center}
+.v-fbtn:not(.active) .v-count{background:rgba(255,255,255,.05)}
+.v-right{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.v-sort{display:flex;gap:4px}
+.v-sbtn{background:rgba(255,255,255,.04);border:1px solid var(--glass-brd);color:var(--text-mute);font-family:inherit;font-size:11.5px;padding:7px 11px;border-radius:8px;cursor:pointer}
+.v-sbtn.active{background:rgba(60,105,139,.2);color:#5EADC4;border-color:rgba(60,105,139,.4)}
+.v-search{position:relative;min-width:180px}
+.v-search i{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--text-mute);font-size:12px;pointer-events:none}
+.v-search input{background:rgba(255,255,255,.04);border:1px solid var(--glass-brd);border-radius:10px;padding:8px 32px 8px 12px;color:#fff;font-family:inherit;font-size:12.5px;width:100%;text-align:right}
+.v-search input:focus{outline:none;border-color:#3C698B}
+.v-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;padding:0 4px}
+.vcard{aspect-ratio:1080/1440;background:linear-gradient(145deg,#161616,#0a0a0a);border:1px solid var(--glass-brd);border-radius:22px;position:relative;overflow:hidden;transition:all .25s;display:flex;flex-direction:column;padding:22px}
+.vcard:hover{transform:translateY(-6px);border-color:rgba(60,105,139,.5);box-shadow:0 20px 48px rgba(0,0,0,.6)}
+.vcard::before{content:'';position:absolute;top:0;right:0;width:6px;height:100%;transition:width .25s}
+.vcard.long::before{background:linear-gradient(180deg,#38bdf8,rgba(56,189,248,.3))}
+.vcard.short::before{background:linear-gradient(180deg,#ffb86b,rgba(255,184,107,.3))}
+.vcard:hover::before{width:10px}
+.vc-trophy{position:absolute;top:16px;left:16px;background:linear-gradient(135deg,#c2a267,#d4af37);color:#000;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:999px;display:flex;align-items:center;gap:5px;box-shadow:0 6px 18px rgba(194,162,103,.5);z-index:2}
+.vc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;z-index:1}
+.vc-num{background:rgba(255,255,255,.06);color:var(--text-mute);font-size:11px;font-weight:800;padding:4px 10px;border-radius:7px}
+.vc-acts{display:flex;gap:4px;opacity:.5;transition:opacity .2s}
+.vcard:hover .vc-acts{opacity:1}
+.vc-acts button{background:rgba(255,255,255,.04);border:1px solid var(--glass-brd);color:var(--text-mute);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.vc-acts button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.vc-acts button.del:hover{color:#f87171;border-color:#f87171}
+.vc-title{font-size:22px;font-weight:800;line-height:1.3;margin-bottom:14px;min-height:70px;letter-spacing:-.3px;z-index:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.vc-title[contenteditable=true]{outline:1px solid #3C698B;border-radius:6px;padding:2px 6px}
+.vc-badges{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;align-items:center;z-index:1}
+.vc-b{font-size:10.5px;padding:4px 10px;border-radius:999px;font-weight:700;display:inline-flex;align-items:center;gap:4px}
+.vc-b.long{background:rgba(56,189,248,.14);color:#38bdf8}
+.vc-b.short{background:rgba(255,184,107,.14);color:#ffb86b}
+.vc-b.posted{background:rgba(94,230,168,.14);color:#5ee6a8}
+.vc-b.draft{background:rgba(245,158,11,.14);color:#f59e0b}
+.vc-b.sched{background:rgba(56,189,248,.14);color:#38bdf8}
+.vc-b-meta{font-size:11px;color:var(--text-mute);margin-right:auto;display:flex;align-items:center;gap:4px}
+.vc-hero{text-align:center;padding:20px 10px;margin-bottom:14px;background:linear-gradient(145deg,rgba(94,230,168,.08),rgba(94,230,168,.02));border:1px solid rgba(94,230,168,.15);border-radius:14px;z-index:1;cursor:pointer}
+.vc-hero b{display:block;font-size:56px;font-weight:900;background:linear-gradient(135deg,#fff,#5ee6a8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-2px;line-height:1}
+.vc-hero span{display:block;font-size:11px;color:var(--text-mute);margin-top:5px;text-transform:uppercase;letter-spacing:1.3px}
+.vc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;z-index:1}
+.vc-s{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.04);border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer}
+.vc-s b{display:block;font-size:18px;font-weight:800;color:#fff;letter-spacing:-.5px;line-height:1.1;margin-bottom:3px}
+.vc-s span{font-size:10px;color:var(--text-mute);display:block}
+.vc-s i{display:block;font-size:12px;margin-bottom:5px}
+.vc-s.likes i{color:#f87171}
+.vc-s.cmts i{color:#38bdf8}
+.vc-s.hrs i{color:#a78bfa}
+.vc-perf{margin-bottom:14px;z-index:1}
+.vc-perf-l{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-mute);margin-bottom:5px}
+.vc-perf-l b{color:#fff;font-weight:800}
+.vc-perf-bar{height:5px;background:rgba(255,255,255,.04);border-radius:3px;overflow:hidden}
+.vc-perf-bar i{display:block;height:100%;background:linear-gradient(90deg,#3C698B,#5ee6a8);border-radius:3px}
+.vc-foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding-top:14px;border-top:1px solid var(--glass-brd);font-size:11px;z-index:1}
+.vc-date{color:var(--text-mute);direction:ltr;display:flex;align-items:center;gap:5px}
+.vc-eng{background:linear-gradient(135deg,rgba(94,230,168,.18),rgba(94,230,168,.06));color:#5ee6a8;padding:6px 12px;border-radius:999px;font-weight:800;font-size:12px;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(94,230,168,.25)}
+.vc-eng.low{background:rgba(255,255,255,.04);color:var(--text-mute);border-color:var(--glass-brd)}
+/* Edit modal */
+.ved-mask{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;z-index:9999;backdrop-filter:blur(6px);animation:ved-in .2s ease}
+@keyframes ved-in{from{opacity:0}to{opacity:1}}
+.ved-box{background:#111;border:1px solid rgba(60,105,139,.4);border-radius:18px;padding:22px;max-width:520px;width:92vw;max-height:90vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.ved-box h3{margin:0 0 14px;font-size:17px;font-weight:800;color:#fff}
+.ved-g{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-bottom:16px}
+.ved-g label{font-size:11.5px;color:var(--text-mute);display:block;margin-bottom:4px;font-weight:600}
+.ved-g .full{grid-column:1/-1}
+.ved-g input,.ved-g select{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--glass-brd);color:#fff;border-radius:8px;padding:8px 10px;font-family:inherit;font-size:13px}
+.ved-g input:focus,.ved-g select:focus{outline:none;border-color:#3C698B}
+.ved-foot{display:flex;gap:8px;justify-content:flex-end}
+.ved-foot button{background:rgba(255,255,255,.05);border:1px solid var(--glass-brd);color:#fff;padding:9px 18px;border-radius:9px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700}
+.ved-foot button.primary{background:linear-gradient(135deg,#3C698B,#5EADC4);border-color:transparent}
+.ved-foot button:hover{filter:brightness(1.1)}
 /* Compact mode: hide auto-calculated columns (CTR, min/view, retention, period, daily) */
 .vtable-wrap.compact .vtable th:nth-child(11),
 .vtable-wrap.compact .vtable td:nth-child(11),
@@ -1271,45 +1346,32 @@ select option{background:#fff;color:#000}
         <div class="card-head">
           <div><div class="card-title"><i class="fa-solid fa-table-list"></i>جميع الفيديوهات</div>
             <div class="card-sub">قابل للتعديل مباشرة — انقر على أي خانة</div></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-            <div style="position:relative">
-              <i class="fa-solid fa-magnifying-glass" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text-mute);font-size:12px;pointer-events:none"></i>
-              <input type="search" id="vidSearch" placeholder="ابحث عن عنوان…" oninput="renderChannel()" style="background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:7px 28px 7px 12px;color:var(--text);font-family:inherit;font-size:12px;width:170px;text-align:right">
+          <div class="v-toolbar">
+            <div class="v-filters" id="vFilters">
+              <button class="v-fbtn active" data-f="all" onclick="setVidFilter('all',this)"><i class="fa-solid fa-list"></i>الكل<span class="v-count" id="vCntAll">0</span></button>
+              <button class="v-fbtn" data-f="long" onclick="setVidFilter('long',this)"><i class="fa-solid fa-video"></i>الطويلة<span class="v-count" id="vCntLong">0</span></button>
+              <button class="v-fbtn" data-f="short" onclick="setVidFilter('short',this)"><i class="fa-solid fa-bolt"></i>الشورت<span class="v-count" id="vCntShort">0</span></button>
             </div>
-            <button class="tab-pill active" onclick="sortVideos('date')">حسب التاريخ</button>
-            <button class="tab-pill" onclick="sortVideos('views')">حسب المشاهدات</button>
-            <button class="tab-pill" onclick="sortVideos('likes')">حسب التفاعل</button>
-            <button class="tab-pill" onclick="exportCSV()" style="background:rgba(94,230,168,.18);color:#5ee6a8"><i class="fa-solid fa-file-arrow-down"></i> تصدير CSV</button>
-            <button class="tab-pill" onclick="document.getElementById('csvFile').click()" style="background:rgba(230,200,122,.18);color:#e6c87a"><i class="fa-solid fa-file-arrow-up"></i> استيراد CSV</button>
-            <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)">
-            <button class="tab-pill" onclick="resetVideos()" style="background:rgba(56,189,248,.18);color:#bae6fd"><i class="fa-solid fa-rotate"></i> تحديث من الملف</button>
-            <button class="tab-pill" id="vColToggle" onclick="var w=document.getElementById('vWrap');w.classList.toggle('compact');this.innerHTML=w.classList.contains('compact')?'<i class=\'fa-solid fa-table-columns\'></i> كل الأعمدة':'<i class=\'fa-solid fa-compress\'></i> عرض مُكثّف';" style="background:rgba(163,120,230,.18);color:#c4b5fd"><i class="fa-solid fa-table-columns"></i> كل الأعمدة</button>
+            <div class="v-right">
+              <div class="v-sort">
+                <button class="v-sbtn active" onclick="sortVideos('date',this)">التاريخ</button>
+                <button class="v-sbtn" onclick="sortVideos('views',this)">المشاهدات</button>
+                <button class="v-sbtn" onclick="sortVideos('likes',this)">التفاعل</button>
+              </div>
+              <div class="v-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="vidSearch" placeholder="ابحث عن عنوان…" oninput="renderChannel()">
+              </div>
+              <button class="tab-pill" onclick="exportCSV()" style="background:rgba(94,230,168,.18);color:#5ee6a8" title="تصدير CSV"><i class="fa-solid fa-file-arrow-down"></i></button>
+              <button class="tab-pill" onclick="document.getElementById('csvFile').click()" style="background:rgba(230,200,122,.18);color:#e6c87a" title="استيراد CSV"><i class="fa-solid fa-file-arrow-up"></i></button>
+              <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)">
+              <button class="tab-pill" onclick="resetVideos()" style="background:rgba(56,189,248,.18);color:#bae6fd" title="تحديث من الملف"><i class="fa-solid fa-rotate"></i></button>
+            </div>
           </div>
         </div>
-        <div class="vtable-wrap compact" id="vWrap">
-          <table class="vtable">
-            <thead><tr>
-              <th>#</th>
-              <th class="th-title">عنوان الحلقة</th>
-              <th>النوع</th>
-              <th>الحالة</th>
-              <th>مدة الحلقة<br><small>(دقيقة)</small></th>
-              <th>تاريخ النشر</th>
-              <th>المشاهدات</th>
-              <th>الإعجابات</th>
-              <th>التعليقات</th>
-              <th>وقت المشاهدة<br><small>(ساعات)</small></th>
-              <th>CTR (%)</th>
-              <th>دقائق<br>/ مشاهدة</th>
-              <th>نسبة<br>الاحتفاظ (%)</th>
-              <th title="محسوب تلقائياً من تاريخ النشر">المدة<br><small>(يوم) ⚙</small></th>
-              <th title="محسوب تلقائياً: مشاهدات ÷ أيام">متوسط<br>يومي ⚙</th>
-              <th title="محسوب تلقائياً: (إعجابات+تعليقات) ÷ مشاهدات">نسبة<br>التفاعل (%) ⚙</th>
-              <th></th>
-            </tr></thead>
-            <tbody id="vTbody"></tbody>
-          </table>
-        </div>
+        <div class="v-cards" id="vCards"></div>
+        <!-- hidden tbody kept so legacy JS doesn't crash -->
+        <table style="display:none"><tbody id="vTbody"></tbody></table>
       </div>
 
       <!-- Top videos bars -->
@@ -2234,13 +2296,50 @@ function renderChannel(){
   const el1=document.getElementById('chLong');if(el1)el1.textContent=longCount;
   const el2=document.getElementById('chShort');if(el2)el2.textContent=shortCount;
 
-  // videos table
+  // videos cards (1080x1440 layout)
   const _vq=(document.getElementById('vidSearch')?.value||'').trim().toLowerCase();
-  const _filtered=_vq?videos.filter(v=>(v.title||'').toLowerCase().includes(_vq)):videos;
+  const _vfilt=window.__vidFilter||'all';
+  let _byType=videos;
+  if(_vfilt==='long')_byType=videos.filter(v=>v.type!=='short');
+  else if(_vfilt==='short')_byType=videos.filter(v=>v.type==='short');
+  const _filtered=_vq?_byType.filter(v=>(v.title||'').toLowerCase().includes(_vq)):_byType;
   const sorted=[..._filtered].sort((a,b)=>sortKey==='date'?(((b.date?+new Date(b.date):Infinity)-(a.date?+new Date(a.date):Infinity))||(b.id-a.id)):b[sortKey]-a[sortKey]);
-  const nn=x=>(x==null||x===''||isNaN(x))?'—':x;
-  const today=new Date();
-  document.getElementById('vTbody').innerHTML=sorted.map((v,i)=>{
+  const _maxViews=Math.max(1,...videos.map(v=>+v.views||0));
+  const _topId=(videos.slice().sort((a,b)=>(+b.views||0)-(+a.views||0))[0]||{}).id;
+  try{if(document.getElementById('vCntAll'))document.getElementById('vCntAll').textContent=videos.length;}catch(e){}
+  try{if(document.getElementById('vCntLong'))document.getElementById('vCntLong').textContent=videos.filter(v=>v.type!=='short').length;}catch(e){}
+  try{if(document.getElementById('vCntShort'))document.getElementById('vCntShort').textContent=videos.filter(v=>v.type==='short').length;}catch(e){}
+  const _esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const _fmtDate=d=>{if(!d)return '—';try{const dt=new Date(d);return dt.getDate().toString().padStart(2,'0')+'/'+(dt.getMonth()+1).toString().padStart(2,'0')+'/'+dt.getFullYear();}catch(e){return d;}};
+  const _vcEl=document.getElementById('vCards');
+  if(_vcEl){
+    if(!sorted.length)_vcEl.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-mute)"><i class="fa-solid fa-video" style="font-size:40px;opacity:.4;display:block;margin-bottom:12px"></i>لا توجد حلقات مطابقة</div>';
+    else _vcEl.innerHTML=sorted.map((v,i)=>{
+      const isShort=v.type==='short';
+      const typeLabel=isShort?'Short':'Long';
+      const statusLabel=v.status==='draft'?'مسودة':(v.status==='scheduled'?'مجدول':'منشور');
+      const statusClass=v.status==='draft'?'draft':(v.status==='scheduled'?'sched':'posted');
+      const er=(+v.views>0)?((+v.likes+ +v.comments)/+v.views*100):0;
+      const perfPct=Math.min(100,Math.round(((+v.views||0)/_maxViews)*100));
+      const isTop=v.id===_topId&&(+v.views||0)>0;
+      return `<div class="vcard ${isShort?'short':'long'}" data-id="${v.id}">
+        ${isTop?'<div class="vc-trophy"><i class="fa-solid fa-trophy"></i>الأعلى</div>':''}
+        <div class="vc-top"><span class="vc-num">#${i+1}</span><div class="vc-acts"><button onclick="editVideoModal(${v.id})" title="تعديل"><i class="fa-solid fa-pen"></i></button><button class="del" onclick="delVideo(${v.id})" title="حذف"><i class="fa-solid fa-trash"></i></button></div></div>
+        <div class="vc-title" title="اضغط للتعديل" onclick="editVideoField(${v.id},'title')">${_esc(v.title||'(بدون عنوان)')}</div>
+        <div class="vc-badges"><span class="vc-b ${isShort?'short':'long'}"><i class="fa-solid ${isShort?'fa-bolt':'fa-video'}"></i>${typeLabel}</span><span class="vc-b ${statusClass}"><i class="fa-solid fa-check"></i>${statusLabel}</span>${v.duration?`<span class="vc-b-meta"><i class="fa-regular fa-clock"></i>${v.duration} د</span>`:''}</div>
+        <div class="vc-hero" onclick="editVideoField(${v.id},'views')"><b>${(+v.views||0).toLocaleString('en-US')}</b><span>مشاهدة</span></div>
+        <div class="vc-stats">
+          <div class="vc-s likes" onclick="editVideoField(${v.id},'likes')"><i class="fa-solid fa-heart"></i><b>${+v.likes||0}</b><span>إعجاب</span></div>
+          <div class="vc-s cmts" onclick="editVideoField(${v.id},'comments')"><i class="fa-solid fa-comment"></i><b>${+v.comments||0}</b><span>تعليق</span></div>
+          <div class="vc-s hrs" onclick="editVideoField(${v.id},'hours')"><i class="fa-solid fa-hourglass-half"></i><b>${v.hours?(+v.hours).toFixed(1):'—'}</b><span>ساعة</span></div>
+        </div>
+        <div class="vc-perf"><div class="vc-perf-l"><span>الأداء مقارنة بالأعلى</span><b>${perfPct}%</b></div><div class="vc-perf-bar"><i style="width:${perfPct}%"></i></div></div>
+        <div class="vc-foot"><span class="vc-date"><i class="fa-regular fa-calendar"></i>${_fmtDate(v.date)}</span><span class="vc-eng ${er<2?'low':''}"><i class="fa-solid fa-chart-line"></i>${er.toFixed(1)}%</span></div>
+      </div>`;
+    }).join('');
+  }
+  const _tbody=document.getElementById('vTbody');
+  if(_tbody)_tbody.innerHTML=sorted.map((v,i)=>{
     const typeLabel=v.type==='short'?'شورت':'طويل';
     const statusLabel=v.status==='draft'?'مسودة':(v.status==='scheduled'?'مجدول':'تم النشر');
     const statusColor=v.status==='draft'?'#ffb86b':(v.status==='scheduled'?'#38bdf8':'#5ee6a8');
@@ -2374,9 +2473,62 @@ function importCSV(e){
     e.target.value='';
   };r.readAsText(f,'utf-8');
 }
-function sortVideos(k){sortKey=k;renderChannel();
-  document.querySelectorAll('#view-channel .tab-pill').forEach(b=>b.classList.remove('active'));
-  event.target.classList.add('active');}
+function sortVideos(k,btn){sortKey=k;renderChannel();
+  document.querySelectorAll('#view-channel .v-sbtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');else if(typeof event!=='undefined'&&event&&event.target&&event.target.classList)event.target.classList.add('active');}
+function setVidFilter(f,btn){window.__vidFilter=f;
+  document.querySelectorAll('#vFilters .v-fbtn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  renderChannel();}
+function editVideoField(id,field){
+  var x=videos.find(v=>v.id===id);if(!x)return;
+  var labels={title:'عنوان الحلقة',views:'عدد المشاهدات',likes:'عدد الإعجابات',comments:'عدد التعليقات',hours:'ساعات المشاهدة'};
+  var cur=x[field]==null?'':x[field];
+  var v=prompt(labels[field]||field,cur);
+  if(v===null)return;
+  if(field==='title')x.title=v.trim();
+  else x[field]=+v||0;
+  try{localStorage.setItem('atyaf_videos',JSON.stringify(videos));}catch(e){}
+  renderChannel();
+}
+function editVideoModal(id){
+  var x=videos.find(v=>v.id===id);if(!x)return;
+  var old=document.getElementById('vedBox');if(old)old.remove();
+  var mask=document.createElement('div');mask.id='vedBox';mask.className='ved-mask';
+  mask.innerHTML='<div class="ved-box">'+
+    '<h3>تعديل الحلقة</h3>'+
+    '<div class="ved-g">'+
+      '<div class="full"><label>عنوان الحلقة</label><input id="vedTitle" value="'+(x.title||'').replace(/"/g,'&quot;')+'"></div>'+
+      '<div><label>النوع</label><select id="vedType"><option value="long"'+(x.type!=='short'?' selected':'')+'>طويل</option><option value="short"'+(x.type==='short'?' selected':'')+'>شورت</option></select></div>'+
+      '<div><label>الحالة</label><select id="vedStatus"><option value="posted"'+(x.status!=='draft'&&x.status!=='scheduled'?' selected':'')+'>منشور</option><option value="scheduled"'+(x.status==='scheduled'?' selected':'')+'>مجدول</option><option value="draft"'+(x.status==='draft'?' selected':'')+'>مسودة</option></select></div>'+
+      '<div><label>المدة (دقيقة)</label><input id="vedDuration" type="number" step="0.01" value="'+(x.duration||0)+'"></div>'+
+      '<div><label>تاريخ النشر</label><input id="vedDate" type="date" value="'+(x.date||'')+'"></div>'+
+      '<div><label>المشاهدات</label><input id="vedViews" type="number" value="'+(+x.views||0)+'"></div>'+
+      '<div><label>الإعجابات</label><input id="vedLikes" type="number" value="'+(+x.likes||0)+'"></div>'+
+      '<div><label>التعليقات</label><input id="vedComments" type="number" value="'+(+x.comments||0)+'"></div>'+
+      '<div><label>ساعات المشاهدة</label><input id="vedHours" type="number" step="0.01" value="'+(+x.hours||0)+'"></div>'+
+    '</div>'+
+    '<div class="ved-foot"><button onclick="document.getElementById(\'vedBox\').remove()">إلغاء</button><button class="primary" onclick="saveVideoModal('+id+')">حفظ</button></div>'+
+    '</div>';
+  mask.addEventListener('click',function(e){if(e.target===mask)mask.remove();});
+  document.body.appendChild(mask);
+  setTimeout(()=>document.getElementById('vedTitle').focus(),50);
+}
+function saveVideoModal(id){
+  var x=videos.find(v=>v.id===id);if(!x)return;
+  x.title=document.getElementById('vedTitle').value.trim();
+  x.type=document.getElementById('vedType').value;
+  x.status=document.getElementById('vedStatus').value;
+  x.duration=+document.getElementById('vedDuration').value||0;
+  x.date=document.getElementById('vedDate').value;
+  x.views=+document.getElementById('vedViews').value||0;
+  x.likes=+document.getElementById('vedLikes').value||0;
+  x.comments=+document.getElementById('vedComments').value||0;
+  x.hours=+document.getElementById('vedHours').value||0;
+  try{localStorage.setItem('atyaf_videos',JSON.stringify(videos));}catch(e){}
+  document.getElementById('vedBox').remove();
+  renderChannel();
+}
 
 // Period filter clicks
 document.querySelectorAll('#trkPeriod button').forEach(b=>b.addEventListener('click',()=>{
