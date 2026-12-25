@@ -4381,11 +4381,15 @@ select option,.add-form select option{background:#141414;color:#ffffff}
         var row=inp.parentElement; if(!row)row=inp;
         var oldErr=document.getElementById('qTkDupErr'); if(oldErr)oldErr.remove();
         var err=document.createElement('div'); err.id='qTkDupErr';
-        err.innerHTML='<i class="fa-solid fa-circle-exclamation"></i> هذه المهمة موجودة أصلاً — تمّ تمييزها في القائمة';
-        err.style.cssText='margin-top:6px;color:#f87171;font-size:12px;display:flex;align-items:center;gap:6px;font-weight:600';
+        err.innerHTML='<div style="color:#f87171;font-size:12.5px;display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:8px"><i class="fa-solid fa-circle-exclamation"></i> هذه المهمة موجودة أصلاً — ماذا تريد؟</div><div style="display:flex;gap:8px"><button type="button" id="qTkDupAdd" style="flex:1;background:linear-gradient(135deg,#4a78a8,#3a6593);color:#fff;border:0;padding:10px 14px;border-radius:10px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><i class="fa-solid fa-plus"></i> أضفها رغم ذلك</button><button type="button" id="qTkDupCancel" style="flex:1;background:rgba(255,255,255,.06);color:#ddd;border:1px solid rgba(255,255,255,.14);padding:10px 14px;border-radius:10px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><i class="fa-solid fa-xmark"></i> إلغاء</button></div>';
+        err.style.cssText='margin-top:10px;padding:12px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.22);border-radius:12px';
         (row.parentElement||row).insertBefore(err,row.nextSibling);
         setTimeout(function(){inp.classList.remove('q-tk-shake');},500);
-        setTimeout(function(){err.style.transition='opacity .4s';err.style.opacity='0';setTimeout(function(){err.remove();},400);},3500);
+        var addBtn=document.getElementById('qTkDupAdd'), cancelBtn=document.getElementById('qTkDupCancel');
+        function close(){if(err&&err.parentNode)err.remove();var t=document.querySelector('.q-tk-found');if(t)t.classList.remove('q-tk-found');}
+        if(cancelBtn)cancelBtn.onclick=function(){close();if(inp)inp.focus();};
+        if(addBtn)addBtn.onclick=function(){close();try{window.__qTkForceAdd=true;if(typeof _oldAddTask==='function')_oldAddTask();}finally{window.__qTkForceAdd=false;}};
+        setTimeout(function(){if(document.getElementById('qTkDupErr')===err){err.style.transition='opacity .4s';err.style.opacity='0';setTimeout(close,400);}},10000);
       }
       /* 2— Find the matching card in the Tasks grid by title match and pulse it */
       function _normT(s){return (s||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/\s+/g,' ');}
@@ -4414,8 +4418,10 @@ select option,.add-form select option{background:#141414;color:#ffffff}
   var _oldAddTask=window.addTask;
   if(typeof _oldAddTask==='function'){
     window.addTask=function(){
-      var hit=_tkPrecheck();
-      if(hit){_tkToastDup(hit);return;}
+      if(!window.__qTkForceAdd){
+        var hit=_tkPrecheck();
+        if(hit){_tkToastDup(hit);return;}
+      }
       var r=_oldAddTask.apply(this,arguments);var n=window.qMergeDupTasks();
       if(n)note('المهمة موجودة مسبقاً — تم دمجها مع المهمة الموجودة');
       return r;
