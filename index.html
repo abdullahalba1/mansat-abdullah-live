@@ -631,6 +631,19 @@ select option{background:#fff;color:#000}
 .pc-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;margin-right:auto;box-shadow:0 5px 15px rgba(0,0,0,.3);text-decoration:none}
 .pc-body{display:flex;flex-direction:column;gap:8px;flex:1;overflow:hidden}
 .pc-ac{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:11px 12px;position:relative}
+.pc-ac-edit-btn{position:absolute;top:8px;left:8px;width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#cbd5e1;font-size:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0;z-index:3}
+.pc-ac-edit-btn:hover{background:#0284c7;color:#fff;border-color:#0284c7}
+.pc-ac-edit-btn.open{background:#0284c7;color:#fff;border-color:#0284c7}
+.pc-ac-edit{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px}
+.pc-ac-edit label{display:block;font-size:10px;color:#94a3b8;font-weight:700}
+.pc-ac-edit-row{display:flex;align-items:stretch;gap:0;margin-top:3px}
+.pc-ac-edit-row span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:7px 0 0 7px;padding:0 8px;display:flex;align-items:center;font-weight:800;color:#cbd5e1;font-size:12px;border-left:0}
+.pc-ac-edit-row input{border-radius:0 7px 7px 0 !important}
+.pc-ac-edit input{width:100%;margin-top:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:7px;color:#fff;padding:6px 8px;font-size:12px;font-weight:700;font-family:inherit;outline:none}
+.pc-ac-edit input:focus{border-color:#0284c7;background:rgba(2,132,199,.08)}
+.pc-ac-edit-actions{display:flex;gap:6px;margin-top:2px}
+.pc-ac-edit-save{flex:1;background:#0284c7;color:#fff;border:0;border-radius:7px;padding:7px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px}
+.pc-ac-edit-cancel{background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:7px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit}
 .pc-ac-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
 .pc-ac-left{display:flex;align-items:baseline;gap:7px;min-width:0;flex:1}
 .pc-ac-cnt-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
@@ -2262,6 +2275,7 @@ function renderTracker(){
       const opacity=(g===0&&d===0)?'opacity:.78;':'';
       return `<div class="pc-ac" data-id="${a.id}" style="${opacity}">
         ${crown?`<span class="pc-ac-crown">${crown}</span>`:''}
+        <button class="pc-ac-edit-btn" title="تعديل" onclick="toggleAcEdit('${a.id}')"><i class="fa-solid fa-pen"></i></button>
         <div class="pc-ac-top">
           <div class="pc-ac-left"><div class="pc-ac-cnt-wrap"><div class="pc-ac-cnt ${cntCls}">${fmt(a.count)}</div><div class="pc-ac-cnt-full">${(a.count).toLocaleString('en-US')}</div></div><a href="${accURL(a)}" target="_blank" rel="noopener" class="pc-ac-han">@${a.handle}</a></div>
           <span class="pc-ac-chg ${chgCls}">${chgIcon} ${d>=0?'+':''}${fmt(Math.abs(d))}</span>
@@ -2272,6 +2286,15 @@ function renderTracker(){
           <div class="pc-ac-pct" style="color:${bCls==='fire'||bCls==='gold'?'#fbbf24':(bCls==='red'?'#f87171':(bCls==='gray'?'#94a3b8':'#5ee6a8'))}">${goalPct.toFixed(0)}%</div>
         </div>`:''}
         <div class="pc-ac-time ${ta.stale?'stale':''}">${ta.txt}${remaining}</div>
+        <div class="pc-ac-edit" id="ed-${a.id}" style="display:none">
+          <label>اليوزر<div class="pc-ac-edit-row"><span>@</span><input type="text" id="edh-${a.id}" value="${a.handle}" translate="no" dir="ltr"></div></label>
+          <label>عدد المتابعين<input type="number" id="edc-${a.id}" value="${a.count}" translate="no" dir="ltr" inputmode="numeric"></label>
+          <label>الهدف<input type="number" id="edg-${a.id}" value="${a.goal||''}" placeholder="بدون هدف" translate="no" dir="ltr" inputmode="numeric"></label>
+          <div class="pc-ac-edit-actions">
+            <button class="pc-ac-edit-save" onclick="saveAcEdit('${a.id}')"><i class="fa-solid fa-check"></i> حفظ</button>
+            <button class="pc-ac-edit-cancel" onclick="toggleAcEdit('${a.id}')">إلغاء</button>
+          </div>
+        </div>
       </div>`;
     }).join('')+Array(emptySlots).fill(`<button class="pc-ac-empty" onclick="document.getElementById('addAccountBtn')?.click()">＋ حساب ${p.name}</button>`).join('');
     return `<div class="plat-card pc-${platKey}">
@@ -2432,6 +2455,34 @@ function platQuickUpdate(platKey){
   }
 }
 
+function toggleAcEdit(id){
+  const ed=document.getElementById('ed-'+id);if(!ed)return;
+  const row=ed.closest('.pc-ac');const btn=row?row.querySelector('.pc-ac-edit-btn'):null;
+  const show=ed.style.display==='none';
+  document.querySelectorAll('.pc-ac-edit').forEach(e=>{if(e!==ed)e.style.display='none';});
+  document.querySelectorAll('.pc-ac-edit-btn.open').forEach(b=>{if(b!==btn)b.classList.remove('open');});
+  ed.style.display=show?'flex':'none';
+  if(btn)btn.classList.toggle('open',show);
+}
+function saveAcEdit(id){
+  const a=accounts.find(x=>x.id===id);if(!a)return;
+  const h=document.getElementById('edh-'+id);const c=document.getElementById('edc-'+id);const g=document.getElementById('edg-'+id);
+  const newH=(h?h.value:'').trim().replace(/^@+/,'');
+  const newC=parseInt(c?c.value:'');
+  const newG=g&&g.value!==''?parseInt(g.value):null;
+  if(!newH){alert('اليوزر مطلوب');return;}
+  if(!Number.isFinite(newC)||newC<0){alert('عدد المتابعين غير صحيح');return;}
+  if(newG!==null&&(!Number.isFinite(newG)||newG<0)){alert('الهدف غير صحيح');return;}
+  a.handle=newH;
+  if(newC!==a.count){a.prev=a.count;a.count=newC;a.history=(a.history||[]).concat(newC).slice(-10);const log=LS('atyaf_log',[]);log.push({plat:a.plat,handle:a.handle,delta:newC-a.prev,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'}),manual:true});SS('atyaf_log',log);}
+  a.goal=newG;
+  SS('atyaf_accounts',accounts);
+  renderTracker();
+  try{renderDashAccounts();}catch(e){}
+  try{renderAccountsGrid();}catch(e){}
+  try{renderChannel();}catch(e){}
+  try{renderYearGrowth();}catch(e){}
+}
 function updateAllAccounts(){
   const log=LS('atyaf_log',[]);let changed=0;
   accounts.forEach(a=>{
