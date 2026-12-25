@@ -4382,8 +4382,11 @@ select option,.add-form select option{background:#141414;color:#ffffff}
         var oldErr=document.getElementById('qTkDupErr'); if(oldErr)oldErr.remove();
         var err=document.createElement('div'); err.id='qTkDupErr';
         err.innerHTML='<div style="color:#f87171;font-size:12.5px;display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:8px"><i class="fa-solid fa-circle-exclamation"></i> هذه المهمة موجودة أصلاً — ماذا تريد؟</div><div style="display:flex;gap:8px"><button type="button" id="qTkDupAdd" style="flex:1;background:linear-gradient(135deg,#4a78a8,#3a6593);color:#fff;border:0;padding:10px 14px;border-radius:10px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><i class="fa-solid fa-plus"></i> أضفها رغم ذلك</button><button type="button" id="qTkDupCancel" style="flex:1;background:rgba(255,255,255,.06);color:#ddd;border:1px solid rgba(255,255,255,.14);padding:10px 14px;border-radius:10px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px"><i class="fa-solid fa-xmark"></i> إلغاء</button></div>';
-        err.style.cssText='margin-top:10px;padding:12px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.22);border-radius:12px';
-        (row.parentElement||row).insertBefore(err,row.nextSibling);
+        err.style.cssText='margin:14px 0 0 0;padding:14px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.28);border-radius:12px;width:100%;box-sizing:border-box;grid-column:1/-1';
+        /* Place the error box AFTER the full form card, not inside the field grid */
+        var card=inp.closest('.add-form, .card, .glass, form, .page-head'); 
+        if(card&&card.parentNode){card.parentNode.insertBefore(err,card.nextSibling);}
+        else{(row.parentElement||row).appendChild(err);}
         setTimeout(function(){inp.classList.remove('q-tk-shake');},500);
         var addBtn=document.getElementById('qTkDupAdd'), cancelBtn=document.getElementById('qTkDupCancel');
         function close(){if(err&&err.parentNode)err.remove();var t=document.querySelector('.q-tk-found');if(t)t.classList.remove('q-tk-found');}
