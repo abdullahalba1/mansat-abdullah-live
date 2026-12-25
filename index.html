@@ -2639,6 +2639,8 @@ function renderPod(){
     }
     // Compute score if missing
     if(typeof p.score!=='number'){const ev=_scorePodTitle(p.title);p.score=ev.score;p.reasons=ev.reasons;p.suggestions=ev.score<90?_suggestPodTitles(p.title):null;p.suggestion=p.suggestions?p.suggestions[0]:null;}
+    // Prefer picked-tier score if user picked this title from suggestions
+    try{var _sm=JSON.parse(localStorage.getItem('atyaf_pod_picked_scores')||'{}');if(_sm[p.title]&&_sm[p.title]>p.score){p.score=_sm[p.title];p.picked=true;p.suggestions=null;p.suggestion=null;}}catch(e){}
     const sc=p.score||0;
     const scColor=sc>=90?'#ef4444':(sc>=70?'#5ee6a8':(sc>=50?'#f59e0b':'#ef4444'));
     const scLabel=sc>=90?'ممتاز':(sc>=70?'جيد جداً':(sc>=50?'جيد':'ضعيف'));
