@@ -633,8 +633,10 @@ select option{background:#fff;color:#000}
 .pc-ac{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:11px 12px;position:relative}
 .pc-ac-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
 .pc-ac-left{display:flex;align-items:baseline;gap:7px;min-width:0;flex:1}
+.pc-ac-cnt-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
 .pc-ac-cnt{font-size:17px;font-weight:900;letter-spacing:-.3px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
 .pc-ac-cnt.fire{background:linear-gradient(135deg,#fbbf24,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pc-ac-cnt-full{font-size:9px;color:#fff;opacity:.5;font-weight:600;font-variant-numeric:tabular-nums;direction:ltr;line-height:1}
 .pc-ac-han{font-size:11px;color:#cbd5e1;font-weight:700;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
 .pc-ac-chg{padding:2px 7px;border-radius:5px;font-size:9px;font-weight:900;flex-shrink:0;white-space:nowrap}
 .pc-ac-chg.up{background:rgba(94,230,168,.15);color:#5ee6a8}
@@ -2240,7 +2242,7 @@ function renderTracker(){
       return `<div class="pc-ac" data-id="${a.id}" style="${opacity}">
         ${crown?`<span class="pc-ac-crown">${crown}</span>`:''}
         <div class="pc-ac-top">
-          <div class="pc-ac-left"><div class="pc-ac-cnt ${cntCls}">${fmt(a.count)}</div><a href="${accURL(a)}" target="_blank" rel="noopener" class="pc-ac-han">@${a.handle}</a></div>
+          <div class="pc-ac-left"><div class="pc-ac-cnt-wrap"><div class="pc-ac-cnt ${cntCls}">${fmt(a.count)}</div><div class="pc-ac-cnt-full">${(a.count).toLocaleString('en-US')}</div></div><a href="${accURL(a)}" target="_blank" rel="noopener" class="pc-ac-han">@${a.handle}</a></div>
           <span class="pc-ac-chg ${chgCls}">${chgIcon} ${d>=0?'+':''}${fmt(Math.abs(d))}</span>
         </div>
         ${a.goal?`<div class="pc-ac-goal">
