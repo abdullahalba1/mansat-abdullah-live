@@ -599,31 +599,63 @@ select option{background:#fff;color:#000}
 .add-form select option{background:#1a0f33;color:#fff}
 
 /* Podium (arrow layout, all accounts, brand-colored) */
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding:40px 16px 16px;margin-top:10px;overflow-x:auto;min-height:340px}
-.podium-step{flex:0 0 auto;width:62px;display:flex;flex-direction:column;align-items:center;position:relative}
-.podium-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;position:relative;z-index:2;box-shadow:0 8px 20px rgba(0,0,0,.4);margin-bottom:-18px}
-.podium-crown{position:absolute;top:-28px;left:50%;transform:translateX(-50%);font-size:22px;color:#f5c84d;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));z-index:3}
-.podium-block{width:100%;border-radius:14px 14px 0 0;display:flex;flex-direction:column;align-items:center;color:#fff;position:relative;overflow:hidden;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 8px 20px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.06);border-bottom:0;padding-top:28px;padding-bottom:12px;background:linear-gradient(180deg,rgba(56,189,248,.5),rgba(3,105,161,.25))}
-.podium-rank{font-size:22px;font-weight:900;color:#fff;letter-spacing:-.5px;line-height:1;margin-bottom:8px;text-shadow:0 2px 4px rgba(0,0,0,.3)}
-.podium-medal{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#000;z-index:2}
-.podium-medal.m1{background:linear-gradient(135deg,#ffd54a,#d4a037);color:#5a3a00}
-.podium-medal.m2{background:linear-gradient(135deg,#dfe0e6,#a3a5ad);color:#333}
-.podium-medal.m3{background:linear-gradient(135deg,#d49668,#a16035);color:#4a2500}
-.podium-medal::before{content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:8px solid rgba(255,0,0,.75)}
-.podium-medal.m1::before{border-bottom-color:#e74c3c}
-.podium-medal.m2::before{border-bottom-color:#3498db}
-.podium-medal.m3::before{border-bottom-color:#9b59b6}
-.podium-handle{writing-mode:vertical-rl;transform:rotate(180deg);font-size:12px;font-weight:700;color:#fff;letter-spacing:.3px;margin-top:4px;direction:ltr;text-shadow:0 1px 2px rgba(0,0,0,.4);max-height:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.podium-step .podium-block.plat-ig{background:linear-gradient(180deg,#f9ce5d,#f77737 25%,#e1306c 55%,#c13584 80%,#833ab4)}
-.podium-step .podium-block.plat-tt{background:linear-gradient(180deg,#25f4ee 0%,#25f4ee 15%,#ffffff 50%,#fe2c55 85%,#fe2c55)}
-.podium-step .podium-block.plat-yt{background:linear-gradient(180deg,#ff6b6b,#ff0000,#cc0000)}
-.podium-step .podium-block.plat-x{background:linear-gradient(180deg,#333,#000)}
-.podium-step .podium-block.plat-sn{background:linear-gradient(180deg,#fffc00,#f1e500);color:#000}
-.podium-step .podium-block.plat-fb{background:linear-gradient(180deg,#4794ff,#1877f2,#0d5cbf)}
-.podium-step .podium-block.plat-li{background:linear-gradient(180deg,#3c8dcf,#0a66c2,#064e9c)}
-.podium-step .podium-block.plat-th{background:linear-gradient(180deg,#444,#111,#000)}
-.podium-step .podium-block.plat-sn .podium-rank,
-.podium-step .podium-block.plat-sn .podium-handle{color:#000;text-shadow:none}
+/* Podium — pillar cards with hover-to-center + Islamic motifs */
+.podium{padding:50px 16px 150px;margin-top:10px;min-height:540px;perspective:1800px;perspective-origin:50% 60%;position:relative;overflow:visible;display:flex;justify-content:center;align-items:flex-end}
+.podium::before{content:'';position:absolute;bottom:130px;left:20%;right:20%;height:60px;background:radial-gradient(ellipse at center,rgba(94,230,168,.18),transparent 70%);filter:blur(16px);pointer-events:none;z-index:0}
+.p-fan{display:flex;justify-content:center;align-items:flex-end;transform-style:preserve-3d;position:relative;height:320px;overflow:visible}
+
+.p-card{width:118px;height:280px;position:relative;transform-style:preserve-3d;cursor:pointer;flex:0 0 auto;margin:0 6px;font-family:'Arial Black',Impact,sans-serif;transition:transform .5s cubic-bezier(.4,0,.2,1),z-index .3s}
+.p-inner{position:absolute;inset:0;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.15);box-shadow:0 20px 40px rgba(0,0,0,.6),0 10px 20px rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -3px 8px rgba(0,0,0,.4)}
+.p-tex{position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent 0 2px,rgba(0,0,0,.04) 2px 3px),linear-gradient(115deg,transparent 30%,rgba(255,255,255,.3) 48%,rgba(255,255,255,.08) 52%,transparent 70%);mix-blend-mode:overlay;pointer-events:none;z-index:3}
+
+/* Top: icon centered + growth pill below */
+.p-top{position:absolute;top:12px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:7px;z-index:4}
+.p-icon{width:44px;height:44px;border-radius:12px;background:rgba(0,0,0,.65);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 4px 10px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15)}
+.p-growth{font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.4);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2);color:#fff;font-family:system-ui;letter-spacing:.3px}
+.p-growth.dn{background:rgba(220,20,20,.55)}
+
+/* Huge rank number */
+.p-rank{position:absolute;top:58%;left:50%;transform:translate(-50%,-50%);font-size:88px;font-weight:900;line-height:.85;letter-spacing:-5px;text-shadow:0 3px 0 rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.5);z-index:2;color:#fff}
+
+/* Bottom: handle */
+.p-bot{position:absolute;bottom:12px;left:8px;right:8px;z-index:4;text-align:center}
+.p-handle{font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);word-break:break-all;line-height:1.15;background:rgba(0,0,0,.28);padding:4px 5px;border-radius:6px;backdrop-filter:blur(5px);font-family:system-ui}
+.p-corner{position:absolute;bottom:3px;left:5px;font-size:7px;font-weight:900;letter-spacing:1.5px;opacity:.5;z-index:4;font-family:system-ui;color:#fff}
+
+/* Medals */
+.p-medal{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;z-index:5;box-shadow:0 3px 8px rgba(0,0,0,.6),inset 0 2px 3px rgba(255,255,255,.5),inset 0 -2px 3px rgba(0,0,0,.3);font-family:system-ui}
+.p-m1{background:linear-gradient(135deg,#fff3a3,#ffd54a 50%,#d4a037);color:#5a3a00}
+.p-m2{background:linear-gradient(135deg,#f5f5f8,#dfe0e6 50%,#a3a5ad);color:#2a2a2a}
+.p-m3{background:linear-gradient(135deg,#eab280,#d49668 50%,#a16035);color:#3a1a00}
+
+/* Performance colors */
+.pc-gold .p-inner{background:linear-gradient(145deg,#ffe878,#ffd54a 30%,#d4a037 70%,#a87f1f)}
+.pc-gold .p-rank,.pc-gold .p-corner{color:#4a2e00}
+.pc-gold .p-handle{background:rgba(255,255,255,.3);color:#4a2e00;text-shadow:none}
+.pc-green .p-inner{background:linear-gradient(145deg,#4ade80,#22c55e 40%,#16a34a 70%,#15803d)}
+.pc-yellow .p-inner{background:linear-gradient(145deg,#fde047,#facc15 40%,#eab308 70%,#ca8a04)}
+.pc-yellow .p-rank,.pc-yellow .p-corner{color:#422006}
+.pc-yellow .p-handle{background:rgba(255,255,255,.3);color:#422006;text-shadow:none}
+.pc-red .p-inner{background:linear-gradient(145deg,#f87171,#ef4444 40%,#dc2626 70%,#991b1b)}
+.pc-gold{filter:drop-shadow(0 0 16px rgba(255,200,80,.6))}
+.pc-green{filter:drop-shadow(0 0 12px rgba(34,197,94,.45))}
+.pc-yellow{filter:drop-shadow(0 0 12px rgba(250,204,21,.4))}
+.pc-red{filter:drop-shadow(0 0 12px rgba(220,38,38,.45))}
+
+/* Pillar under each card */
+.p-pillar{position:absolute;bottom:-110px;left:50%;transform:translateX(-50%);width:100px;height:110px;z-index:0;pointer-events:none}
+.p-pf{height:100%;background:linear-gradient(180deg,#4a3a2a,#2a2015 60%,#15100a);border-radius:4px 4px 0 0;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),inset 0 -8px 20px rgba(0,0,0,.6),0 10px 25px rgba(0,0,0,.7);position:relative;border:1px solid rgba(255,255,255,.05)}
+.p-pf::before{content:'';position:absolute;top:-10px;left:4px;right:4px;height:10px;background:linear-gradient(180deg,#6a5540,#4a3a2a);transform:skewX(-45deg);transform-origin:bottom left;border-radius:3px 3px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.p-pf::after{content:'';position:absolute;top:5px;bottom:0;right:-10px;width:10px;background:linear-gradient(90deg,#2a2015,#15100a);transform:skewY(-45deg);transform-origin:top left}
+.p-pband{position:absolute;top:26px;left:0;right:0;height:12px;background:repeating-linear-gradient(90deg,#8b6914 0 4px,#4a3509 4px 8px),#3a2a08;border-top:1px solid rgba(255,220,100,.2);border-bottom:1px solid rgba(0,0,0,.6);z-index:1}
+.p-plabel{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:10px;font-weight:900;color:#8b6914;letter-spacing:1.8px;font-family:system-ui;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+
+/* Fan positions (hover-controlled) */
+.p-card[data-pos="0"]{z-index:10;transform:translateY(-32px) scale(1.14)}
+.p-card[data-pos="-1"],.p-card[data-pos="1"]{z-index:9;transform:translateY(-8px) scale(1.04)}
+.p-card[data-pos="-2"],.p-card[data-pos="2"]{z-index:8;transform:translateY(0) scale(1)}
+.p-card[data-pos="-3"],.p-card[data-pos="3"]{z-index:7;transform:translateY(6px) scale(.95)}
+.p-card[data-pos="-4"],.p-card[data-pos="4"]{z-index:6;transform:translateY(12px) scale(.9)}
 
 /* Channel (videos) */
 .ch-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px}
@@ -2081,29 +2113,56 @@ function renderTracker(){
   if(best){document.getElementById('trkBest').textContent=PLAT[best.plat].name;
     document.getElementById('trkBestVal').textContent='+'+pct(best.count,best.prev).toFixed(1)+'% نمو';}
 
-  // Podium — all accounts ranked by growth, arranged in arrow pattern (tallest in middle)
+  // Podium — pillar cards, hover-to-center interaction
   const ranked=[...accounts].sort((a,b)=>pct(b.count,b.prev)-pct(a.count,a.prev));
-  // Arrow layout: [..., 6, 4, 2, 1, 3, 5, 7, ...]
-  const leftSide=[],rightSide=[];
-  ranked.forEach((a,i)=>{if(i===0)return;if(i%2===1)leftSide.unshift(a);else rightSide.push(a);});
-  const arrowOrder=ranked[0]?[...leftSide,ranked[0],...rightSide]:[];
-  const maxH=280,minH=100;const step=ranked.length>1?(maxH-minH)/(ranked.length-1):0;
-  document.getElementById('trkPodium').innerHTML=arrowOrder.map(a=>{
+  // Build fan positions: #1 center (pos=0), then alternating -1,+1,-2,+2...
+  const positions=ranked.map((a,i)=>{
+    if(i===0)return {a,pos:0};
+    const side=(i%2===1)?-1:1;
+    return {a,pos:side*Math.ceil(i/2)};
+  }).sort((x,y)=>x.pos-y.pos);
+  const perfColor=(rank,g)=>rank===1?'pc-gold':(g>=0.5?'pc-green':(g>=0?'pc-yellow':'pc-red'));
+  const trkPodium=document.getElementById('trkPodium');
+  trkPodium.innerHTML=`<div class="p-fan" id="trkPFan">`+positions.map(({a,pos})=>{
     const rank=ranked.indexOf(a)+1;const p=PLAT[a.plat];
-    const h=Math.round(maxH-(rank-1)*step);
-    const platKey=['ig','tt','yt','x','sn','fb','li','th'].includes(a.plat)?a.plat:'ig';
-    const crown=rank===1?'<div class="podium-crown"><i class="fa-solid fa-crown"></i></div>':'';
-    const medal=rank<=3?`<div class="podium-medal m${rank}">${rank}</div>`:'';
-    return `<div class="podium-step" title="@${a.handle} · ${p.name} · +${pct(a.count,a.prev).toFixed(1)}%">
-      ${crown}
-      <div class="podium-icon ${p.cls}"><i class="${p.icon}"></i></div>
-      <div class="podium-block plat-${platKey}" style="height:${h}px">
-        ${medal}
-        <div class="podium-rank">${rank<=3?'':rank}</div>
-        <div class="podium-handle">${a.handle}</div>
+    const g=pct(a.count,a.prev);
+    const medal=rank<=3?`<div class="p-medal p-m${rank}">${rank}</div>`:'';
+    const cls=perfColor(rank,g);
+    const sign=g>=0?'+':'';
+    const dnCls=g>=0?'':'dn';
+    return `<div class="p-card ${cls}" data-rank="${rank}" data-pos="${pos}" title="@${a.handle} · ${p.name} · ${sign}${g.toFixed(1)}%">
+      <div class="p-pillar"><div class="p-pf"><div class="p-pband"></div><div class="p-plabel">RANK ${rank}</div></div></div>
+      ${medal}
+      <div class="p-inner">
+        <div class="p-top">
+          <div class="p-icon"><i class="${p.icon}"></i></div>
+          <div class="p-growth ${dnCls}">${sign}${g.toFixed(1)}%</div>
+        </div>
+        <div class="p-rank">${rank}</div>
+        <div class="p-bot"><div class="p-handle">@${a.handle}</div></div>
+        <div class="p-corner">RANK</div>
+        <div class="p-tex"></div>
       </div>
     </div>`;
-  }).join('');
+  }).join('')+`</div>`;
+  // Hover to bring a card to center
+  const trkFan=document.getElementById('trkPFan');
+  let _pHoverTimer;
+  trkFan.addEventListener('mousemove',e=>{
+    const card=e.target.closest('.p-card');if(!card)return;
+    if(card.dataset.pos==='0')return;
+    clearTimeout(_pHoverTimer);
+    _pHoverTimer=setTimeout(()=>{
+      const cards=[...trkFan.querySelectorAll('.p-card')];
+      const byPos=cards.slice().sort((a,b)=>parseInt(a.dataset.pos)-parseInt(b.dataset.pos));
+      const clicked=cards.find(x=>x.dataset.rank==card.dataset.rank);
+      const others=byPos.filter(x=>x!==clicked);
+      const half=Math.ceil(others.length/2);
+      clicked.dataset.pos=0;
+      others.slice(0,half).forEach((c,i)=>c.dataset.pos=-(half-i));
+      others.slice(half).forEach((c,i)=>c.dataset.pos=i+1);
+    },80);
+  });
 
   // Bars (by count)
   const sorted=[...accounts].sort((a,b)=>b.count-a.count);
