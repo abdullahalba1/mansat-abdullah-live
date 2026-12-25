@@ -4130,6 +4130,19 @@ window.addEventListener('load',()=>{try{if(sessionStorage.getItem('q_upd_shown')
   const t=document.createElement('div');t.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;z-index:99999;box-shadow:0 10px 30px rgba(0,0,0,.5);font-family:inherit;transition:opacity .4s';
   t.innerHTML='<i class="fa-solid fa-circle-check" style="margin-left:8px"></i> المنصة محدّثة لآخر نسخة'+(s?' — آخر تعديل: '+s:'');
   document.body.appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),500);},3500);}catch(e){}});
+/* Settings: hide "Confirm PIN" unless the user is typing a new PIN */
+(function(){
+  function wire(){
+    var n=document.getElementById('setPinNew'),c=document.getElementById('setPinConfirm');
+    if(!n||!c||n.dataset.qPinWired)return;n.dataset.qPinWired='1';
+    var cLbl=c.previousElementSibling&&c.previousElementSibling.tagName==='LABEL'?c.previousElementSibling:null;
+    function sync(){var on=(n.value||'').length>0;c.style.display=on?'':'none';if(cLbl)cLbl.style.display=on?'':'none';if(!on)c.value='';}
+    sync();n.addEventListener('input',sync);n.addEventListener('blur',sync);
+  }
+  function boot(){wire();setInterval(wire,2000);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  var oRS=window.renderSettings;if(typeof oRS==='function'){window.renderSettings=function(){var r=oRS.apply(this,arguments);setTimeout(wire,0);return r;};try{renderSettings=window.renderSettings;}catch(e){}}
+})();
 // Auto-show on load if not logged in
 (function(){
   const a=_authData();
