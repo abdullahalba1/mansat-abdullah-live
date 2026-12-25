@@ -64,6 +64,23 @@
 <link rel="icon" href="brand-mark.png" type="image/png" sizes="any">
 <link rel="apple-touch-icon" href="brand-mark.png">
 <link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="منصة عبدالله">
+<link rel="apple-touch-icon" href="brand-mark.png">
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+let __deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();__deferredInstall=e;const b=document.getElementById('installAppBtn');if(b)b.style.display='inline-flex';});
+window.addEventListener('appinstalled',()=>{__deferredInstall=null;const b=document.getElementById('installAppBtn');if(b)b.style.display='none';});
+function triggerInstall(){
+  if(__deferredInstall){__deferredInstall.prompt();__deferredInstall.userChoice.finally(()=>{__deferredInstall=null;const b=document.getElementById('installAppBtn');if(b)b.style.display='none';});return;}
+  const ua=navigator.userAgent||'';const isIOS=/iPad|iPhone|iPod/.test(ua)&&!window.MSStream;const isSafari=/Safari/.test(ua)&&!/Chrome|CriOS|FxiOS/.test(ua);
+  if(isIOS){alert('لتثبيت التطبيق على iPhone/iPad:\n\n1️⃣ اضغط زر المشاركة ⬆️ في Safari\n2️⃣ اختر «إضافة إلى الشاشة الرئيسية»\n3️⃣ اضغط «إضافة»');return;}
+  alert('التطبيق قابل للتثبيت من المتصفح:\n\n• Chrome/Edge: ابحث عن أيقونة التثبيت ⬇️ في شريط العنوان، أو القائمة ⋮ → «تثبيت التطبيق»\n• Safari Mac: مشاركة → «إضافة إلى Dock»\n\nإذا لم تظهر، أعد تحميل الصفحة مرة واحدة ثم حاول.');
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Rakkas&display=swap" rel="stylesheet">
@@ -999,11 +1016,15 @@ select option{background:#fff;color:#000}
       var _mansatDesk=null;
       async function _mansatInstall(){
         try{
-          if(!_mansatDesk){if(typeof checkForUpdate==='function')checkForUpdate();return;}
-          var st=await _mansatDesk.install.state();
-          if(st==='installed'){if(typeof checkForUpdate==='function')checkForUpdate();return;}
-          await _mansatDesk.install.request();
-          try{_mansatRefreshInstallBtn();}catch(e){}
+          if(_mansatDesk){
+            var st=await _mansatDesk.install.state();
+            if(st==='installed'){if(typeof checkForUpdate==='function')checkForUpdate();return;}
+            await _mansatDesk.install.request();
+            try{_mansatRefreshInstallBtn();}catch(e){}
+            return;
+          }
+          if(typeof triggerInstall==='function'){triggerInstall();return;}
+          _mansatNote('التثبيت غير متاح من هذا المتصفح',true);
         }catch(e){_mansatNote('تعذّر التثبيت',true);}
       }
       async function _mansatRefreshInstallBtn(){
@@ -1014,11 +1035,14 @@ select option{background:#fff;color:#000}
         else{if(ic){ic.className='fa-solid fa-desktop';}if(sp){sp.textContent='تثبيت كبرنامج';}b.style.display='';}
       }
       (async function(){
-        try{if(!window.claude||!window.claude.use)return;var d=await window.claude.use('desktop');
-          if(!d||d.fs||!d.install)return;
-          _mansatDesk=d;await _mansatRefreshInstallBtn();
-        }catch(e){}
+        try{if(window.claude&&window.claude.use){var d=await window.claude.use('desktop');
+          if(d&&!d.fs&&d.install){_mansatDesk=d;await _mansatRefreshInstallBtn();return;}
+        }}catch(e){}
+        // Fallback: show install button for browser PWA
+        var b=document.getElementById('umInstall');if(b)b.style.display='';
       })();
+      // Also show immediately if beforeinstallprompt already fired
+      if(window.__deferredInstall){var _b=document.getElementById('umInstall');if(_b)_b.style.display='';}
     </script>
   </aside>
 
