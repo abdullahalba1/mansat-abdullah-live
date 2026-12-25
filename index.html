@@ -2468,7 +2468,7 @@ function composeSave(){
 let podEpisodes=(function(){try{return JSON.parse(localStorage.getItem('atyaf_pod')||'[]');}catch(e){return [];}})();
 
 // Literary book-title scoring. Elevated vocabulary split into HIGH-impact and MEDIUM-impact for tier variety.
-var _POD_ELEVATED_HI=['أسرار','سرّ','جوهر','أفق','آفاق','بوابة','شرارة','ميلاد','نداء','بصيرة','ميزان','ينبوع','فجر','ومضة','وهج','نور','تمكين','إتقان','نهضة','مخاض','ولادة'];
+var _POD_ELEVATED_HI=['أسرار','سرّ','جوهر','أفق','آفاق','بوابة','شرارة','ميلاد','نداء','بصيرة','ميزان','ينبوع','فجر','ومضة','وهج','نور','تمكين','إتقان','نهضة','مخاض','ولادة','تحقّق','بلوغ','استحقاق','تفوّق','اقتدار','ريادة','سموّ','تجلّي','ارتقاء','صمود','عزيمة','إصرار'];
 var _POD_ELEVATED_MED=['فنّ','فن','رحلة','مسيرة','مرآة','صدى','سلّم','جناح','نجم','شمس','لحظة','حدود','صناعة','أرض','أثر','روح','ضوء','ظلال','بريق','فضاء','مدار','مسار','ذاكرة','خارطة','بوصلة','مفتاح','سماء','قوة','قوّة','ملامح','رسائل','خيوط','أجنحة','مداخل','بحر','قمة','ذروة','عظمة','مجد'];
 var _POD_ELEVATED=[].concat(_POD_ELEVATED_HI,_POD_ELEVATED_MED);
 var _POD_THEME=['نجاح','فشل','إرادة','عزيمة','إصرار','حلم','أحلام','هدف','أهداف','طموح','شغف','أمل','إلهام','تغيير','بداية','بدايات','خوف','شجاعة','حياة','نفس','ذات','ذاتك','عقل','قلب','خطوة','يوم','بناء','تطوير','انضباط','إنتاجية','صعود','نهوض','وعي','معنى','ذكاء','قرار','مجد','عظمة','قدر','مصير','طاقة','إرث','تمكين','إتقان','نهضة','تركيز','تأمل','سكينة','صمت','رضا','ثقة','صبر','تواضع','شجاعة'];
@@ -2478,7 +2478,7 @@ function _scorePodTitle(t){
   var words=t.split(/\s+/).filter(Boolean);
   var len=t.length;
   // Ideal literary length: 2-4 words, 6-40 chars (relaxed to cover longer theme nouns)
-  if(words.length>=2 && words.length<=4 && len>=6 && len<=40){s+=30;r.push('طول أدبي مثالي');}
+  if(words.length>=2 && words.length<=4 && len>=6 && len<=40){s+=30;r.push('طول مثالي');}
   else if(words.length<=5 && len<=50){s+=18;r.push('طول مقبول');}
   else if(words.length===1){r.push('كلمة واحدة');}
   else {r.push('طويل — اختصره');}
@@ -2488,7 +2488,7 @@ function _scorePodTitle(t){
   var allElev=hiHit.concat(medHit);
   if(hiHit.length){s+=Math.min(44,hiHit.length*26);}
   if(medHit.length){s+=Math.min(22,medHit.length*14);}
-  if(allElev.length){r.push('مفردات أدبية: '+allElev.slice(0,2).join('، '));}
+  if(allElev.length){r.push('مفردات تحفيزية: '+allElev.slice(0,2).join('، '));}
   // Theme words (self-development / ambition)
   var tHit=_POD_THEME.filter(function(w){return t.indexOf(w)>=0;});
   if(tHit.length){s+=Math.min(25,tHit.length*14);r.push('موضوع ملهم: '+tHit.slice(0,2).join('، '));}
