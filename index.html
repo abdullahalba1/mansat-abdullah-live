@@ -5083,11 +5083,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       '<div class="q-btns"><button class="q-cancel" type="button">Cancel</button><button class="q-save" type="button">Save</button></div>';
     var add=c.querySelector('.pcard-add');if(add)c.insertBefore(box,add);else c.appendChild(box);
     var h=box.querySelector('.q-h'),g=box.querySelector('.q-g');h.value=a.handle||'';g.value=a.goal?fmtC(a.goal):'';
+    function commit(){
+      var nh=String(h.value||'').trim().replace(/^@/,'');
       var ng=parseInt(String(g.value).replace(/[^\d]/g,''),10)||0;var oh=a.handle;
+      if(!nh){toast('Handle cannot be empty','rgba(185,28,28,.95)');return;}
       var dup=accounts.find(function(x){return x.id!==a.id&&x.plat===a.plat&&String(x.handle).toLowerCase()===nh.toLowerCase();});
       if(dup){toast('@'+nh+' already exists on this platform','rgba(185,28,28,.95)');return;}
       if(oh!==nh){a.handle=nh;if(a.url&&oh&&a.url.indexOf(oh)>=0)a.url=a.url.split(oh).join(nh);}
-      a.goal=ng>0?ng:0;save();rr();toast('Saved @'+nh);}
+      a.goal=ng>0?ng:0;save();rr();toast('Saved @'+nh);box.remove();
+    }
     box.querySelector('.q-save').onclick=commit;box.querySelector('.q-cancel').onclick=function(){box.remove();};
     [h,g].forEach(function(i){i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();commit();}else if(e.key==='Escape'){box.remove();}});});
     h.focus();h.select();};
