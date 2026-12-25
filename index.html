@@ -2482,7 +2482,7 @@ function toggleCountLock(id){
   if(unlock&&inp){inp.focus();inp.select();}
 }
 function saveAcEdit(id){
-  const a=accounts.find(x=>x.id===id);if(!a)return;
+  const a=accounts.find(x=>String(x.id)===String(id));if(!a)return;
   const h=document.getElementById('edh-'+id);const c=document.getElementById('edc-'+id);const g=document.getElementById('edg-'+id);
   const newH=(h?h.value:'').trim().replace(/^@+/,'');
   const cRaw=c?c.value.trim():'';
