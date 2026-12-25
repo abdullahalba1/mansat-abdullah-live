@@ -689,7 +689,8 @@ select option{background:#fff;color:#000}
 .bulk-row-main{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:center}
 .bulk-row-side{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .bulk-row-lbl{font-size:10px;color:#fff;opacity:1;font-weight:700;letter-spacing:.2px;white-space:nowrap}
-.bulk-row-newval{font-size:18px;color:#38bdf8;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.3px;line-height:1.1;direction:ltr;min-height:22px}
+.bulk-row-newval{font-size:18px;color:#fff;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.3px;line-height:1.1;direction:ltr;min-height:22px;transition:color .15s}
+.bulk-row-newval.nv-live{color:#38bdf8}
 .bulk-row-inp input{width:100%;max-width:120px;padding:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:10px;color:#fff;font-size:15px;text-align:center;font-weight:900;font-family:inherit;direction:ltr;font-variant-numeric:tabular-nums}
 .bulk-row-inp input::placeholder{color:#fff;opacity:.35;font-weight:600;font-size:16px}
 .bulk-row-inp input:focus{outline:none;border-color:#0284c7;background:rgba(2,132,199,.15)}
@@ -2296,11 +2297,11 @@ function renderTracker(){
           </div>
           <div class="bulk-row-side bulk-row-inp">
             <div class="bulk-row-lbl">كتابة الرقم</div>
-            <input type="number" inputmode="numeric" placeholder="—" translate="no" id="inp-${a.id}" oninput="var nv=document.getElementById('nv-${a.id}');if(nv)nv.textContent=this.value?Number(this.value).toLocaleString('en-US'):'—';" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
+            <input type="number" inputmode="numeric" placeholder="—" translate="no" id="inp-${a.id}" data-orig="${full}" oninput="var nv=document.getElementById('nv-${a.id}');if(nv){if(this.value){nv.textContent=Number(this.value).toLocaleString('en-US');nv.classList.add('nv-live');}else{nv.textContent=this.dataset.orig;nv.classList.remove('nv-live');}}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
           </div>
           <div class="bulk-row-side bulk-row-new">
             <div class="bulk-row-lbl">الرقم الجديد</div>
-            <div class="bulk-row-newval" id="nv-${a.id}">—</div>
+            <div class="bulk-row-newval" id="nv-${a.id}">${full}</div>
           </div>
         </div>
         <div class="bulk-row-han">@${a.handle}</div>
