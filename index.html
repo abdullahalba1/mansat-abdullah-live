@@ -621,6 +621,38 @@ select option{background:#fff;color:#000}
 .vtable td input[type="number"]{max-width:60px!important;padding:5px 4px;font-size:11px}
 .vtable td input[type="text"]{padding:5px 8px;font-size:12px}
 .vtable td input[type="date"]{font-size:10.5px;padding:5px 2px}
+/* ===== Thumbnail Analyzer ===== */
+.ta-upload{border:2px dashed rgba(60,105,139,.4);border-radius:16px;padding:36px 20px;text-align:center;cursor:pointer;transition:all .2s;background:linear-gradient(145deg,rgba(60,105,139,.06),rgba(94,173,196,.03))}
+.ta-upload:hover{border-color:#5EADC4;background:linear-gradient(145deg,rgba(60,105,139,.12),rgba(94,173,196,.08));transform:translateY(-2px)}
+.ta-upload i{font-size:42px;color:#5EADC4;display:block;margin-bottom:10px}
+.ta-up-t{font-size:16px;font-weight:800;color:#fff;margin-bottom:5px}
+.ta-up-s{font-size:12px;color:var(--text-mute)}
+.ta-result{margin-top:4px}
+.ta-top{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:18px}
+@media(max-width:720px){.ta-top{grid-template-columns:1fr}}
+.ta-img-wrap{background:#000;border:1px solid var(--glass-brd);border-radius:14px;overflow:hidden;aspect-ratio:16/9}
+.ta-img-wrap img{width:100%;height:100%;object-fit:contain;display:block}
+.ta-score-col{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#141414,#0a0a0a);border:1px solid var(--glass-brd);border-radius:14px;padding:20px}
+.ta-ring-wrap{position:relative;width:140px;height:140px;margin-bottom:12px}
+.ta-ring{width:100%;height:100%}
+#taRing{transition:stroke-dashoffset 1.2s cubic-bezier(.4,0,.2,1),stroke .4s}
+.ta-score-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ta-score-text b{font-size:38px;font-weight:900;color:#fff;line-height:1;letter-spacing:-1px}
+.ta-score-text span{font-size:12px;color:var(--text-mute);margin-top:2px}
+.ta-verdict{font-size:14px;font-weight:800;text-align:center;margin-bottom:6px;color:#fff}
+.ta-dim{font-size:11px;color:var(--text-mute);direction:ltr}
+.ta-breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:18px}
+.ta-metric{background:rgba(255,255,255,.03);border:1px solid var(--glass-brd);border-radius:10px;padding:10px 12px}
+.ta-metric-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-mute);margin-bottom:6px}
+.ta-metric-head b{font-size:14px;font-weight:800}
+.ta-metric-bar{height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden}
+.ta-metric-bar i{display:block;height:100%;border-radius:3px;transition:width .8s}
+.ta-notes{background:linear-gradient(145deg,rgba(194,162,103,.06),rgba(194,162,103,.02));border:1px solid rgba(194,162,103,.2);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.ta-notes-h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#e6c87a;margin-bottom:10px}
+.ta-notes ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
+.ta-notes li{font-size:13px;line-height:1.6;color:#e5e5e5;padding:10px 12px;background:rgba(255,255,255,.02);border-radius:9px;border-right:3px solid rgba(194,162,103,.4)}
+.ta-notes li b{color:#fff;font-weight:800}
+.ta-actions{text-align:center;margin-top:6px}
 /* ===== Videos cards layout (1080x1440 ratio) ===== */
 .v-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;width:100%}
 .v-filters{display:flex;gap:4px;background:rgba(255,255,255,.03);padding:4px;border-radius:12px;border:1px solid var(--glass-brd)}
@@ -1304,6 +1336,42 @@ select option{background:#fff;color:#000}
         <div class="kpi glass k1">
           <div class="kpi-top"><div><div class="kpi-label">الشورتس</div><div class="kpi-value" id="chShort">0</div></div>
             <div class="kpi-icon" style="color:#ffb86b"><i class="fa-solid fa-bolt"></i></div></div>
+        </div>
+      </div>
+
+      <!-- Thumbnail Analyzer -->
+      <div class="card glass">
+        <div class="card-head">
+          <div><div class="card-title"><i class="fa-solid fa-image"></i>محلل صورة العرض (Thumbnail)</div>
+            <div class="card-sub">ارفع صورة العرض — احصل على نسبة الجاذبية وملاحظات للتطوير</div></div>
+        </div>
+        <div class="ta-upload" id="taDrop" onclick="document.getElementById('taFile').click()">
+          <input type="file" id="taFile" accept="image/*" onchange="analyzeThumb(event)" style="display:none">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <div class="ta-up-t">اضغط لرفع صورة العرض</div>
+          <div class="ta-up-s">PNG · JPG · WEBP — الأفضل 1280×720 (نسبة 16:9)</div>
+        </div>
+        <div class="ta-result" id="taResult" style="display:none">
+          <div class="ta-top">
+            <div class="ta-img-wrap"><img id="taPreview" alt="thumbnail"></div>
+            <div class="ta-score-col">
+              <div class="ta-ring-wrap">
+                <svg viewBox="0 0 120 120" class="ta-ring">
+                  <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="10"/>
+                  <circle id="taRing" cx="60" cy="60" r="52" fill="none" stroke="#5ee6a8" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)"/>
+                </svg>
+                <div class="ta-score-text"><b id="taScore">0</b><span>%</span></div>
+              </div>
+              <div class="ta-verdict" id="taVerdict">—</div>
+              <div class="ta-dim" id="taDim">— × —</div>
+            </div>
+          </div>
+          <div class="ta-breakdown" id="taBreakdown"></div>
+          <div class="ta-notes">
+            <div class="ta-notes-h"><i class="fa-solid fa-lightbulb"></i>ملاحظات لتطوير الصورة إلى 100%</div>
+            <ul id="taNotes"></ul>
+          </div>
+          <div class="ta-actions"><button class="primary-btn" onclick="resetThumb()"><i class="fa-solid fa-rotate"></i><span>تحليل صورة أخرى</span></button></div>
         </div>
       </div>
 
@@ -2476,6 +2544,103 @@ function importCSV(e){
 function sortVideos(k,btn){sortKey=k;renderChannel();
   document.querySelectorAll('#view-channel .v-sbtn').forEach(b=>b.classList.remove('active'));
   if(btn)btn.classList.add('active');else if(typeof event!=='undefined'&&event&&event.target&&event.target.classList)event.target.classList.add('active');}
+/* ===== Thumbnail Analyzer ===== */
+function analyzeThumb(e){
+  var f=e.target.files&&e.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=function(ev){
+    var img=new Image();
+    img.onload=function(){runThumbAnalysis(img,ev.target.result);};
+    img.src=ev.target.result;
+  };
+  r.readAsDataURL(f);
+}
+function runThumbAnalysis(img,dataUrl){
+  var W=320,H=Math.max(1,Math.round(320*img.height/img.width));
+  var c=document.createElement('canvas');c.width=W;c.height=H;
+  var ctx=c.getContext('2d');ctx.drawImage(img,0,0,W,H);
+  var d=ctx.getImageData(0,0,W,H).data;
+  var N=W*H,sumB=0,sumS=0,bArr=new Float32Array(N);
+  for(var i=0,p=0;i<d.length;i+=4,p++){
+    var r=d[i],g=d[i+1],b=d[i+2];
+    var mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+    var br=0.299*r+0.587*g+0.114*b;
+    bArr[p]=br;sumB+=br;sumS+=mx===0?0:(mx-mn)/mx;
+  }
+  var avgB=sumB/N,avgS=sumS/N;
+  var vb=0;for(var j=0;j<N;j++)vb+=(bArr[j]-avgB)*(bArr[j]-avgB);
+  var contrast=Math.sqrt(vb/N);
+  var cB=0,eB=0,cN=0,eN=0;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){
+    var k=y*W+x,inC=x>W/3&&x<2*W/3&&y>H/3&&y<2*H/3;
+    if(inC){cB+=bArr[k];cN++;}else{eB+=bArr[k];eN++;}
+  }
+  cB/=cN||1;eB/=eN||1;
+  var focalContrast=Math.abs(cB-eB);
+  var edges=0;
+  for(var yy=1;yy<H-1;yy++)for(var xx=1;xx<W-1;xx++){
+    var kk=yy*W+xx;
+    if(Math.abs(bArr[kk]-bArr[kk+1])>30||Math.abs(bArr[kk]-bArr[kk+W])>30)edges++;
+  }
+  var edgeDensity=edges/N;
+  var sC=Math.min(100,Math.round((contrast/85)*100));
+  var sS=Math.min(100,Math.round((avgS/0.48)*100));
+  var sF=Math.min(100,Math.round((focalContrast/55)*100));
+  var sD=edgeDensity<0.08?Math.round(edgeDensity/0.08*60):edgeDensity>0.38?Math.max(40,Math.round(100-(edgeDensity-0.38)*180)):Math.round(80+(0.2-Math.abs(edgeDensity-0.2))*100);
+  if(sD>100)sD=100;if(sD<20)sD=20;
+  var sB=avgB<55?Math.round(avgB/55*60):avgB>205?Math.round((255-avgB)/50*60):85;
+  var sSz=img.width>=1280?100:img.width>=900?85:img.width>=640?65:40;
+  var ratio=img.width/img.height;
+  var sR=Math.abs(ratio-16/9)<0.08?100:Math.max(40,Math.round(100-Math.abs(ratio-16/9)*180));
+  var total=Math.round(sF*0.22+sC*0.18+sS*0.14+sD*0.12+sB*0.10+sSz*0.12+sR*0.12);
+  renderThumbAnalysis(dataUrl,total,{focal:sF,contrast:sC,saturation:sS,detail:sD,brightness:sB,size:sSz,ratio:sR},{w:img.width,h:img.height,avgB:avgB,avgS:avgS,contrast:contrast,focalContrast:focalContrast,edgeDensity:edgeDensity,ratio:ratio});
+}
+function renderThumbAnalysis(dataUrl,score,br,raw){
+  var R=document.getElementById('taResult');R.style.display='block';
+  document.getElementById('taPreview').src=dataUrl;
+  document.getElementById('taDim').textContent=raw.w+' × '+raw.h+' px';
+  var sEl=document.getElementById('taScore');var cur=0;
+  var step=Math.max(1,Math.round(score/30));
+  var it=setInterval(function(){cur=Math.min(score,cur+step);sEl.textContent=cur;if(cur>=score)clearInterval(it);},25);
+  var ring=document.getElementById('taRing');var C=2*Math.PI*52;
+  ring.setAttribute('stroke-dasharray',C);
+  setTimeout(function(){ring.style.strokeDashoffset=(C-(C*score/100));},50);
+  var col=score>=75?'#5ee6a8':score>=55?'#f59e0b':'#f87171';
+  ring.style.stroke=col;
+  var V=score>=85?'🏆 ممتاز — جذاب جداً':score>=70?'✅ جيد — تحسينات بسيطة':score>=55?'⚠️ متوسط — يحتاج تطوير':score>=35?'🔸 ضعيف — أعد التصميم':'❌ لا تنشرها هكذا';
+  var vEl=document.getElementById('taVerdict');vEl.textContent=V;vEl.style.color=col;
+  var labels={focal:'نقطة التركيز',contrast:'التباين',saturation:'حيوية الألوان',detail:'التفاصيل',brightness:'توازن الإضاءة',size:'الدقة',ratio:'نسبة 16:9'};
+  var icons={focal:'bullseye',contrast:'circle-half-stroke',saturation:'palette',detail:'grip',brightness:'sun',size:'expand',ratio:'crop-simple'};
+  document.getElementById('taBreakdown').innerHTML=Object.keys(labels).map(function(k){
+    var v=br[k];var c=v>=75?'#5ee6a8':v>=55?'#f59e0b':'#f87171';
+    return '<div class="ta-metric"><div class="ta-metric-head"><span><i class="fa-solid fa-'+icons[k]+'" style="margin-left:5px;color:'+c+';opacity:.7"></i>'+labels[k]+'</span><b style="color:'+c+'">'+v+'%</b></div><div class="ta-metric-bar"><i style="width:'+v+'%;background:'+c+'"></i></div></div>';
+  }).join('');
+  var notes=[];
+  if(score>=90)notes.push('🏆 **صورة ممتازة** — جاهزة للنشر. اختبرها أخيراً بحجم 120×90 بكسل للتأكد من قراءة النص على الموبايل.');
+  if(br.ratio<85)notes.push('📐 **نسبة الصورة غير مثالية** — يوتيوب يعرض الصورة بنسبة 16:9. حوّل صورتك إلى 1280×720 أو 1920×1080 (نسبتك حالياً '+raw.ratio.toFixed(2)+').');
+  if(br.size<75)notes.push('🔍 **الدقة منخفضة ('+raw.w+'×'+raw.h+')** — اليوتيوب يطلب 1280×720 كحد أدنى. صورة منخفضة الدقة = ظهور ضبابي = قتل للنقر.');
+  if(br.focal<65)notes.push('🎯 **لا توجد نقطة تركيز واضحة** — اجعل العنصر الرئيسي (وجه، عنوان كبير، أو رمز) يبرز في الثلث المركزي. استخدم إضاءة أو حجماً أكبر أو إطار يفصله عن الخلفية.');
+  else if(br.focal<80)notes.push('🎯 **نقطة التركيز موجودة لكن ضعيفة** — قوِّ التباين بين الوسط والأطراف لتزيد الجذب البصري.');
+  if(br.contrast<60)notes.push('⚡ **التباين منخفض جداً** — الصورة تبدو مسطّحة. ضع عنصراً فاتحاً على خلفية داكنة (أو العكس). قاعدة: إذا حوّلتها لأسود وأبيض يجب أن ترى الفرق بوضوح.');
+  else if(br.contrast<75)notes.push('⚡ **زد التباين قليلاً** — صورة أكثر درامية = نقرات أكثر.');
+  if(br.saturation<55)notes.push('🎨 **الألوان باهتة/محايدة** — استخدم ألواناً حيوية: ذهبي، أحمر، أصفر، أزرق مشبع. الألوان الرمادية لا تُرى بين الصور المصغّرة.');
+  else if(br.saturation>105)notes.push('🌈 **ألوان مبالغ بها** — قد تبدو رخيصة أو مزعجة. قلّل التشبع بنسبة 10-20%.');
+  if(br.detail<55)notes.push('📉 **الصورة فارغة** — تحتاج عنصراً بصرياً قوياً: وجه بتعبير، نص كبير (3-5 كلمات)، أو رمز واضح.');
+  else if(br.detail<70&&raw.edgeDensity>0.35)notes.push('🗂️ **الصورة مزدحمة** — تفاصيل كثيرة تشتت العين. بسّطها: احذف أي عنصر لا يخدم الرسالة الرئيسية.');
+  if(br.brightness<55)notes.push('🌑 **الصورة داكنة جداً** — على شاشة الموبايل الصغيرة لن تُميَّز. أضف إضاءة للوجه/العناصر الرئيسية.');
+  else if(br.brightness<70)notes.push('🌘 **الإضاءة ضعيفة** — رفعها قليلاً يساعد على الظهور بين الصور المضيئة.');
+  notes.push('✍️ **اختبار الحجم المصغّر** — صغّرها إلى 120×90 بكسل. إن لم يُقرأ النص = كبّر الخط أكثر (3-5 كلمات فقط بخط Bold/Black).');
+  notes.push('👁️ **أضف وجهاً بتعبير قوي** — دهشة، تحدٍ، تأمل، أو ثقة. النظرة المباشرة للكاميرا ترفع نسبة النقر بحوالي 38%.');
+  notes.push('🎭 **فجوة الفضول** — اكشف السؤال لا الجواب: "السر الذي…" بدلاً من "كيف أفعل X". العنوان يفتح حلقة لا يغلقها.');
+  notes.push('🏷️ **هوية ثابتة** — نفس الخط ونفس اللون ونفس مكان اللوقو في كل الحلقات = قناة تُعرَف قبل أن تُقرأ.');
+  document.getElementById('taNotes').innerHTML=notes.map(function(n){return '<li>'+n.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')+'</li>';}).join('');
+  setTimeout(function(){R.scrollIntoView({behavior:'smooth',block:'nearest'});},100);
+}
+function resetThumb(){
+  document.getElementById('taResult').style.display='none';
+  document.getElementById('taFile').value='';
+  document.getElementById('taPreview').src='';
+}
 function setVidFilter(f,btn){window.__vidFilter=f;
   document.querySelectorAll('#vFilters .v-fbtn').forEach(b=>b.classList.remove('active'));
   if(btn)btn.classList.add('active');
