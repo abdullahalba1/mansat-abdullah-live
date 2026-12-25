@@ -682,12 +682,14 @@ select option{background:#fff;color:#000}
 .bulk-ic{width:32px;height:32px;border-radius:9px;background:#0284c7;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
 .bulk-sub{font-size:12px;color:var(--text-mute)}
 .bulk-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:10px;margin-bottom:16px}
-.bulk-row{display:grid;grid-template-columns:36px 1fr 130px;gap:12px;align-items:center;background:var(--bg-0,#060606);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;transition:.2s;min-width:0}
+.bulk-row{display:grid;grid-template-columns:36px 1fr 130px;gap:12px;align-items:center;background:rgba(2,132,199,.14);border:1px solid rgba(2,132,199,.35);border-radius:12px;padding:10px 14px;transition:.2s;min-width:0}
 .bulk-row:hover{border-color:rgba(2,132,199,.5)}
 .bulk-row-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0;background:transparent}
 .bulk-row-ic i{color:#fff !important;filter:none}
 .bulk-row-info{min-width:0}
 .bulk-row-han{font-size:13px;color:#fff;font-weight:700;direction:ltr;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bulk-row-cur{font-size:14px;color:#fff;font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin-top:3px;letter-spacing:-.3px}
+.bulk-row-full{font-size:10px;color:#fff;opacity:.5;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;direction:ltr;margin-top:1px}
 .bulk-row-edit{display:flex;flex-direction:column;gap:3px}
 .bulk-row input{width:100%;padding:7px 10px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);border-radius:8px;color:#fff;font-size:13px;text-align:center;font-weight:800;font-family:inherit;direction:ltr}
 .bulk-row input::placeholder{color:#fff;opacity:.55;font-weight:500;font-size:11px}
@@ -2270,11 +2272,12 @@ function renderTracker(){
     <div class="bulk-rows">
       ${accounts.map(a=>{const p=PLAT[a.plat];return `<div class="bulk-row">
         <div class="bulk-row-ic"><i class="${p.icon}"></i></div>
-        <div class="bulk-row-info"><div class="bulk-row-han">@${a.handle}</div></div>
-        <div class="bulk-row-edit">
-          <input type="number" inputmode="numeric" placeholder="عدد جديد" translate="no" id="inp-${a.id}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
-          <div class="bulk-row-old">السابق <b>${fmt(a.count)}</b></div>
+        <div class="bulk-row-info">
+          <div class="bulk-row-han">@${a.handle}</div>
+          <div class="bulk-row-cur">${fmt(a.count)}</div>
+          <div class="bulk-row-full">${(a.count).toLocaleString('en-US')}</div>
         </div>
+        <input type="number" inputmode="numeric" placeholder="عدد جديد" translate="no" id="inp-${a.id}" onkeydown="if(event.key==='Enter'){event.preventDefault();updateAllAccounts();}">
       </div>`;}).join('')}
     </div>
     <button class="bulk-btn" onclick="updateAllAccounts()"><i class="fa-solid fa-bolt"></i> تحديث كل الحسابات <small>(Enter)</small></button>
