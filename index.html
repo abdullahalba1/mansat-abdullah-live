@@ -2423,6 +2423,7 @@ function renderChannel(){
     }).join('');
   }
   const _tbody=document.getElementById('vTbody');
+  const nn=v=>(v===null||v===undefined||v===''||Number.isNaN(+v))?'—':(typeof v==='number'?(+v).toLocaleString('en-US'):v);
   if(_tbody)_tbody.innerHTML=sorted.map((v,i)=>{
     const typeLabel=v.type==='short'?'شورت':'طويل';
     const statusLabel=v.status==='draft'?'مسودة':(v.status==='scheduled'?'مجدول':'تم النشر');
