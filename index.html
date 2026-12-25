@@ -4259,6 +4259,24 @@ function addAccountFromMy(){
   const m=document.createElement('div');m.textContent='تمت إضافة الحساب @'+handle;m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(5,105,133,.95);color:#fff;padding:12px 24px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(m);setTimeout(()=>m.remove(),2500);
 }
 function renderAccountsGrid(){
+  // Render the SAME platform-card design into the default "حساباتي" tab
+  const sumEl=document.getElementById('platformSummary');
+  const accEl=document.getElementById('accountsGrid');
+  if(accEl)accEl.style.display='none';
+  if(sumEl){
+    sumEl.className='plat-grid';
+    sumEl.style='';
+    // Reuse renderTracker's grid logic by temporarily targeting platformSummary
+    const trkGrid=document.getElementById('trkGrid');
+    const originalId=sumEl.id;
+    sumEl.id='trkGrid';
+    if(trkGrid&&trkGrid!==sumEl)trkGrid.id='__trkGridTmp';
+    try{if(typeof renderTracker==='function')renderTracker();}catch(e){}
+    sumEl.id=originalId;
+    if(trkGrid&&trkGrid.id==='__trkGridTmp')trkGrid.id='trkGrid';
+  }
+  return;
+  const _legacy=function(){
   const el=document.getElementById('accountsGrid');if(!el)return;
   const platMap={ig:{name:'Instagram',i:'fa-brands fa-instagram',c:'#e1306c'},tt:{name:'TikTok',i:'fa-brands fa-tiktok',c:'#fff'},yt:{name:'YouTube',i:'fa-brands fa-youtube',c:'#ff0000'},sn:{name:'Snapchat',i:'fa-brands fa-snapchat',c:'#fffc00'},tw:{name:'X (Twitter)',i:'fa-brands fa-x-twitter',c:'#fff'},fb:{name:'Facebook',i:'fa-brands fa-facebook-f',c:'#1877f2'},li:{name:'LinkedIn',i:'fa-brands fa-linkedin-in',c:'#0a66c2'},th:{name:'Threads',i:'fa-brands fa-threads',c:'#fff'}};Object.assign(platMap,qPlatExtra('i'));
   const fmtN=n=>n>=1000?(n/1000).toFixed(n>=10000?0:1)+'K':String(n);
@@ -4319,6 +4337,7 @@ function renderAccountsGrid(){
   }).join('');
   const singleHTMLM=singleM.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px">${singleM.map((a,i)=>accCardMy(a,100+i)).join('')}</div>`:'';
   el.innerHTML=multiHTMLM+singleHTMLM;
+  };
 }
 function renderDashAccounts(){
   const el=document.getElementById('dashAccounts');if(!el)return;
