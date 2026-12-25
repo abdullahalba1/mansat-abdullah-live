@@ -4361,14 +4361,42 @@ select option,.add-form select option{background:#141414;color:#ffffff}
   }
   function _tkToastDup(hit){
     try{
-      var statusTxt={done:'✓ تمت',partial:'◐ جزئياً',no:'✗ لم تُنفّذ'}[hit.status]||'في الانتظار';
-      var dayTxt=hit.day||'غير محدد';
-      var b=document.createElement('div');
-      b.innerHTML='<i class="fa-solid fa-triangle-exclamation" style="font-size:22px"></i><div style="display:flex;flex-direction:column;gap:2px"><span style="font-size:14px">المهمة موجودة مسبقاً</span><span style="font-size:12px;opacity:.9;font-weight:500">«'+hit.title+'» — '+dayTxt+' · '+statusTxt+'</span></div>';
-      b.style.cssText='position:fixed;top:24px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(245,158,11,.98),rgba(217,119,6,.98));color:#fff;padding:16px 22px;border-radius:14px;font-weight:700;display:flex;align-items:center;gap:12px;box-shadow:0 14px 40px rgba(0,0,0,.5);z-index:999999;max-width:92vw;font-family:inherit;transition:opacity .4s,transform .4s';
-      document.body.appendChild(b);
-      setTimeout(function(){b.style.opacity='0';b.style.transform='translateX(-50%) translateY(-10px)';setTimeout(function(){b.remove();},500);},3500);
+      /* 1— Flash the input field red + shake, with a small error line under it */
+      var inp=document.getElementById('taskTitleInp');
+      if(inp){
+        inp.classList.add('q-tk-shake');
+        var row=inp.parentElement; if(!row)row=inp;
+        var oldErr=document.getElementById('qTkDupErr'); if(oldErr)oldErr.remove();
+        var err=document.createElement('div'); err.id='qTkDupErr';
+        err.innerHTML='<i class="fa-solid fa-circle-exclamation"></i> هذه المهمة موجودة أصلاً — تمّ تمييزها في القائمة';
+        err.style.cssText='margin-top:6px;color:#f87171;font-size:12px;display:flex;align-items:center;gap:6px;font-weight:600';
+        (row.parentElement||row).insertBefore(err,row.nextSibling);
+        setTimeout(function(){inp.classList.remove('q-tk-shake');},500);
+        setTimeout(function(){err.style.transition='opacity .4s';err.style.opacity='0';setTimeout(function(){err.remove();},400);},3500);
+      }
+      /* 2— Find the matching card in the Tasks grid by title match and pulse it */
+      function _normT(s){return (s||'').trim().replace(/[؟?.!،,:]+$/,'').replace(/\s+/g,' ');}
+      var target=null;
+      try{
+        var cards=document.querySelectorAll('#tkGrid .tk-card, [id^="task-"], .task-row, tr[id^="task-"]');
+        var htitle=_normT(hit.title);
+        for(var i=0;i<cards.length;i++){
+          var cardTxt=(cards[i].querySelector('.tk-title')||cards[i]).textContent||'';
+          if(_normT(cardTxt).indexOf(htitle)>=0){target=cards[i];break;}
+        }
+      }catch(e){}
+      if(target){
+        target.classList.add('q-tk-found');
+        try{target.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+        setTimeout(function(){target.classList.remove('q-tk-found');},3500);
+      }
     }catch(e){}
+  }
+  /* inject styles once */
+  if(!document.getElementById('qTkDupStyle')){
+    var st=document.createElement('style');st.id='qTkDupStyle';
+    st.textContent='@keyframes qTkShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}@keyframes qTkPulse{0%,100%{box-shadow:0 0 24px rgba(245,158,11,.35)}50%{box-shadow:0 0 44px rgba(245,158,11,.6)}}.q-tk-shake{border:2px solid #ef4444!important;box-shadow:0 0 0 4px rgba(239,68,68,.2)!important;animation:qTkShake .4s ease!important}.q-tk-found{background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(245,158,11,.06))!important;outline:2px solid #f59e0b;outline-offset:3px;border-radius:12px;animation:qTkPulse 1.2s ease infinite;transform:scale(1.02);transition:all .3s}';
+    document.head.appendChild(st);
   }
   var _oldAddTask=window.addTask;
   if(typeof _oldAddTask==='function'){
