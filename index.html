@@ -2535,8 +2535,9 @@ function platQuickUpdate(platKey){
 
 var TRK_PLAT_VIEW=LS('atyaf_trk_pv',{})||{};
 var TRK_PLAT_PERIOD=LS('atyaf_trk_pp',{})||{};
-function switchPlatView(plat,v){TRK_PLAT_VIEW[plat]=v;SS('atyaf_trk_pv',TRK_PLAT_VIEW);renderTracker();}
-function setPlatPeriod(plat,p){TRK_PLAT_PERIOD[plat]=p;SS('atyaf_trk_pp',TRK_PLAT_PERIOD);renderTracker();}
+function _reRenderTrk(){try{renderTracker();}catch(e){}try{if(typeof renderAccountsGrid==='function')renderAccountsGrid();}catch(e){}}
+function switchPlatView(plat,v){TRK_PLAT_VIEW[plat]=v;SS('atyaf_trk_pv',TRK_PLAT_VIEW);_reRenderTrk();}
+function setPlatPeriod(plat,p){TRK_PLAT_PERIOD[plat]=p;SS('atyaf_trk_pp',TRK_PLAT_PERIOD);_reRenderTrk();}
 document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('.pc-vt,.pc-gp');
   if(!b)return;
