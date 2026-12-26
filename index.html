@@ -2303,13 +2303,13 @@ function renderTracker(){
     const emptySlots=Math.max(0,3-accs.length);
     const pView=TRK_PLAT_VIEW[platKey]||'streaks';
     const pPeriod=TRK_PLAT_PERIOD[platKey]||'month';
-    const viewTabs=`<div class="pc-view-tabs">
-      <button class="pc-vt ${pView==='streaks'?'active':''}" onclick="switchPlatView('${platKey}','streaks')"><i class="fa-solid fa-fire"></i>Streaks</button>
-      <button class="pc-vt ${pView==='growth'?'active':''}" onclick="switchPlatView('${platKey}','growth')"><i class="fa-solid fa-chart-line"></i>زيادة/نقصان</button>
+    const viewTabs=`<div class="pc-view-tabs" translate="no">
+      <button class="pc-vt ${pView==='streaks'?'active':''}" data-view="streaks" translate="no" onclick="switchPlatView('${platKey}','streaks')"><i class="fa-solid fa-fire"></i>Streaks</button>
+      <button class="pc-vt ${pView==='growth'?'active':''}" data-view="growth" translate="no" onclick="switchPlatView('${platKey}','growth')"><i class="fa-solid fa-chart-line"></i>زيادة/نقصان</button>
     </div>`;
     if(pView==='growth'){
       const periods=[['day','اليوم'],['week','الأسبوع'],['month','الشهر'],['year','السنة']];
-      const periodTabs=periods.map(([k,lbl])=>`<button class="pc-gp ${pPeriod===k?'active':''}" onclick="setPlatPeriod('${platKey}','${k}')">${lbl}</button>`).join('');
+      const periodTabs=periods.map(([k,lbl])=>`<button class="pc-gp ${pPeriod===k?'active':''}" data-period="${k}" translate="no" onclick="setPlatPeriod('${platKey}','${k}')">${lbl}</button>`).join('');
       const twoCol=accs.length>=2;
       const accsGrowth=accs.map(a=>{
         const g=computeGrowth(a,pPeriod);
@@ -2545,11 +2545,11 @@ document.addEventListener('click',function(e){
   var plat='';for(var i=0;i<card.classList.length;i++){var c=card.classList[i];if(c.indexOf('pc-')===0&&c!=='pc-head'&&c!=='pc-body'&&c.length<=5){plat=c.slice(3);break;}}
   if(!plat)return;
   if(b.classList.contains('pc-vt')){
-    var v=b.textContent.indexOf('Streaks')>=0?'streaks':'growth';
+    var v=b.getAttribute('data-view')||(b.textContent.indexOf('Streaks')>=0?'streaks':'growth');
     e.preventDefault();e.stopPropagation();switchPlatView(plat,v);
   }else if(b.classList.contains('pc-gp')){
-    var t=b.textContent.trim();
-    var p=t.indexOf('اليوم')>=0?'day':(t.indexOf('الأسبوع')>=0?'week':(t.indexOf('الشهر')>=0?'month':'year'));
+    var p=b.getAttribute('data-period');
+    if(!p){var t=b.textContent.trim();p=t.indexOf('اليوم')>=0?'day':(t.indexOf('الأسبوع')>=0?'week':(t.indexOf('الشهر')>=0?'month':'year'));}
     e.preventDefault();e.stopPropagation();setPlatPeriod(plat,p);
   }
 },true);
