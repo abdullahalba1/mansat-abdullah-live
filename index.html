@@ -2500,7 +2500,7 @@ function renderTracker(){
   SS('atyaf_accounts',accounts);
   try{qFillPlatSelects();}catch(e){}
   // Accounts Index = EDITOR. Strip the view/period tabs (they live only in My Accounts now).
-  try{if(grid&&grid.closest&&grid.closest('#view-tracker')){grid.querySelectorAll('.pc-view-tabs, .pc-gperiods').forEach(el=>el.remove());}}catch(e){}
+  try{if(grid&&grid.closest&&(grid.closest('#tabPanelMetrics')||grid.closest('#view-tracker'))){grid.querySelectorAll('.pc-view-tabs, .pc-gperiods').forEach(el=>el.remove());}}catch(e){}
 }
 
 function renderLog(){
