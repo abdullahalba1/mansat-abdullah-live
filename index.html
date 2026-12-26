@@ -631,6 +631,28 @@ select option{background:#fff;color:#000}
 .pc-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;margin-right:auto;box-shadow:0 5px 15px rgba(0,0,0,.3);text-decoration:none}
 .pc-body{display:flex;flex-direction:column;gap:8px;flex:1;overflow:hidden}
 .pc-ac{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:11px 12px;position:relative}
+.view-switcher{display:flex;gap:8px;margin-bottom:16px;background:rgba(255,255,255,.03);padding:5px;border-radius:12px;border:1px solid rgba(255,255,255,.06)}
+.vs-btn{flex:1;background:transparent;border:0;color:#94a3b8;padding:10px 14px;border-radius:9px;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s}
+.vs-btn:hover{color:#fff;background:rgba(255,255,255,.03)}
+.vs-btn.active{background:linear-gradient(135deg,#fbbf24,#ec4899);color:#000}
+.pc-gperiods{display:flex;gap:3px;background:rgba(255,255,255,.04);padding:3px;border-radius:9px;margin-bottom:10px}
+.pc-gp{flex:1;text-align:center;padding:6px 4px;font-size:10px;font-weight:800;color:#94a3b8;border-radius:7px;cursor:pointer;background:transparent;border:0;font-family:inherit}
+.pc-gp.active{background:linear-gradient(135deg,#fbbf24,#ec4899);color:#000}
+.pc-gbody{display:grid;grid-template-columns:1fr;gap:10px}
+.pc-gbody.two{grid-template-columns:1fr 1fr}
+.pc-gac{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.pc-gac-han{font-size:10px;color:#cbd5e1;font-weight:700;direction:ltr;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-gac-cnt{font-size:18px;font-weight:900;color:#fff;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.pc-gstats{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pc-gs{padding:7px;border-radius:8px;text-align:center}
+.pc-gs.up{background:linear-gradient(135deg,rgba(94,230,168,.14),rgba(16,185,129,.06));border:1px solid rgba(94,230,168,.25)}
+.pc-gs.down{background:linear-gradient(135deg,rgba(248,113,113,.14),rgba(239,68,68,.06));border:1px solid rgba(248,113,113,.25)}
+.pc-gs-lbl{font-size:9px;font-weight:800;margin-bottom:2px}
+.pc-gs.up .pc-gs-lbl{color:#5ee6a8}
+.pc-gs.down .pc-gs-lbl{color:#f87171}
+.pc-gs-n{font-size:15px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.pc-gs.up .pc-gs-n{color:#5ee6a8}
+.pc-gs.down .pc-gs-n{color:#f87171}
 .pc-ac-streak{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(135deg,rgba(251,191,36,.1),rgba(239,68,68,.06));border:1px solid rgba(251,191,36,.25);border-radius:10px;margin-bottom:9px;position:relative;overflow:hidden}
 .pc-ac-streak.tier-fire{background:linear-gradient(135deg,rgba(239,68,68,.13),rgba(251,146,60,.07));border-color:rgba(239,68,68,.3)}
 .pc-ac-streak.tier-diamond{background:linear-gradient(135deg,rgba(168,85,247,.16),rgba(236,72,153,.08));border-color:rgba(168,85,247,.35)}
@@ -1449,8 +1471,15 @@ select option{background:#fff;color:#000}
         <div style="margin-top:14px"><button class="primary-btn" onclick="addAccount()"><i class="fa-solid fa-plus"></i><span>إضافة الحساب</span></button></div>
       </div>
 
+      <!-- View switcher -->
+      <div class="view-switcher">
+        <button class="vs-btn active" data-vs="streaks" onclick="switchTrkView('streaks')"><i class="fa-solid fa-fire"></i>عرض Streaks</button>
+        <button class="vs-btn" data-vs="growth" onclick="switchTrkView('growth')"><i class="fa-solid fa-chart-line"></i>عرض الزيادة / النقصان</button>
+      </div>
+
       <!-- Accounts cards -->
       <div class="tracker-grid" id="trkGrid"></div>
+      <div class="tracker-grid" id="trkGrowth" style="display:none"></div>
 
       <!-- Podium + Chart -->
       <div class="grid-main">
@@ -1812,7 +1841,7 @@ document.querySelectorAll('.nav-item[data-view]').forEach(item=>{
     if(target)target.classList.add('active');
     window.scrollTo({top:0,behavior:'smooth'});
     setTimeout(()=>{try{
-      if(key==='tracker'&&typeof renderTracker==='function')renderTracker();
+      if(key==='tracker'&&typeof renderTracker==='function'){renderTracker();if(typeof switchTrkView==='function')switchTrkView(TRK_VIEW||'streaks');}
       if(key==='channel'&&typeof renderChannel==='function')renderChannel();
       if(key==='accounts'&&typeof renderAccountsGrid==='function')renderAccountsGrid();
       if(key==='analytics'&&typeof renderAnalytics==='function')renderAnalytics();
@@ -2471,13 +2500,69 @@ function platQuickUpdate(platKey){
     a.prev=a.count;a.count=v;a.history=(a.history||[]).concat(v).slice(-10);bumpStreak(a);
     log.push({plat:a.plat,handle:a.handle,delta,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'})});
     SS('atyaf_accounts',accounts);SS('atyaf_log',log);
-    inp.value='';try{renderTracker();}catch(e){}try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}
+    inp.value='';try{renderTracker();}catch(e){}try{renderTrkGrowth();}catch(e){}try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}
   }else{
     // Multi-account platform: focus the first account's input instead
     const first=list[0];if(first){const el=document.getElementById('inp-'+first.id);if(el){el.style.display='';el.value=inp.value;inp.value='';el.focus();}}
   }
 }
 
+var TRK_VIEW=LS('atyaf_trk_view','streaks');
+var TRK_PERIOD='month';
+function switchTrkView(v){
+  TRK_VIEW=v;SS('atyaf_trk_view',v);
+  document.querySelectorAll('.vs-btn').forEach(b=>b.classList.toggle('active',b.dataset.vs===v));
+  const g1=document.getElementById('trkGrid');const g2=document.getElementById('trkGrowth');
+  if(v==='growth'){if(g1)g1.style.display='none';if(g2){g2.style.display='';renderTrkGrowth();}}
+  else{if(g2)g2.style.display='none';if(g1)g1.style.display='';}
+}
+function setTrkPeriod(p){TRK_PERIOD=p;renderTrkGrowth();}
+function computeGrowth(a,period){
+  const h=a.history||[];if(h.length<2)return{up:0,down:0};
+  const now=Date.now();let cutoff=0;
+  if(period==='day')cutoff=now-864e5;
+  else if(period==='week')cutoff=now-7*864e5;
+  else if(period==='month')cutoff=now-30*864e5;
+  else if(period==='year')cutoff=now-365*864e5;
+  const slice=period==='year'?h:h.slice(Math.max(0,h.length-(period==='day'?2:period==='week'?8:period==='month'?31:h.length)));
+  let up=0,down=0;
+  for(let i=1;i<slice.length;i++){const d=slice[i]-slice[i-1];if(d>0)up+=d;else if(d<0)down+=Math.abs(d);}
+  return{up,down};
+}
+function renderTrkGrowth(){
+  const grid=document.getElementById('trkGrowth');if(!grid)return;
+  grid.className='plat-grid';
+  const byPlat={};accounts.forEach(a=>{(byPlat[a.plat]=byPlat[a.plat]||[]).push(a);});
+  const platOrder=Object.keys(byPlat).sort((x,y)=>byPlat[y].reduce((s,a)=>s+a.count,0)-byPlat[x].reduce((s,a)=>s+a.count,0));
+  const periods=[['day','اليوم'],['week','الأسبوع'],['month','الشهر'],['year','السنة']];
+  grid.innerHTML=platOrder.map(platKey=>{
+    const p=PLAT[platKey];const accs=byPlat[platKey];
+    const totalCount=accs.reduce((s,a)=>s+a.count,0);
+    const totalDelta=accs.reduce((s,a)=>s+(a.count-a.prev),0);
+    const twoCol=accs.length>=2;
+    const periodTabs=periods.map(([k,lbl])=>`<button class="pc-gp ${TRK_PERIOD===k?'active':''}" onclick="setTrkPeriod('${k}')">${lbl}</button>`).join('');
+    const accsHtml=accs.map(a=>{
+      const g=computeGrowth(a,TRK_PERIOD);
+      const goalPct=a.goal?Math.min(100,(a.count/a.goal)*100):0;
+      return `<div class="pc-gac">
+        <div><div class="pc-gac-han">@${a.handle}</div><div class="pc-gac-cnt">${(a.count).toLocaleString('en-US')}</div></div>
+        <div class="pc-gstats">
+          <div class="pc-gs up"><div class="pc-gs-lbl">⬆ زيادة</div><div class="pc-gs-n">+${fmt(g.up)}</div></div>
+          <div class="pc-gs down"><div class="pc-gs-lbl">⬇ نقصان</div><div class="pc-gs-n">-${fmt(g.down)}</div></div>
+        </div>
+        ${a.goal?`<div class="pc-ac-goal"><div class="pc-ac-goal-l">هدف ${a.goal>=1000?Math.round(a.goal/1000)+'K':a.goal}</div><div class="pc-ac-goal-bar"><i style="width:${goalPct}%"></i></div><div class="pc-ac-pct">${goalPct.toFixed(0)}%</div></div>`:''}
+      </div>`;
+    }).join('');
+    return `<div class="plat-card pc-${platKey}">
+      <div class="pc-head">
+        <div class="pc-head-l"><div class="pc-total">${fmt(totalCount)}</div><div class="pc-delta ${totalDelta>=0?'up':'dn'}">${totalDelta>=0?'▲':'▼'} ${totalDelta>=0?'+':''}${fmt(Math.abs(totalDelta))}</div></div>
+        <div class="pc-head-r"><div class="pc-name">${p.name}</div><div class="pc-count">${accs.length} ${accs.length===1?'حساب':'حسابات'}</div><div class="pc-ic ${p.cls}"><i class="${p.icon}"></i></div></div>
+      </div>
+      <div class="pc-gperiods">${periodTabs}</div>
+      <div class="pc-gbody ${twoCol?'two':''}">${accsHtml}</div>
+    </div>`;
+  }).join('');
+}
 function bumpStreak(a){
   const today=new Date().toISOString().slice(0,10);
   const last=a.streakDay||'';
@@ -2991,7 +3076,7 @@ function switchAccTab(key){
   const my=document.getElementById('tabPanelMy');if(my)my.style.display=key==='my'?'':'none';
   const mt=document.getElementById('tabPanelMetrics');if(mt)mt.style.display=key==='metrics'?'':'none';
   const lbl=document.getElementById('accPageBtnLabel');if(lbl)lbl.textContent=key==='metrics'?'إضافة حساب للعدّاد':'إضافة حساب';
-  if(key==='metrics')try{renderTracker();}catch(e){}
+  if(key==='metrics')try{renderTracker();}catch(e){}try{renderTrkGrowth();}catch(e){}
   if(key==='my')try{renderAccountsGrid();}catch(e){}
 }
 // ===== TASKS logic (new design) =====
@@ -4398,7 +4483,7 @@ function renderSegments(){
 }
 renderSegments();
 
-function renderAllAccountsViews(){try{renderTracker();}catch(e){}try{renderChannel();}catch(e){}try{renderDashAccounts();}catch(e){}try{renderAccountsGrid();}catch(e){}try{renderDashRibbon();}catch(e){}try{renderTasks();}catch(e){}try{renderAnalytics();}catch(e){}}
+function renderAllAccountsViews(){try{renderTracker();}catch(e){}try{renderTrkGrowth();}catch(e){}try{renderChannel();}catch(e){}try{renderDashAccounts();}catch(e){}try{renderAccountsGrid();}catch(e){}try{renderDashRibbon();}catch(e){}try{renderTasks();}catch(e){}try{renderAnalytics();}catch(e){}}
 renderAllAccountsViews();
 document.addEventListener('DOMContentLoaded',renderAllAccountsViews);
 setTimeout(renderAllAccountsViews,100);
@@ -4432,7 +4517,7 @@ function addAccountFromMy(){
   accounts.push({id:Date.now(),plat,handle,url,count,prev:count,goal,history:[count]});
   ['myAddHandle','myAddCount','myAddGoal','myAddUrl'].forEach(i=>{if(g(i))g(i).value='';});
   SS('atyaf_accounts',accounts);
-  try{renderAccountsGrid();}catch(e){}try{renderTracker();}catch(e){}try{renderDashAccounts();}catch(e){}
+  try{renderAccountsGrid();}catch(e){}try{renderTracker();}catch(e){}try{renderTrkGrowth();}catch(e){}try{renderDashAccounts();}catch(e){}
   const m=document.createElement('div');m.textContent='تمت إضافة الحساب @'+handle;m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(5,105,133,.95);color:#fff;padding:12px 24px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(m);setTimeout(()=>m.remove(),2500);
 }
 function renderAccountsGrid(){
