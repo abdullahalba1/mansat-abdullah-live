@@ -2303,24 +2303,24 @@ function renderTracker(){
     const emptySlots=Math.max(0,3-accs.length);
     const pView=TRK_PLAT_VIEW[platKey]||'streaks';
     const pPeriod=TRK_PLAT_PERIOD[platKey]||'month';
-    const viewTabs=`<div class="pc-view-tabs" translate="no">
+    const viewTabs=`<div class="pc-view-tabs" translate="no" lang="en" dir="ltr">
       <button class="pc-vt ${pView==='streaks'?'active':''}" data-view="streaks" translate="no" onclick="switchPlatView('${platKey}','streaks')"><i class="fa-solid fa-fire"></i>Streaks</button>
-      <button class="pc-vt ${pView==='growth'?'active':''}" data-view="growth" translate="no" onclick="switchPlatView('${platKey}','growth')"><i class="fa-solid fa-chart-line"></i>زيادة/نقصان</button>
+      <button class="pc-vt ${pView==='growth'?'active':''}" data-view="growth" translate="no" onclick="switchPlatView('${platKey}','growth')"><i class="fa-solid fa-chart-line"></i>Increase / Decrease</button>
     </div>`;
     if(pView==='growth'){
-      const periods=[['day','اليوم'],['week','الأسبوع'],['month','الشهر'],['year','السنة']];
-      const periodTabs=periods.map(([k,lbl])=>`<button class="pc-gp ${pPeriod===k?'active':''}" data-period="${k}" translate="no" onclick="setPlatPeriod('${platKey}','${k}')">${lbl}</button>`).join('');
+      const periods=[['day','Today'],['week','Week'],['month','Month'],['year','Year']];
+      const periodTabs=periods.map(([k,lbl])=>`<button class="pc-gp ${pPeriod===k?'active':''}" data-period="${k}" translate="no" lang="en" dir="ltr" onclick="setPlatPeriod('${platKey}','${k}')">${lbl}</button>`).join('');
       const twoCol=accs.length>=2;
       const accsGrowth=accs.map(a=>{
         const g=computeGrowth(a,pPeriod);
         const goalPct=a.goal?Math.min(100,(a.count/a.goal)*100):0;
-        return `<div class="pc-gac">
+        return `<div class="pc-gac" translate="no" lang="en" dir="ltr">
           <div><div class="pc-gac-han">@${a.handle}</div><div class="pc-gac-cnt">${(a.count).toLocaleString('en-US')}</div></div>
           <div class="pc-gstats">
-            <div class="pc-gs up"><div class="pc-gs-lbl">⬆ زيادة</div><div class="pc-gs-n">+${fmt(g.up)}</div></div>
-            <div class="pc-gs down"><div class="pc-gs-lbl">⬇ نقصان</div><div class="pc-gs-n">-${fmt(g.down)}</div></div>
+            <div class="pc-gs up"><div class="pc-gs-lbl">⬆ Increase</div><div class="pc-gs-n">+${fmt(g.up)}</div></div>
+            <div class="pc-gs down"><div class="pc-gs-lbl">⬇ Decrease</div><div class="pc-gs-n">-${fmt(g.down)}</div></div>
           </div>
-          ${a.goal?`<div class="pc-ac-goal" style="margin-top:4px"><div class="pc-ac-goal-l">هدف ${a.goal>=1000?Math.round(a.goal/1000)+'K':a.goal}</div><div class="pc-ac-goal-bar"><i style="width:${goalPct}%"></i></div><div class="pc-ac-pct">${goalPct.toFixed(0)}%</div></div>`:''}
+          ${a.goal?`<div class="pc-ac-goal" style="margin-top:4px"><div class="pc-ac-goal-l">Goal ${a.goal>=1000?Math.round(a.goal/1000)+'K':a.goal}</div><div class="pc-ac-goal-bar"><i style="width:${goalPct}%"></i></div><div class="pc-ac-pct">${goalPct.toFixed(0)}%</div></div>`:''}
         </div>`;
       }).join('');
       return `<div class="plat-card pc-${platKey}">
