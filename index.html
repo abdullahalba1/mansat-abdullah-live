@@ -4539,7 +4539,7 @@ function renderAccountsGrid(){
     if(trkGrid&&trkGrid.id==='__trkGridTmp')trkGrid.id='trkGrid';
     // My Accounts = VIEW-ONLY. Strip every editing/toggle control; keep display.
     try{
-      sumEl.querySelectorAll('.bulk-strip, .pc-ac-actions, .pc-ac-edit, .pc-view-tabs, .pc-gperiods, .pc-ac-empty').forEach(el=>el.remove());
+      sumEl.querySelectorAll('.bulk-strip, .pc-ac-actions, .pc-ac-edit, .pc-ac-empty').forEach(el=>el.remove());
       sumEl.classList.add('view-only');
     }catch(e){}
   }
