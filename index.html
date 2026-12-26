@@ -4539,6 +4539,7 @@ function renderAccountsGrid(){
     try{if(typeof renderTracker==='function')renderTracker();}catch(e){}
     sumEl.id=originalId;
     if(trkGrid&&trkGrid.id==='__trkGridTmp')trkGrid.id='trkGrid';
+    try{const bs=sumEl.querySelector('.bulk-strip');if(bs)bs.remove();}catch(e){}
   }
   return;
   const _legacy=function(){
