@@ -2533,10 +2533,25 @@ function platQuickUpdate(platKey){
   }
 }
 
-var TRK_PLAT_VIEW=LS('atyaf_trk_pv',{});
-var TRK_PLAT_PERIOD=LS('atyaf_trk_pp',{});
+var TRK_PLAT_VIEW=LS('atyaf_trk_pv',{})||{};
+var TRK_PLAT_PERIOD=LS('atyaf_trk_pp',{})||{};
 function switchPlatView(plat,v){TRK_PLAT_VIEW[plat]=v;SS('atyaf_trk_pv',TRK_PLAT_VIEW);renderTracker();}
 function setPlatPeriod(plat,p){TRK_PLAT_PERIOD[plat]=p;SS('atyaf_trk_pp',TRK_PLAT_PERIOD);renderTracker();}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('.pc-vt,.pc-gp');
+  if(!b)return;
+  var card=b.closest('.plat-card');if(!card)return;
+  var plat='';for(var i=0;i<card.classList.length;i++){var c=card.classList[i];if(c.indexOf('pc-')===0&&c!=='pc-head'&&c!=='pc-body'&&c.length<=5){plat=c.slice(3);break;}}
+  if(!plat)return;
+  if(b.classList.contains('pc-vt')){
+    var v=b.textContent.indexOf('Streaks')>=0?'streaks':'growth';
+    e.preventDefault();e.stopPropagation();switchPlatView(plat,v);
+  }else if(b.classList.contains('pc-gp')){
+    var t=b.textContent.trim();
+    var p=t.indexOf('اليوم')>=0?'day':(t.indexOf('الأسبوع')>=0?'week':(t.indexOf('الشهر')>=0?'month':'year'));
+    e.preventDefault();e.stopPropagation();setPlatPeriod(plat,p);
+  }
+},true);
 function computeGrowth(a,period){
   const h=a.history||[];if(h.length<2)return{up:0,down:0};
   const now=Date.now();let cutoff=0;
