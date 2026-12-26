@@ -2310,7 +2310,7 @@ function renderTracker(){
     if(pView==='growth'){
       const periods=[['day','Today'],['week','Week'],['month','Month'],['year','Year']];
       const periodTabs=periods.map(([k,lbl])=>`<button class="pc-gp ${pPeriod===k?'active':''}" data-period="${k}" translate="no" lang="en" dir="ltr" onclick="setPlatPeriod('${platKey}','${k}')">${lbl}</button>`).join('');
-      const twoCol=accs.length>=2;
+      const twoCol=false;
       const accsGrowth=accs.map(a=>{
         const g=computeGrowth(a,pPeriod);
         const goalPct=a.goal?Math.min(100,(a.count/a.goal)*100):0;
