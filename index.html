@@ -2670,7 +2670,7 @@ function addAccount(){
   renderTracker();renderAccountsGrid();renderDashAccounts();
 }
 function delAccount(id){
-  accounts=accounts.filter(a=>a.id!==id);SS('atyaf_accounts',accounts);renderTracker();
+  accounts=accounts.filter(a=>a.id!==id);SS('atyaf_accounts',accounts);renderTracker();try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}
 }
 function clearLog(){SS('atyaf_log',[]);renderLog();}
 
@@ -4539,7 +4539,11 @@ function renderAccountsGrid(){
     try{if(typeof renderTracker==='function')renderTracker();}catch(e){}
     sumEl.id=originalId;
     if(trkGrid&&trkGrid.id==='__trkGridTmp')trkGrid.id='trkGrid';
-    try{const bs=sumEl.querySelector('.bulk-strip');if(bs)bs.remove();}catch(e){}
+    // My Accounts = VIEW-ONLY. Strip every editing/toggle control; keep display.
+    try{
+      sumEl.querySelectorAll('.bulk-strip, .pc-ac-actions, .pc-ac-edit, .pc-view-tabs, .pc-gperiods, .pc-ac-empty').forEach(el=>el.remove());
+      sumEl.classList.add('view-only');
+    }catch(e){}
   }
   return;
   const _legacy=function(){
