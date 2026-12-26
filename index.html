@@ -3719,6 +3719,8 @@ function renderYearGrowth(){
     `).join('')}
     ${singleAccs.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px">${singleAccs.map((a,i)=>renderCard(a,100+i)).join('')}</div>`:''}
   `;
+  // Accounts Index = EDITOR. Strip the view/period tabs (they live only in My Accounts now).
+  try{if(grid.closest('#view-tracker')){grid.querySelectorAll('.pc-view-tabs, .pc-gperiods').forEach(el=>el.remove());}}catch(e){}
 }
 function _computeAutoAchievements(){
   // Shows only the CURRENT/HIGHEST milestone per category (not every historical step).
