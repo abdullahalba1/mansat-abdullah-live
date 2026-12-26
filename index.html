@@ -1475,38 +1475,7 @@ select option{background:#fff;color:#000}
       <!-- Accounts cards -->
       <div class="tracker-grid" id="trkGrid"></div>
 
-      <!-- Podium + Chart -->
-      <div class="grid-main">
-        <div class="card glass">
-          <div class="card-head"><div><div class="card-title"><i class="fa-solid fa-award"></i>منصة التتويج</div>
-            <div class="card-sub">الأعلى نموّاً خلال الفترة</div></div></div>
-          <div class="podium" id="trkPodium"></div>
-        </div>
-        <div class="card glass">
-          <div class="card-head"><div><div class="card-title"><i class="fa-solid fa-ranking-star"></i>ترتيب الحسابات</div>
-            <div class="card-sub">حسب عدد المتابعين</div></div></div>
-          <div class="bars" id="trkBars"></div>
-        </div>
-      </div>
-
-      <!-- Goals -->
-      <div class="card glass">
-        <div class="card-head">
-          <div><div class="card-title"><i class="fa-solid fa-bullseye"></i>الأهداف</div>
-            <div class="card-sub">تقدّمك نحو هدف كل حساب</div></div>
-        </div>
-        <div id="trkGoals"></div>
-      </div>
-
-      <!-- Operations log -->
-      <div class="card glass">
-        <div class="card-head">
-          <div><div class="card-title"><i class="fa-regular fa-clock"></i>سجل التحديثات</div>
-            <div class="card-sub">آخر العمليات على الحسابات</div></div>
-          <button class="tab-pill" onclick="clearLog()">تفريغ السجل</button>
-        </div>
-        <div class="oplog scroll" id="trkLog" style="max-height:320px"></div>
-      </div>
+      <div id="trkDisplayPanels"></div>
     </div>
 
     <!-- ========== CHANNEL: متابعة قناتي ========== -->
@@ -1667,6 +1636,35 @@ select option{background:#fff;color:#000}
         </div>
         <div class="kpi-grid" id="platformSummary" style="margin-bottom:20px"></div>
         <div class="kpi-grid" id="accountsGrid" style="display:none"></div>
+        <div id="accountsDisplayPanels">
+          <div class="grid-main">
+            <div class="card glass">
+              <div class="card-head"><div><div class="card-title"><i class="fa-solid fa-award"></i>منصة التتويج</div>
+                <div class="card-sub">الأعلى نموّاً خلال الفترة</div></div></div>
+              <div class="podium" id="trkPodium"></div>
+            </div>
+            <div class="card glass">
+              <div class="card-head"><div><div class="card-title"><i class="fa-solid fa-ranking-star"></i>ترتيب الحسابات</div>
+                <div class="card-sub">حسب عدد المتابعين</div></div></div>
+              <div class="bars" id="trkBars"></div>
+            </div>
+          </div>
+          <div class="card glass">
+            <div class="card-head">
+              <div><div class="card-title"><i class="fa-solid fa-bullseye"></i>الأهداف</div>
+                <div class="card-sub">تقدّمك نحو هدف كل حساب</div></div>
+            </div>
+            <div id="trkGoals"></div>
+          </div>
+          <div class="card glass">
+            <div class="card-head">
+              <div><div class="card-title"><i class="fa-regular fa-clock"></i>سجل التحديثات</div>
+                <div class="card-sub">آخر العمليات على الحسابات</div></div>
+              <button class="tab-pill" onclick="clearLog()">تفريغ السجل</button>
+            </div>
+            <div class="oplog scroll" id="trkLog" style="max-height:320px"></div>
+          </div>
+        </div>
       </div>
 
       <div id="tabPanelMetrics" class="acc-panel" style="display:none"></div>
