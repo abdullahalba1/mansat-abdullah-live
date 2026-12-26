@@ -631,6 +631,18 @@ select option{background:#fff;color:#000}
 .pc-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;color:#fff;margin-right:auto;box-shadow:0 5px 15px rgba(0,0,0,.3);text-decoration:none}
 .pc-body{display:flex;flex-direction:column;gap:8px;flex:1;overflow:hidden}
 .pc-ac{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:11px 12px;position:relative}
+.pc-ac-streak{display:flex;align-items:center;gap:10px;padding:8px 10px;background:linear-gradient(135deg,rgba(251,191,36,.1),rgba(239,68,68,.06));border:1px solid rgba(251,191,36,.25);border-radius:10px;margin-bottom:9px;position:relative;overflow:hidden}
+.pc-ac-streak.tier-fire{background:linear-gradient(135deg,rgba(239,68,68,.13),rgba(251,146,60,.07));border-color:rgba(239,68,68,.3)}
+.pc-ac-streak.tier-diamond{background:linear-gradient(135deg,rgba(168,85,247,.16),rgba(236,72,153,.08));border-color:rgba(168,85,247,.35)}
+.streak-flame{font-size:22px;line-height:1;filter:drop-shadow(0 0 5px rgba(251,146,60,.5));flex-shrink:0}
+.streak-info{flex:1;min-width:0}
+.streak-num{font-size:17px;font-weight:900;background:linear-gradient(135deg,#fbbf24,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.pc-ac-streak.tier-fire .streak-num{background:linear-gradient(135deg,#f87171,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.pc-ac-streak.tier-diamond .streak-num{background:linear-gradient(135deg,#a855f7,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.streak-lbl{font-size:9px;color:#fbbf24;font-weight:700;margin-top:1px;line-height:1}
+.pc-ac-streak.tier-fire .streak-lbl{color:#f87171}
+.pc-ac-streak.tier-diamond .streak-lbl{color:#c084fc}
+.streak-tier{font-size:14px;flex-shrink:0}
 .pc-ac-actions{display:flex;gap:6px;justify-content:center;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.08)}
 .pc-ac-act-btn{width:32px;height:28px;border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:#cbd5e1;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;padding:0}
 .pc-ac-act-btn:hover{background:#0284c7;color:#fff;border-color:#0284c7}
@@ -2278,8 +2290,11 @@ function renderTracker(){
       const crown=(goalPct>=100)?'👑':(goalPct>=80?'🏆':'');
       const remaining=a.goal?(a.count<a.goal?` · بقي ${fmt(a.goal-a.count)}`:' · الهدف تحقق ✓'):'';
       const opacity=(g===0&&d===0)?'opacity:.78;':'';
+      const st=getStreakState(a);
+      const stHtml=st.n>0?`<div class="pc-ac-streak tier-${st.tier}"><div class="streak-flame">${st.icon}</div><div class="streak-info"><div class="streak-num">${st.n}</div><div class="streak-lbl">${st.lbl}</div></div>${st.tier==='diamond'?'<div class="streak-tier">👑</div>':(st.tier==='fire'?'<div class="streak-tier">🏆</div>':'')}</div>`:'';
       return `<div class="pc-ac" data-id="${a.id}" style="${opacity}">
         ${crown?`<span class="pc-ac-crown">${crown}</span>`:''}
+        ${stHtml}
         <div class="pc-ac-edit" id="ed-${a.id}" style="display:none">
           <label>اليوزر<div class="pc-ac-edit-row"><span>@</span><input type="text" id="edh-${a.id}" value="${a.handle}" translate="no" dir="ltr"></div></label>
           <label>عدد المتابعين <span class="pc-ac-edit-locked-lbl" id="edcl-${a.id}">🔒 مقفل</span><input type="number" id="edc-${a.id}" value="${a.count}" translate="no" dir="ltr" inputmode="numeric" placeholder="اضغط القفل لفتح التعديل" disabled></label>
@@ -2453,7 +2468,7 @@ function platQuickUpdate(platKey){
   const list=accounts.filter(a=>a.plat===platKey);
   if(list.length===1){
     const a=list[0];const log=LS('atyaf_log',[]);const delta=v-a.count;
-    a.prev=a.count;a.count=v;a.history=(a.history||[]).concat(v).slice(-10);
+    a.prev=a.count;a.count=v;a.history=(a.history||[]).concat(v).slice(-10);bumpStreak(a);
     log.push({plat:a.plat,handle:a.handle,delta,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'})});
     SS('atyaf_accounts',accounts);SS('atyaf_log',log);
     inp.value='';try{renderTracker();}catch(e){}try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}
@@ -2463,6 +2478,25 @@ function platQuickUpdate(platKey){
   }
 }
 
+function bumpStreak(a){
+  const today=new Date().toISOString().slice(0,10);
+  const last=a.streakDay||'';
+  if(last===today)return;
+  const yest=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  if(last===yest){a.streak=(a.streak||0)+1;}
+  else{a.streak=1;}
+  a.streakDay=today;
+}
+function getStreakState(a){
+  if(!a.streakDay)return{n:0,tier:'none',icon:'🔥',lbl:'ابدأ Streak!'};
+  const today=new Date().toISOString().slice(0,10);
+  const diff=Math.floor((Date.parse(today)-Date.parse(a.streakDay))/864e5);
+  if(diff>1)return{n:0,tier:'none',icon:'💔',lbl:'انكسر — ابدأ من جديد'};
+  const n=a.streak||0;
+  if(n>=30)return{n,tier:'diamond',icon:'💎',lbl:'يوم متتالي · أسطوري'};
+  if(n>=7)return{n,tier:'fire',icon:'🏆',lbl:'يوم متتالي'};
+  return{n,tier:'basic',icon:'🔥',lbl:'يوم متتالي'};
+}
 function toggleAcEdit(id){
   const ed=document.getElementById('ed-'+id);if(!ed)return;
   const row=ed.closest('.pc-ac');const btn=row?row.querySelector('.pc-ac-actions .pc-ac-act-btn:not(.pc-ac-lock-btn)'):null;
@@ -2492,7 +2526,7 @@ function saveAcEdit(id){
   if(newC!==null&&(!Number.isFinite(newC)||newC<0)){alert('عدد المتابعين غير صحيح');return;}
   if(newG!==null&&(!Number.isFinite(newG)||newG<0)){alert('الهدف غير صحيح');return;}
   a.handle=newH;
-  if(newC!==null&&newC!==a.count){a.prev=a.count;a.count=newC;a.history=(a.history||[]).concat(newC).slice(-10);const log=LS('atyaf_log',[]);log.push({plat:a.plat,handle:a.handle,delta:newC-a.prev,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'}),manual:true});SS('atyaf_log',log);}
+  if(newC!==null&&newC!==a.count){a.prev=a.count;a.count=newC;a.history=(a.history||[]).concat(newC).slice(-10);bumpStreak(a);const log=LS('atyaf_log',[]);log.push({plat:a.plat,handle:a.handle,delta:newC-a.prev,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'}),manual:true});SS('atyaf_log',log);}
   a.goal=newG;
   SS('atyaf_accounts',accounts);
   renderTracker();
@@ -2508,7 +2542,7 @@ function updateAllAccounts(){
     if(!inp||inp.value===''||inp.value==null)return;
     const v=parseInt(inp.value);if(!Number.isFinite(v)||v<0)return;
     const delta=v-a.count;if(delta===0)return;
-    a.prev=a.count;a.count=v;a.history=(a.history||[]).concat(v).slice(-10);
+    a.prev=a.count;a.count=v;a.history=(a.history||[]).concat(v).slice(-10);bumpStreak(a);
     log.push({plat:a.plat,handle:a.handle,delta,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'})});
     inp.value='';changed++;
   });
@@ -2524,7 +2558,7 @@ function updateAccount(id){
   const inp=document.getElementById('inp-'+id);const v=parseInt(inp.value);
   if(!v||v<0)return;
   const a=accounts.find(x=>x.id===id);const delta=v-a.count;
-  a.prev=a.count;a.count=v;a.history=(a.history||[]).concat(v).slice(-10);
+  a.prev=a.count;a.count=v;a.history=(a.history||[]).concat(v).slice(-10);bumpStreak(a);
   SS('atyaf_accounts',accounts);
   const log=LS('atyaf_log',[]);
   log.push({plat:a.plat,handle:a.handle,delta,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'})});
@@ -5648,7 +5682,7 @@ function num(id){var el=document.getElementById(id);if(!el)return null;var v=Str
 function upsert(P,H,C,G,U){var plat=(document.getElementById(P)||{}).value;var el=document.getElementById(H);var handle=el?el.value:'';if(!plat||!norm(handle))return false;
   var a=(accounts||[]).find(function(x){return (x.plat||x.platform)===plat&&norm(x.handle)===norm(handle);});if(!a)return false;
   var c=num(C),g=num(G),uEl=document.getElementById(U),url=uEl?uEl.value.trim():'';var changed=false;
-  if(c!==null&&c!==a.count){var delta=c-a.count;a.prev=a.count;a.count=c;a.history=(a.history||[]).concat(c).slice(-10);changed=true;
+  if(c!==null&&c!==a.count){var delta=c-a.count;a.prev=a.count;a.count=c;a.history=(a.history||[]).concat(c).slice(-10);bumpStreak(a);changed=true;
     try{var log=LS('atyaf_log',[]);log.push({plat:a.plat,handle:a.handle,delta:delta,date:new Date().toLocaleString('ar-SA',{dateStyle:'short',timeStyle:'short'})});SS('atyaf_log',log);}catch(e){}}
   if(g!==null&&g>0&&g!==a.goal){a.goal=g;changed=true;}
   if(url&&url!==a.url){a.url=url;changed=true;}
