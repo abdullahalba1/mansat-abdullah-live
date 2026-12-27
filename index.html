@@ -719,8 +719,8 @@ select option{background:#fff;color:#000}
 .pc-ac-edit input{flex:1;min-width:0;padding:6px 8px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:7px;color:#fff;font-size:11px;text-align:center;font-weight:700;font-family:inherit;direction:ltr}
 .pc-ac-edit input:focus{outline:none;border-color:#ec4899}
 .pc-ac-edit button{padding:6px 10px;background:linear-gradient(135deg,#ec4899,#8b5cf6);border:0;border-radius:7px;color:#fff;font-weight:900;cursor:pointer;font-size:11px;font-family:inherit}
-.pc-ac-empty{text-align:center;padding:12px;color:#64748b;font-size:10px;border:1px dashed rgba(255,255,255,.06);border-radius:12px;cursor:pointer;font-weight:700;background:transparent}
-.pc-ac-empty:hover{color:#ec4899;border-color:rgba(236,72,153,.4);background:rgba(236,72,153,.03)}
+.pc-ac-empty{text-align:center;padding:12px;color:#64748b;font-size:10px;border:1px dashed rgba(255,255,255,.06);border-radius:12px;cursor:pointer;font-weight:700;background:transparent;transition:color .2s,border-color .2s,background .2s,box-shadow .2s}
+.pc-ac-empty:hover{color:var(--plat-c,#ec4899);border-color:color-mix(in srgb,var(--plat-c,#ec4899) 55%,transparent);background:color-mix(in srgb,var(--plat-c,#ec4899) 10%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--plat-c,#ec4899) 25%,transparent),0 6px 18px color-mix(in srgb,var(--plat-c,#ec4899) 20%,transparent)}
 .pc-foot{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.06);display:flex;align-items:center;gap:6px}
 .pc-foot input{flex:1;padding:7px 10px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:8px;color:#fff;font-size:11px;text-align:center;font-weight:700;font-family:inherit}
 .pc-foot input::placeholder{color:#475569;font-weight:500}
@@ -2437,7 +2437,7 @@ function renderTracker(){
           <button class="pc-ac-act-btn q-del-acc-inline" title="حذف الحساب" onclick="qDelAcc('${a.id}','${(a.handle||'').replace(/'/g,"\\'")}')" style="background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#f87171"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>`;
-    }).join('')+Array(emptySlots).fill(`<button class="pc-ac-empty" onclick="qAddAccountForPlat('${platKey}')">＋ حساب ${p.name}</button>`).join('');
+    }).join('')+Array(emptySlots).fill(`<button class="pc-ac-empty" style="--plat-c:${p.c}" onclick="qAddAccountForPlat('${platKey}')">＋ حساب ${p.name}</button>`).join('');
     return `<div class="plat-card pc-${platKey}">
       <div class="pc-head">
         <div class="pc-head-l"><div class="pc-total">${fmt(totalCount)}</div><div class="pc-delta ${deltaCls}">${deltaIcon} ${totalDelta>=0?'+':''}${fmt(Math.abs(totalDelta))}</div></div>
