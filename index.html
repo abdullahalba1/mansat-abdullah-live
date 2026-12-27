@@ -1016,6 +1016,7 @@ select option{background:#fff;color:#000}
   <!-- SIDEBAR -->
   <aside class="sidebar glass">
     <div class="brand" style="position:relative">
+      <span class="side-live">LIVE</span>
       <button id="brandAuthBtn" onclick="topAuthClick()" title="تسجيل الدخول/الخروج" style="position:absolute;top:10px;left:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#5ee6a8;width:36px;height:36px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:5" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='rgba(255,255,255,.05)'"><i id="brandAuthIc" class="fa-solid fa-lock"></i></button>
       <div class="brand-logo" role="button" tabindex="0" title="لوحة التحكم" style="cursor:pointer" onclick="var d=document.querySelector('.nav-item[data-view=dashboard]');if(d)d.click();" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
         <img src="logo.png" alt="منصة عبدالله التقنية">
@@ -1025,17 +1026,21 @@ select option{background:#fff;color:#000}
     </div>
 
     <nav class="nav">
+      <div class="nav-cat"><span>Workspace</span><em>03</em></div>
       <div class="nav-item active" data-view="dashboard"><i class="fa-solid fa-gauge-high"></i><span>لوحة التحكم</span></div>
-      <div class="nav-item primary-nav" data-view="accounts"><i class="fa-solid fa-at"></i><span>الحسابات</span></div>
+      <div class="nav-item primary-nav" data-view="accounts"><i class="fa-solid fa-at"></i><span>الحسابات</span><em class="nav-count" data-count="accounts"></em></div>
       <div class="nav-item primary-nav" data-view="channel"><img src="podcast-logo.png" alt="" class="nav-logo"><span>متابعة قناتي</span></div>
-      <div class="nav-item" data-view="content"><i class="fa-solid fa-lightbulb"></i><span>تخطيط الأفكار</span></div>
-      <div class="nav-item" data-view="podcast"><i class="fa-solid fa-podcast"></i><span>حلقات البودكاست</span></div>
-      <div class="nav-item" data-view="schedule"><i class="fa-regular fa-calendar"></i><span>جدولة المنشورات</span></div>
-      <div class="nav-item" data-view="tasks"><i class="fa-solid fa-list-check"></i><span>المهام</span></div>
+      <div class="nav-cat"><span>Content</span><em>03</em></div>
+      <div class="nav-item" data-view="content"><i class="fa-solid fa-lightbulb"></i><span>تخطيط الأفكار</span><em class="nav-count" data-count="ideas"></em></div>
+      <div class="nav-item" data-view="podcast"><i class="fa-solid fa-podcast"></i><span>حلقات البودكاست</span><em class="nav-count" data-count="podcast"></em></div>
+      <div class="nav-item" data-view="schedule"><i class="fa-regular fa-calendar"></i><span>جدولة المنشورات</span><em class="nav-count" data-count="schedule"></em></div>
+      <div class="nav-cat"><span>Tools</span><em>03</em></div>
+      <div class="nav-item" data-view="tasks"><i class="fa-solid fa-list-check"></i><span>المهام</span><em class="nav-count" data-count="tasks"></em></div>
       <div class="nav-item" data-view="analytics"><i class="fa-solid fa-chart-line"></i><span>التحليلات</span></div>
-      <div style="height:12px"></div>
       <div class="nav-item" data-view="settings"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></div>
     </nav>
+
+    <button class="side-cta" onclick="(function(){var b=document.querySelector('.nav-item[data-view=content]');if(b)b.click();})()"><i class="fa-solid fa-plus"></i><span>منشور جديد</span></button>
 
     <div class="sidebar-footer" id="userChip" onclick="toggleUserMenu(event)" style="cursor:pointer;position:relative">
       <div class="avatar"><img src="avatar.jpg" alt="عبدالله البحارنة"></div>
@@ -4987,6 +4992,42 @@ select option,.add-form select option{background:#141414;color:#ffffff}
 .sidebar .nav-item.active{box-shadow:inset -4px 0 0 var(--q-gold),0 0 20px rgba(194,162,103,.25) !important;background:linear-gradient(90deg,rgba(194,162,103,.15),rgba(194,162,103,.05)) !important}
 .sidebar .nav-item.active i,.sidebar .nav-item.active .nav-logo{filter:drop-shadow(0 0 6px rgba(194,162,103,.6))}
 .sidebar .avatar{box-shadow:0 0 0 1.5px var(--q-gold),0 6px 18px rgba(194,162,103,.3)}
+
+/* Category labels */
+.sidebar .nav-cat{display:flex;justify-content:space-between;align-items:center;padding:14px 10px 6px;color:var(--q-gold);font-family:'Rubik','Inter',sans-serif;font-size:10px;letter-spacing:3px;font-weight:700;text-transform:uppercase;opacity:.75}
+.sidebar .nav-cat em{color:rgba(194,162,103,.5);font-size:9px;font-weight:600;font-style:normal;letter-spacing:1px}
+.sidebar .nav-cat:first-child{padding-top:4px}
+.sidebar .nav-item em.nav-count{margin-right:auto;color:rgba(194,162,103,.65);font-family:'Rubik','Inter',sans-serif;font-size:10.5px;font-weight:700;font-style:normal;letter-spacing:.5px;min-width:16px;text-align:left}
+.sidebar .nav-item.active em.nav-count{color:var(--q-green);background:var(--q-gold);padding:2px 7px;border-radius:7px;font-weight:800;font-size:9.5px}
+.sidebar .nav-item em.nav-count:empty{display:none}
+
+/* LIVE badge top-right of brand */
+.sidebar .brand{position:relative}
+.sidebar .brand .side-live{position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:5px;color:#ef4444;font-family:'Rubik','Inter',sans-serif;font-size:9px;font-weight:800;letter-spacing:1.5px;z-index:4}
+.sidebar .brand .side-live::before{content:"";width:6px;height:6px;background:#ef4444;border-radius:50%;animation:sidelive 2s infinite;box-shadow:0 0 8px rgba(239,68,68,.6)}
+@keyframes sidelive{50%{opacity:.35}}
+
+/* Create Post CTA */
+.sidebar .side-cta{margin:6px 6px 10px;background:var(--q-gold);color:var(--q-green);border:0;padding:12px;border-radius:14px;font-family:'Tajawal','Inter',sans-serif;font-size:14px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 10px 25px rgba(194,162,103,.25);transition:.2s;position:relative;overflow:hidden}
+.sidebar .side-cta::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.6),transparent)}
+.sidebar .side-cta:hover{background:#d4b57a;transform:translateY(-1px);box-shadow:0 14px 30px rgba(194,162,103,.35)}
+.sidebar .side-cta i{font-size:12px}
+</style>
+<script id="sideCounts">
+(function(){
+  function n(k){try{var v=JSON.parse(localStorage.getItem(k)||'[]');return Array.isArray(v)?v.length:(v&&typeof v==='object'?Object.keys(v).length:0);}catch(e){return 0;}}
+  function set(dc,val){document.querySelectorAll('[data-count="'+dc+'"]').forEach(function(e){e.textContent=val>0?val:'';});}
+  function upd(){
+    set('accounts',n('atyaf_accounts'));
+    set('ideas',n('atyaf_ideas')||n('atyaf_content'));
+    set('podcast',n('atyaf_podcast')||n('atyaf_episodes'));
+    set('schedule',n('atyaf_schedule')||n('atyaf_posts_scheduled'));
+    set('tasks',n('atyaf_tasks'));
+  }
+  upd();window.addEventListener('storage',upd);setInterval(upd,4000);
+})();
+</script>
+<style>
 </style>
 <script id="qatif-ornaments">
 /* Qatif gypsum ornaments: every card gets its own medallion + cornice (no two alike) */
