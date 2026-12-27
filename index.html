@@ -2300,7 +2300,8 @@ function renderTracker(){
     const deltaCls=totalG>=2?'fire':(totalG>0?'up':(totalG===0?'flat':'dn'));
     const deltaIcon=totalG>=2?'🔥':(totalG>=0?'▲':'▼');
     const emptySlots=Math.max(0,3-accs.length);
-    const pView=TRK_PLAT_VIEW[platKey]||'streaks';
+    const _isEditor=!!(grid&&grid.closest&&(grid.closest('#tabPanelMetrics')||grid.closest('#view-tracker')));
+    const pView=_isEditor?'streaks':(TRK_PLAT_VIEW[platKey]||'streaks');
     const pPeriod=TRK_PLAT_PERIOD[platKey]||'month';
     const viewTabs=`<div class="pc-view-tabs" translate="no" lang="en" dir="ltr">
       <button class="pc-vt ${pView==='streaks'?'active':''}" data-view="streaks" translate="no" onclick="switchPlatView('${platKey}','streaks')"><i class="fa-solid fa-fire"></i>Streaks</button>
