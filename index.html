@@ -1182,8 +1182,8 @@ select option{background:#fff;color:#000}
       <button class="primary-btn" onclick="switchView('schedule');setTimeout(toggleSchedForm,100)"><i class="fa-solid fa-plus"></i><span>منشور جديد</span></button>
     </div>
     <style>
-      .sidebar{transition:all .4s cubic-bezier(.32,.72,0,1)}
-      .app.q-sb-hidden .sidebar{width:0!important;min-width:0!important;padding:0!important;border:0!important;opacity:0;overflow:hidden}
+      .sidebar{transition:transform .55s cubic-bezier(.32,.72,0,1),width .55s cubic-bezier(.32,.72,0,1),min-width .55s cubic-bezier(.32,.72,0,1),padding .55s cubic-bezier(.32,.72,0,1),border-width .55s cubic-bezier(.32,.72,0,1),opacity .35s ease;transform-origin:top center;will-change:transform}
+      .app.q-sb-hidden .sidebar{transform:translateY(-105%);width:0!important;min-width:0!important;padding:0!important;border:0!important;opacity:0;overflow:hidden}
       .app.q-sb-hidden #qSbShow{display:flex!important;box-shadow:0 0 0 2px rgba(194,162,103,.15),0 6px 18px rgba(194,162,103,.2)!important;animation:qSbShowPulse 2.5s ease-in-out 3}
       @keyframes qSbShowPulse{0%,100%{box-shadow:0 0 0 2px rgba(194,162,103,.15),0 6px 18px rgba(194,162,103,.2)}50%{box-shadow:0 0 0 6px rgba(194,162,103,.05),0 6px 24px rgba(194,162,103,.35)}}
       /* Focus mode: comfortable symmetrical padding */
