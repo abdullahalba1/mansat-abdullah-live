@@ -2395,11 +2395,11 @@ function renderTracker(){
       <div class="bulk-sub">أدخل العدد الجديد لأي حساب ثم اضغط Enter</div>
     </div>
     <div class="bulk-rows">
-      ${accounts.map(a=>{const p=PLAT[a.plat];const curFull=(a.count).toLocaleString('en-US');const prevShort=fmt(a.prev);return `<div class="bulk-row br-${a.plat}">
+      ${accounts.map(a=>{const p=PLAT[a.plat];const curFull=(a.count).toLocaleString('en-US');const prevFull=(a.prev).toLocaleString('en-US');return `<div class="bulk-row br-${a.plat}">
         <div class="bulk-row-main">
           <div class="bulk-row-side bulk-row-old">
             <div class="bulk-row-lbl">الرقم القديم</div>
-            <div class="bulk-row-oldval">${prevShort}</div>
+            <div class="bulk-row-oldval">${prevFull}</div>
           </div>
           <div class="bulk-row-side bulk-row-inp">
             <div class="bulk-row-lbl">كتابة الرقم</div>
