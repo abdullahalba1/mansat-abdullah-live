@@ -2712,6 +2712,7 @@ function updateAllAccounts(){
   try{renderAccountsGrid();}catch(e){}
   try{renderChannel();}catch(e){}
   try{renderYearGrowth();}catch(e){}
+  try{renderAnalytics();}catch(e){}
 }
 function updateAccount(id){
   const inp=document.getElementById('inp-'+id);const v=parseInt(inp.value);
