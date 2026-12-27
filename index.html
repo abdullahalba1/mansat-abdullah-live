@@ -6127,8 +6127,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   #qConfetti{position:fixed;inset:0;pointer-events:none;z-index:10050;display:none}
   #qConfetti.on{display:block}
   /* #6 Quick Capture */
-  #qCapFab{position:fixed;bottom:60px;right:60px;width:56px;height:56px;background:linear-gradient(135deg,#c2a267,#e5c88a);border:0;border-radius:50%;cursor:pointer;z-index:9997;box-shadow:0 12px 30px rgba(194,162,103,.5);display:flex;align-items:center;justify-content:center;color:#1d3a5a;font-size:22px;font-weight:900;transition:.25s cubic-bezier(.32,.72,0,1)}
-  #qCapFab:hover{transform:scale(1.08) rotate(90deg);box-shadow:0 18px 40px rgba(194,162,103,.7)}
+  #qCapFab{position:fixed;top:14px;left:24px;width:44px;height:44px;background:linear-gradient(135deg,rgba(194,162,103,.95),rgba(229,200,138,.85));border:0.5px solid rgba(255,255,255,.2);border-radius:12px;cursor:pointer;z-index:9997;box-shadow:0 8px 22px rgba(194,162,103,.35),inset 0 1px 0 rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;color:#1d3a5a;font-size:18px;font-weight:900;transition:.25s cubic-bezier(.32,.72,0,1)}
+  #qCapFab:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(194,162,103,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+  #qCapFab::after{content:"⌘K";position:absolute;top:50%;left:calc(100% + 10px);transform:translateY(-50%);background:rgba(0,0,0,.85);color:#c2a267;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.5px;font-family:monospace;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}
+  #qCapFab:hover::after{opacity:1}
   #qCapWin{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);z-index:10100;display:none;align-items:flex-start;justify-content:center;padding-top:15vh}
   #qCapWin.show{display:flex}
   #qCapWin .qcb{background:linear-gradient(145deg,#1a1a1a,#0a0a0a);border:1px solid rgba(194,162,103,.3);border-radius:20px;padding:22px;max-width:520px;width:92%;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:qcIn .25s cubic-bezier(.32,.72,0,1)}
