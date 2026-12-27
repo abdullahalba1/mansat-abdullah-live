@@ -4249,8 +4249,12 @@ function renderAnalytics(){
         const list=groups[k];
         const sum=list.reduce((s,a)=>s+(+a.count||0),0);
         const multi=list.length>1;
-        return `<div style="background:linear-gradient(145deg,${meta[1]}22,${meta[1]}08);border:1px solid ${meta[1]}44;border-radius:12px;padding:12px;text-align:center;position:relative">
-          ${multi?`<div style="position:absolute;top:6px;left:6px;background:${meta[1]};color:#000;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px">×${list.length}</div>`:''}
+        // Convert hex to rgba so opacity works (handles #fff, #ffffff, etc.)
+        const hex2rgba=(h,a)=>{let c=(h||'#888').replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16);return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;};
+        const bg1=hex2rgba(meta[1],0.14),bg2=hex2rgba(meta[1],0.04),brd=hex2rgba(meta[1],0.3);
+        const badgeTxt=(meta[1]==='#fff'||meta[1]==='#ffffff'||meta[1]==='#fffc00')?'#000':'#fff';
+        return `<div style="background:linear-gradient(145deg,${bg1},${bg2});border:1px solid ${brd};border-radius:12px;padding:12px;text-align:center;position:relative;overflow:hidden">
+          ${multi?`<div style="position:absolute;top:6px;left:6px;background:${meta[1]};color:${badgeTxt};font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;z-index:2">×${list.length}</div>`:''}
           <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:8px">
             <i class="fa-brands ${meta[2]}" style="color:${meta[1]};font-size:16px"></i>
             <div style="font-size:12px;color:#fff;font-weight:700">${meta[0]}</div>
