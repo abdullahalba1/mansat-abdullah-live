@@ -6122,7 +6122,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
 <!-- ==================== SIDEBAR PULL-TAB ==================== -->
 <style>
-  #qSbPullTab{position:fixed;bottom:18px;right:18px;width:46px;height:36px;background:linear-gradient(135deg,rgba(194,162,103,.95),rgba(229,200,138,.85));border:0.5px solid rgba(255,255,255,.3);color:#1d3a5a;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;z-index:9998;box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3);transition:all .35s cubic-bezier(.32,.72,0,1);font-weight:700}
+  #qSbPullTab{position:fixed;bottom:14px;right:8px;width:30px;height:26px;background:linear-gradient(135deg,rgba(194,162,103,.95),rgba(229,200,138,.85));border:0.5px solid rgba(255,255,255,.3);color:#1d3a5a;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;z-index:9998;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3);transition:all .35s cubic-bezier(.32,.72,0,1);font-weight:700}
   #qSbPullTab:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(194,162,103,.5),inset 0 1px 0 rgba(255,255,255,.4)}
   #qSbPullTab i{transition:transform .4s cubic-bezier(.32,.72,0,1)}
   /* When sidebar visible: arrow up (pull up to hide) */
@@ -6152,14 +6152,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       var hidden=app&&app.classList.contains('q-sb-hidden');
       if(sb&&!hidden){
         var r=sb.getBoundingClientRect();
-        // Place button below sidebar's footer, centered on sidebar width, RTL-aware
-        tab.style.right=(window.innerWidth-r.right+r.width/2-23)+'px';
+        // Place button at the right edge of the sidebar (RTL start), just inside
+        tab.style.right=(window.innerWidth-r.right+6)+'px';
         tab.style.bottom='14px';
         document.body.classList.remove('q-sb-hidden-body');
       }else{
-        // Hidden: pin to the right edge (RTL start)
-        tab.style.right='18px';
-        tab.style.bottom='18px';
+        // Hidden: pin to the right edge of the viewport
+        tab.style.right='8px';
+        tab.style.bottom='14px';
         document.body.classList.add('q-sb-hidden-body');
       }
     }
