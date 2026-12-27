@@ -1175,7 +1175,7 @@ select option{background:#fff;color:#000}
       <div class="page-head">
         <div class="page-title">
           <div class="breadcrumb"><span>الرئيسية</span><span class="sep">/</span><span>لوحة التحكم</span></div>
-          <h1 style="display:flex;align-items:center;gap:12px"><img src="logo.png" alt="منصة عبدالله" style="width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(110,168,255,.35))"/><span>مرحباً عبدالله</span></h1>
+          <h1 style="display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center"><img src="logo.png" alt="منصة عبدالله" style="width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 6px 18px rgba(110,168,255,.4))"/><span style="font-size:18px;font-weight:600">مرحباً عبدالله</span></h1>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex-shrink:0">
         <div class="dash-head-row" style="display:flex;gap:8px;align-items:center;flex-wrap:nowrap;flex-shrink:0">
@@ -5516,7 +5516,7 @@ if(document.readyState==='complete')setTimeout(boot,50);else window.addEventList
     w.appendChild(h);if(s)w.appendChild(s);
     top.parentNode.insertBefore(w,top);
     var st=document.createElement('style');
-    st.textContent='#qWelcome{padding:2px 6px 0}#qWelcome h1{white-space:nowrap;margin:0 0 4px}#qWelcome .subtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
+    st.textContent='#qWelcome{padding:10px 6px 4px;display:flex;flex-direction:column;align-items:center;text-align:center}#qWelcome h1{margin:0 0 4px}#qWelcome .subtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}';
     document.head.appendChild(st);
     function sync(){w.style.display=dash.classList.contains('active')?'':'none';}
     sync();new MutationObserver(sync).observe(dash,{attributes:true,attributeFilter:['class']});
