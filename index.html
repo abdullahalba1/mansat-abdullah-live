@@ -1648,19 +1648,11 @@ select option{background:#fff;color:#000}
 
     <!-- OTHER VIEWS placeholder (reveal via nav) -->
     <div class="view" id="view-accounts">
-      <div class="page-head"><div class="page-title"><div class="breadcrumb"><span>الحسابات</span></div><h1>إدارة الحسابات</h1><div class="subtitle">حساباتك ومؤشراتها في مكان واحد.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="accManageBtn" onclick="qToggleAccManage()" title="تفعيل/إيقاف وضع الحذف" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;padding:9px 14px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.2s"><i class="fa-solid fa-trash-can"></i><span id="accManageLbl">حذف حساب</span></button><button id="accPageBtn" class="primary-btn" onclick="accPageBtnClick()"><i class="fa-solid fa-plus"></i><span id="accPageBtnLabel">إضافة حساب</span></button></div></div>
+      <div class="page-head"><div class="page-title"><div class="breadcrumb"><span>الحسابات</span></div><h1>إدارة الحسابات</h1><div class="subtitle">حساباتك ومؤشراتها في مكان واحد.</div></div><button id="accPageBtn" class="primary-btn" onclick="accPageBtnClick()"><i class="fa-solid fa-plus"></i><span id="accPageBtnLabel">إضافة حساب</span></button></div>
       <style>
-        .app.q-manage-accs .q-del-acc-inline{display:inline-flex!important;animation:qDelBtnIn .3s cubic-bezier(.32,.72,0,1)}
-        @keyframes qDelBtnIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
-        .app.q-manage-accs .q-del-acc-inline:hover{background:rgba(239,68,68,.3)!important;color:#fff!important}
-        .app.q-manage-accs #accManageBtn{background:rgba(239,68,68,.25)!important;color:#fff!important;border-color:rgba(239,68,68,.6)!important;box-shadow:0 0 0 3px rgba(239,68,68,.12)}
+        .q-del-acc-inline:hover{background:rgba(239,68,68,.3)!important;color:#fff!important}
       </style>
       <script>
-        function qToggleAccManage(){
-          var app=document.querySelector('.app');if(!app)return;
-          var on=app.classList.toggle('q-manage-accs');
-          var lbl=document.getElementById('accManageLbl');if(lbl)lbl.textContent=on?'إيقاف الحذف':'حذف حساب';
-        }
         function qDelAcc(id,handle){
           var name=handle?('@'+handle):'هذا الحساب';
           if(confirm('هل تريد فعلاً حذف '+name+'؟\n\nلن يمكن التراجع عن هذه العملية.')){
@@ -2420,7 +2412,7 @@ function renderTracker(){
         <div class="pc-ac-actions">
           <button class="pc-ac-act-btn" title="تعديل" onclick="toggleAcEdit('${a.id}')"><i class="fa-solid fa-pen"></i></button>
           <button class="pc-ac-act-btn pc-ac-lock-btn" id="lock-${a.id}" title="قفل تعديل الرقم" onclick="toggleCountLock('${a.id}')"><i class="fa-solid fa-lock"></i></button>
-          <button class="pc-ac-act-btn q-del-acc-inline" title="حذف الحساب" onclick="qDelAcc('${a.id}','${(a.handle||'').replace(/'/g,"\\'")}')" style="display:none;background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#f87171"><i class="fa-solid fa-trash"></i></button>
+          <button class="pc-ac-act-btn q-del-acc-inline" title="حذف الحساب" onclick="qDelAcc('${a.id}','${(a.handle||'').replace(/'/g,"\\'")}')" style="background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#f87171"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>`;
     }).join('')+Array(emptySlots).fill(`<button class="pc-ac-empty" onclick="document.getElementById('addAccountBtn')?.click()">＋ حساب ${p.name}</button>`).join('');
