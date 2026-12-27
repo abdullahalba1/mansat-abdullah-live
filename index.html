@@ -6120,6 +6120,424 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<!-- ==================== ATYAF ENGAGEMENT LAYER (v2) ==================== -->
+<!-- #2 charts, #5 reminders+streak, #6 quick-capture, #7 what-today, #9 empty, #11 confetti, #13 podcast hints, #14 calendar, #15 occasions, #18 on-this-day, #20 PNG export -->
+<style>
+  /* #11 Confetti */
+  #qConfetti{position:fixed;inset:0;pointer-events:none;z-index:10050;display:none}
+  #qConfetti.on{display:block}
+  /* #6 Quick Capture */
+  #qCapFab{position:fixed;bottom:60px;right:60px;width:56px;height:56px;background:linear-gradient(135deg,#c2a267,#e5c88a);border:0;border-radius:50%;cursor:pointer;z-index:9997;box-shadow:0 12px 30px rgba(194,162,103,.5);display:flex;align-items:center;justify-content:center;color:#1d3a5a;font-size:22px;font-weight:900;transition:.25s cubic-bezier(.32,.72,0,1)}
+  #qCapFab:hover{transform:scale(1.08) rotate(90deg);box-shadow:0 18px 40px rgba(194,162,103,.7)}
+  #qCapWin{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(8px);z-index:10100;display:none;align-items:flex-start;justify-content:center;padding-top:15vh}
+  #qCapWin.show{display:flex}
+  #qCapWin .qcb{background:linear-gradient(145deg,#1a1a1a,#0a0a0a);border:1px solid rgba(194,162,103,.3);border-radius:20px;padding:22px;max-width:520px;width:92%;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:qcIn .25s cubic-bezier(.32,.72,0,1)}
+  @keyframes qcIn{from{opacity:0;transform:translateY(-14px) scale(.96)}to{opacity:1;transform:none}}
+  #qCapInput{width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:14px 16px;color:#fff;font-family:Tajawal,inherit;font-size:15px;outline:0;transition:.2s}
+  #qCapInput:focus{border-color:#c2a267;box-shadow:0 0 0 3px rgba(194,162,103,.15)}
+  #qCapPills{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+  .qcpill{background:rgba(194,162,103,.08);border:1px solid rgba(194,162,103,.2);color:#c2a267;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}
+  .qcpill:hover{background:rgba(194,162,103,.2)}
+  .qcpill.on{background:#c2a267;color:#1d3a5a;border-color:#c2a267}
+  #qCapHint{font-size:12px;color:rgba(255,255,255,.6);background:rgba(255,255,255,.03);border-right:3px solid #c2a267;padding:9px 13px;border-radius:8px;margin-bottom:12px;display:none}
+  #qCapHint.on{display:block}
+  #qCapWin .qcact{display:flex;gap:8px;justify-content:flex-end}
+  #qCapWin .qcact button{padding:10px 18px;border-radius:10px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;border:0}
+  #qCapWin .qcsave{background:linear-gradient(135deg,#c2a267,#e5c88a);color:#1d3a5a}
+  #qCapWin .qccancel{background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.1)!important}
+  /* #7 What today card */
+  .q-whatday{background:radial-gradient(circle at top right,rgba(194,162,103,.12),transparent 60%),linear-gradient(145deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(194,162,103,.2);border-radius:20px;padding:24px;margin-bottom:14px}
+  .q-whatday h3{color:#fff;font-size:18px;font-weight:900;margin-bottom:4px}
+  .q-whatday .wdsub{color:#c2a267;font-size:12px;margin-bottom:16px}
+  .q-whatday .wdbig{font-size:15px;color:rgba(255,255,255,.88);line-height:1.8;margin-bottom:0}
+  .q-whatday .wdbig b{color:#c2a267}
+  /* #5 Reminder cards */
+  .q-remcard{background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(245,158,11,.02));border:1px solid rgba(245,158,11,.25);border-radius:14px;padding:14px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;font-family:Tajawal,inherit}
+  .q-remcard.calm{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08)}
+  .q-remcard .ric{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex-shrink:0}
+  .q-remcard b{color:#fff;font-size:14px;display:block;margin-bottom:3px}
+  .q-remcard span{color:rgba(255,255,255,.6);font-size:12px}
+  .q-remcard button{background:#c2a267;border:0;color:#1d3a5a;padding:8px 14px;border-radius:9px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap}
+  /* #5 Streak badge */
+  .q-streak{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;background:linear-gradient(135deg,rgba(249,115,22,.2),rgba(239,68,68,.1));border:1px solid rgba(249,115,22,.4);border-radius:999px;color:#fb923c;font-weight:800;font-size:12px}
+  .q-streak .fire{animation:qFirePulse 2s infinite}
+  @keyframes qFirePulse{50%{transform:scale(1.15);filter:drop-shadow(0 0 6px #f97316)}}
+  /* #18 On-this-day */
+  .q-onthisday{background:linear-gradient(135deg,rgba(194,162,103,.08),rgba(194,162,103,.02));border:1px solid rgba(194,162,103,.2);border-radius:14px;padding:16px 20px;margin-bottom:10px;display:flex;gap:16px;align-items:center}
+  .q-onthisday .time{background:rgba(194,162,103,.15);border-radius:10px;padding:10px 14px;text-align:center;flex-shrink:0;min-width:72px}
+  .q-onthisday .time b{color:#c2a267;font-size:18px;font-weight:900;display:block}
+  .q-onthisday .time span{color:rgba(255,255,255,.55);font-size:10px;display:block;margin-top:2px}
+  .q-onthisday .body{flex:1}
+  .q-onthisday h4{color:#fff;font-size:14px;margin-bottom:4px}
+  .q-onthisday p{color:rgba(255,255,255,.65);font-size:12px;line-height:1.6}
+  .q-onthisday p b{color:#c2a267}
+  /* #2 Sparkline */
+  .q-sparkline{display:block;width:100%;height:36px;margin-top:6px}
+  /* #9 Enhanced empty state */
+  .q-empty{text-align:center;padding:40px 24px;background:linear-gradient(145deg,rgba(255,255,255,.02),rgba(255,255,255,.01));border:2px dashed rgba(194,162,103,.2);border-radius:18px;margin:12px 0}
+  .q-empty .big{font-size:48px;margin-bottom:12px;animation:qEmptyFloat 3s infinite ease-in-out}
+  @keyframes qEmptyFloat{50%{transform:translateY(-6px)}}
+  .q-empty h3{color:#fff;font-size:17px;font-weight:900;margin-bottom:8px}
+  .q-empty .es{color:rgba(255,255,255,.6);font-size:13px;margin-bottom:18px;max-width:360px;margin-left:auto;margin-right:auto;line-height:1.7}
+  .q-empty button{background:linear-gradient(135deg,#c2a267,#e5c88a);color:#1d3a5a;border:0;padding:10px 20px;border-radius:11px;font-family:inherit;font-weight:700;cursor:pointer;font-size:13px}
+  /* #15 Occasion banner */
+  .q-occ{background:linear-gradient(135deg,rgba(194,162,103,.15),rgba(255,255,255,.02));border:1px solid rgba(194,162,103,.3);border-radius:14px;padding:14px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+  .q-occ .mic{font-size:22px}
+  .q-occ b{color:#fff;font-size:14px;display:block}
+  .q-occ span{color:rgba(255,255,255,.6);font-size:12px}
+</style>
+
+<canvas id="qConfetti"></canvas>
+<button id="qCapFab" onclick="qCapOpen()" title="إدخال سريع (⌘K)" aria-label="إدخال سريع">+</button>
+
+<div id="qCapWin" onclick="if(event.target===this)qCapClose()">
+  <div class="qcb">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="color:#c2a267;font-size:15px">⚡ إدخال سريع</h3>
+      <span style="color:rgba(255,255,255,.4);font-size:11px"><kbd style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:2px 6px;border-radius:4px;font-family:monospace">Esc</kbd> للإغلاق</span>
+    </div>
+    <input id="qCapInput" placeholder="اكتب أيّ شيء — المنصّة ستحدّد نوعه..." autocomplete="off" />
+    <div id="qCapPills">
+      <button class="qcpill" data-t="idea" onclick="qCapPick('idea')">💡 فكرة</button>
+      <button class="qcpill" data-t="task" onclick="qCapPick('task')">✅ مهمّة</button>
+      <button class="qcpill" data-t="reminder" onclick="qCapPick('reminder')">⏰ تذكير</button>
+      <button class="qcpill" data-t="note" onclick="qCapPick('note')">📝 ملاحظة</button>
+    </div>
+    <div id="qCapHint"></div>
+    <div class="qcact">
+      <button class="qccancel" onclick="qCapClose()">إلغاء</button>
+      <button class="qcsave" onclick="qCapSave()">حفظ <kbd style="margin-right:6px;background:rgba(0,0,0,.2);padding:2px 5px;border-radius:3px;font-family:monospace;font-size:10px">⏎</kbd></button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==================== #11 CONFETTI ==================== */
+window.qConfettiBurst=function(){
+  var cv=document.getElementById('qConfetti');if(!cv)return;
+  cv.width=window.innerWidth;cv.height=window.innerHeight;cv.classList.add('on');
+  var ctx=cv.getContext('2d');var colors=['#c2a267','#e5c88a','#4ade80','#f472b6','#38bdf8','#fbbf24','#ef4444'];
+  var parts=[];for(var i=0;i<140;i++)parts.push({x:cv.width/2,y:cv.height/3,vx:(Math.random()-.5)*14,vy:Math.random()*-18-4,g:.4,r:Math.random()*6+3,c:colors[i%colors.length],a:1,rot:Math.random()*360,vrot:(Math.random()-.5)*20});
+  var frame=0;
+  function tick(){
+    ctx.clearRect(0,0,cv.width,cv.height);frame++;
+    parts.forEach(function(p){p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vrot;p.a-=.008;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot*Math.PI/180);ctx.globalAlpha=Math.max(0,p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);ctx.restore();
+    });
+    if(frame<200&&parts.some(function(p){return p.a>0&&p.y<cv.height+20;}))requestAnimationFrame(tick);else cv.classList.remove('on');
+  }
+  tick();
+};
+// Hook into goal achievement — detect when an account first reaches its goal
+window.qCheckGoals=function(){
+  try{
+    if(typeof accounts==='undefined')return;
+    var hit=JSON.parse(localStorage.getItem('atyaf_goals_hit')||'{}');
+    accounts.forEach(function(a){
+      if(a.goal&&a.count>=a.goal&&!hit[a.id]){
+        hit[a.id]=new Date().toISOString();
+        setTimeout(function(){
+          qConfettiBurst();
+          qShowUndo('🏆 مبروك! @'+a.handle+' وصل للهدف ('+a.goal.toLocaleString('en-US')+')',null);
+        },300);
+      }
+    });
+    localStorage.setItem('atyaf_goals_hit',JSON.stringify(hit));
+  }catch(e){}
+};
+
+/* ==================== #6 QUICK CAPTURE ==================== */
+window.qCapOpen=function(){var w=document.getElementById('qCapWin');w.classList.add('show');setTimeout(function(){document.getElementById('qCapInput').focus();},50);};
+window.qCapClose=function(){document.getElementById('qCapWin').classList.remove('show');document.getElementById('qCapInput').value='';document.getElementById('qCapHint').classList.remove('on');document.querySelectorAll('.qcpill').forEach(function(p){p.classList.remove('on');});window._qCapType=null;};
+window.qCapPick=function(t){window._qCapType=t;document.querySelectorAll('.qcpill').forEach(function(p){p.classList.toggle('on',p.dataset.t===t);});};
+function qCapDetect(txt){
+  if(!txt)return null;
+  var t=txt.trim();
+  if(/^(ذكّر|ذكر|ذكرني|reminder|تذكير)/i.test(t)||/\b(غداً|بعد|الساعة|يوم|أسبوع)\s*\d/i.test(t))return 'reminder';
+  if(/^(اكمل|انجز|افعل|اعمل|سجل|راجع|أضف|ارسل|اتصل|طبق)/i.test(t)||/^(todo|task):/i.test(t))return 'task';
+  if(/^(فكرة|idea|💡|خاطرة)/i.test(t)||t.length<60)return 'idea';
+  return 'note';
+}
+window.qCapSave=function(){
+  var txt=document.getElementById('qCapInput').value.trim();if(!txt)return;
+  var t=window._qCapType||qCapDetect(txt);
+  try{
+    if(t==='idea'){
+      var ideas=JSON.parse(localStorage.getItem('atyaf_ideas')||'[]');
+      ideas.push({id:Date.now(),text:txt,date:new Date().toISOString(),source:'quick'});
+      localStorage.setItem('atyaf_ideas',JSON.stringify(ideas));
+    }else if(t==='task'){
+      var tasks=JSON.parse(localStorage.getItem('atyaf_tasks')||'[]');
+      tasks.push({id:Date.now(),title:txt,status:'pending',day:new Date().toISOString().slice(0,10)});
+      localStorage.setItem('atyaf_tasks',JSON.stringify(tasks));
+      try{if(typeof renderTasks==='function')renderTasks();}catch(e){}
+    }else if(t==='reminder'){
+      var rems=JSON.parse(localStorage.getItem('atyaf_reminders')||'[]');
+      rems.push({id:Date.now(),text:txt,createdAt:new Date().toISOString()});
+      localStorage.setItem('atyaf_reminders',JSON.stringify(rems));
+    }else{
+      var notes=JSON.parse(localStorage.getItem('atyaf_notes')||'[]');
+      notes.push({id:Date.now(),text:txt,date:new Date().toISOString()});
+      localStorage.setItem('atyaf_notes',JSON.stringify(notes));
+    }
+    qShowUndo('✓ تم حفظ '+(t==='idea'?'الفكرة':t==='task'?'المهمّة':t==='reminder'?'التذكير':'الملاحظة'),null);
+    qCapClose();
+  }catch(e){alert('خطأ: '+e.message);}
+};
+document.addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key==='k'){e.preventDefault();qCapOpen();return;}
+  if(e.key==='Escape'&&document.getElementById('qCapWin').classList.contains('show')){qCapClose();}
+  if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='qCapInput'){e.preventDefault();qCapSave();}
+});
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.id==='qCapInput'){
+    var t=qCapDetect(e.target.value);var h=document.getElementById('qCapHint');
+    if(t){h.innerHTML='💡 نوع مقترح: <b style="color:#c2a267">'+({idea:'فكرة',task:'مهمّة',reminder:'تذكير',note:'ملاحظة'}[t])+'</b>';h.classList.add('on');}else h.classList.remove('on');
+  }
+});
+
+/* ==================== #2 SPARKLINE CHARTS ==================== */
+window.qSparkline=function(data,opts){
+  opts=opts||{};var w=opts.w||220,h=opts.h||36,color=opts.color||'#c2a267';
+  if(!data||data.length<2)return '';
+  var min=Math.min.apply(null,data),max=Math.max.apply(null,data),range=max-min||1;
+  var pts=data.map(function(v,i){var x=(i/(data.length-1))*w;var y=h-((v-min)/range)*(h-6)-3;return x+','+y;});
+  var area='M0,'+h+' L'+pts.join(' L')+' L'+w+','+h+' Z';
+  var line='M'+pts.join(' L');
+  var last=pts[pts.length-1].split(',');
+  var trend=data[data.length-1]>=data[0];
+  return '<svg class="q-sparkline" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+
+    '<defs><linearGradient id="qsa'+Math.random().toString(36).slice(2,7)+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+color+'" stop-opacity=".3"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>'+
+    '<path d="'+area+'" fill="'+color+'" fill-opacity=".12"/>'+
+    '<path d="'+line+'" fill="none" stroke="'+color+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<circle cx="'+last[0]+'" cy="'+last[1]+'" r="2.5" fill="'+(trend?'#4ade80':'#ef4444')+'"/>'+
+    '</svg>';
+};
+// Inject sparklines into tracker account rows (if present)
+window.qInjectSparklines=function(){
+  document.querySelectorAll('.pc-ac').forEach(function(row){
+    if(row.querySelector('.q-sparkline'))return;
+    var id=(row.getAttribute('data-aid')||row.id||'').replace(/\D+/g,'');
+    if(!id)return;
+    try{var a=accounts.find(function(x){return String(x.id)===String(id);});if(!a||!a.history||a.history.length<2)return;
+      var cardColor=getComputedStyle(row.closest('.plat-card')||row).getPropertyValue('--plat-c')||'#c2a267';
+      var svg=qSparkline(a.history,{color:'#c2a267'});
+      var inp=row.querySelector('.pc-ac-han')||row.firstElementChild;
+      if(inp&&inp.parentNode){var d=document.createElement('div');d.innerHTML=svg;d.style.marginTop='4px';inp.parentNode.appendChild(d.firstChild);}
+    }catch(e){}
+  });
+};
+
+/* ==================== #5 REMINDERS + STREAK ==================== */
+function qDaysSinceUpdate(a){if(!a.history||a.history.length<2)return 999;
+  // We rely on the account's lastUpdate field if present; else infer
+  if(a.lastUpdate){return Math.floor((Date.now()-new Date(a.lastUpdate))/86400000);}
+  return 0;
+}
+window.qComputeStreak=function(){
+  try{
+    var days=JSON.parse(localStorage.getItem('atyaf_update_days')||'[]');
+    var today=new Date().toISOString().slice(0,10);
+    if(days.indexOf(today)===-1)days.push(today);
+    days.sort();
+    // Count consecutive days ending today
+    var streak=0,cur=new Date();
+    for(var i=0;i<365;i++){
+      var d=cur.toISOString().slice(0,10);
+      if(days.indexOf(d)!==-1){streak++;cur.setDate(cur.getDate()-1);}else break;
+    }
+    var best=parseInt(localStorage.getItem('atyaf_streak_best')||'0',10);
+    if(streak>best){best=streak;localStorage.setItem('atyaf_streak_best',best);}
+    localStorage.setItem('atyaf_update_days',JSON.stringify(days.slice(-400)));
+    return {current:streak,best:best};
+  }catch(e){return {current:0,best:0};}
+};
+
+/* ==================== #15 OCCASIONS ==================== */
+var QOCCASIONS=[
+  {m:1,d:1,n:'بداية العام الجديد',em:'🎊'},
+  {m:1,d:10,n:'استشهاد الإمام الحسين (10 محرم - عاشوراء)',em:'🏴'},
+  {m:3,d:8,n:'وفاة الرسول (ص) و استشهاد الإمام الحسن',em:'🕌'},
+  {m:3,d:11,n:'ولادة الإمام الحسن العسكري (ع)',em:'🌙'},
+  {m:4,d:21,n:'ولادة الإمام محمد الجواد (ع)',em:'✨'},
+  {m:5,d:15,n:'ولادة الإمام الحسن (ع) - ليلة النصف من شعبان',em:'🌟'},
+  {m:6,d:1,n:'بداية شهر رمضان المبارك',em:'🌙'},
+  {m:6,d:21,n:'ليلة القدر (21 رمضان)',em:'🤲'},
+  {m:7,d:1,n:'عيد الفطر المبارك',em:'🎉'},
+  {m:7,d:25,n:'شهادة الإمام الصادق (ع)',em:'🕋'},
+  {m:12,d:10,n:'عيد الأضحى المبارك',em:'🐑'}
+];
+window.qTodayOccasion=function(){
+  var now=new Date();var m=now.getMonth()+1,d=now.getDate();
+  return QOCCASIONS.find(function(o){return o.m===m&&Math.abs(o.d-d)<=7;});
+};
+
+/* ==================== #18 ON THIS DAY ==================== */
+window.qOnThisDay=function(){
+  try{
+    var cards=[];var now=new Date();
+    var created=parseInt(localStorage.getItem('atyaf_first_use')||'0',10);
+    if(!created){localStorage.setItem('atyaf_first_use',Date.now());return [];}
+    var ymAgo=new Date(now);ymAgo.setFullYear(now.getFullYear()-1);
+    var mAgo=new Date(now);mAgo.setMonth(now.getMonth()-6);
+    // Check for anniversaries
+    if(typeof accounts!=='undefined'){
+      accounts.forEach(function(a){
+        if(a.history&&a.history.length>=30){
+          var oldVal=a.history[0];var diff=a.count-oldVal;
+          if(diff>100){cards.push({time:Math.round((Date.now()-created)/86400000)+' يوم',title:'📈 نموّ @'+a.handle,body:'بدأت بـ <b>'+oldVal+'</b> متابع · اليوم <b>'+a.count.toLocaleString('en-US')+'</b> · فرق <b>+'+diff+'</b>'});}
+        }
+      });
+    }
+    return cards.slice(0,2);
+  }catch(e){return [];}
+};
+
+/* ==================== #7 WHAT TO DO TODAY + #5 + #18 + #15 → DASH ALERTS ==================== */
+window.qRenderDashAlerts=function(){
+  var host=document.getElementById('dashAlerts');if(!host)return;
+  var html='';
+  // #15 Occasion
+  var occ=qTodayOccasion();
+  if(occ)html+='<div class="q-occ"><div class="mic">'+occ.em+'</div><div style="flex:1"><b>مناسبة قريبة: '+occ.n+'</b><span>يفضّل تجهيز محتوى مناسب لهذه المناسبة</span></div></div>';
+  // #7 What today
+  var tasks=[];try{tasks=JSON.parse(localStorage.getItem('atyaf_tasks')||'[]');}catch(e){}
+  var pending=tasks.filter(function(t){return t.status!=='done';});
+  var topTask=pending[0];
+  var staleAcc=null;
+  if(typeof accounts!=='undefined'){
+    staleAcc=accounts.sort(function(a,b){return qDaysSinceUpdate(b)-qDaysSinceUpdate(a);})[0];
+  }
+  var streak=qComputeStreak();
+  var now=new Date();var hour=now.getHours();
+  var greet=hour<12?'صباح الخير':hour<18?'نهارك سعيد':'مساء الخير';
+  var day=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][now.getDay()];
+  if(pending.length||staleAcc){
+    html+='<div class="q-whatday">'+
+      '<h3>👋 '+greet+' يا عبدالله</h3>'+
+      '<div class="wdsub">'+day+' · '+now.toLocaleDateString('ar-SA',{day:'numeric',month:'long'})+' · <span class="q-streak"><span class="fire">🔥</span>'+streak.current+' يوم</span></div>'+
+      '<div class="wdbig">'+
+        (topTask?'📌 أقرب مهمّة: <b>'+topTask.title+'</b>. ':'')+
+        (staleAcc&&qDaysSinceUpdate(staleAcc)>=3?'منصّة <b>'+staleAcc.handle+'</b> لم تحدّث منذ أيّام. ':'')+
+        (pending.length>3?'لديك <b>'+pending.length+'</b> مهامّ معلّقة.':'')+
+      '</div></div>';
+  }
+  // #5 Reminders (stale accounts)
+  if(typeof accounts!=='undefined'){
+    accounts.forEach(function(a){
+      var days=qDaysSinceUpdate(a);
+      if(days>=5){
+        html+='<div class="q-remcard"><div class="ric" style="background:rgba(245,158,11,.25);color:#fbbf24">⚠</div>'+
+          '<div style="flex:1"><b>'+(({ig:'Instagram',tt:'TikTok',yt:'YouTube',sn:'Snapchat',x:'X',fb:'Facebook'})[a.plat]||a.plat)+' · @'+a.handle+'</b><span>لم تحدّث العدد منذ '+days+' أيّام</span></div>'+
+          '<button onclick="var v=prompt(\'العدد الحالي لـ @'+a.handle+':\','+a.count+');if(v){var n=parseInt(v);if(n){var acc=accounts.find(function(x){return x.id==='+a.id+';});acc.prev=acc.count;acc.count=n;acc.history=(acc.history||[]).concat(n).slice(-10);acc.lastUpdate=new Date().toISOString();SS(\'atyaf_accounts\',accounts);try{renderTracker();}catch(e){}try{renderAccountsGrid();}catch(e){}qRenderDashAlerts();qShowUndo(\'✓ تم تحديث @'+a.handle+' إلى \'+n,null);qComputeStreak();}}">حدّث</button>'+
+          '</div>';
+      }
+    });
+  }
+  // #18 On this day
+  var otd=qOnThisDay();
+  otd.forEach(function(c){
+    html+='<div class="q-onthisday"><div class="time"><b>'+c.time.split(' ')[0]+'</b><span>'+c.time.split(' ').slice(1).join(' ')+'</span></div><div class="body"><h4>'+c.title+'</h4><p>'+c.body+'</p></div></div>';
+  });
+  if(html){host.style.display='';host.innerHTML=html;}else{host.style.display='none';}
+};
+
+/* ==================== #9 EMPTY STATES ENHANCER ==================== */
+window.qEnhanceEmpty=function(selector,cfg){
+  var el=document.querySelector(selector);if(!el)return;
+  if(el.children.length===0||(el.textContent||'').trim().length<5){
+    el.innerHTML='<div class="q-empty"><div class="big">'+(cfg.icon||'✨')+'</div><h3>'+cfg.title+'</h3><div class="es">'+cfg.body+'</div>'+(cfg.btn?'<button onclick="'+cfg.onclick+'">'+cfg.btn+'</button>':'')+'</div>';
+  }
+};
+
+/* ==================== #20 PNG EXPORT — Achievement card ==================== */
+window.qExportAchievement=function(){
+  var cv=document.createElement('canvas');cv.width=1080;cv.height=1920;
+  var c=cv.getContext('2d');
+  // Background gradient
+  var g=c.createLinearGradient(0,0,0,1920);g.addColorStop(0,'#1d3a5a');g.addColorStop(1,'#0a0d12');c.fillStyle=g;c.fillRect(0,0,1080,1920);
+  // Gold radial top
+  var g2=c.createRadialGradient(540,400,10,540,400,700);g2.addColorStop(0,'rgba(194,162,103,.3)');g2.addColorStop(1,'rgba(194,162,103,0)');c.fillStyle=g2;c.fillRect(0,0,1080,1920);
+  // Trophy
+  c.font='180px serif';c.textAlign='center';c.fillText('🏆',540,520);
+  // Title
+  c.fillStyle='#c2a267';c.font='bold 90px Tajawal, sans-serif';c.fillText('تقرير الإنجاز',540,720);
+  // Subtitle
+  c.fillStyle='rgba(255,255,255,.75)';c.font='40px Tajawal';
+  var now=new Date();c.fillText(now.toLocaleDateString('ar-SA',{month:'long',year:'numeric'}),540,790);
+  // Stats
+  var total=0;try{accounts.forEach(function(a){total+=a.count;});}catch(e){}
+  c.fillStyle='#c2a267';c.font='bold 180px Tajawal';c.fillText(total.toLocaleString('en-US'),540,1050);
+  c.fillStyle='rgba(255,255,255,.65)';c.font='46px Tajawal';c.fillText('إجمالي المتابعين عبر كل المنصّات',540,1120);
+  // Per-platform breakdown
+  var y=1300;try{
+    var byPlat={};accounts.forEach(function(a){byPlat[a.plat]=(byPlat[a.plat]||0)+a.count;});
+    var names={ig:'Instagram',tt:'TikTok',yt:'YouTube',sn:'Snapchat',x:'X',fb:'Facebook'};
+    Object.keys(byPlat).slice(0,6).forEach(function(k){
+      c.fillStyle='rgba(255,255,255,.1)';c.fillRect(140,y,800,80);
+      c.fillStyle='#fff';c.font='bold 42px Tajawal';c.textAlign='right';c.fillText(names[k]||k,900,y+55);
+      c.fillStyle='#c2a267';c.textAlign='left';c.fillText(byPlat[k].toLocaleString('en-US'),180,y+55);
+      y+=100;
+    });
+  }catch(e){}
+  // Footer
+  c.fillStyle='rgba(194,162,103,.8)';c.font='bold 36px Tajawal';c.textAlign='center';c.fillText('منصّة عبدالله',540,1830);
+  c.fillStyle='rgba(255,255,255,.4)';c.font='26px Tajawal';c.fillText('PodcastWitAbdullah',540,1870);
+  // Download
+  cv.toBlob(function(b){
+    var url=URL.createObjectURL(b);var a=document.createElement('a');a.href=url;a.download='atyaf-achievement-'+now.toISOString().slice(0,10)+'.png';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    qShowUndo('✓ تم تصدير بطاقة الإنجاز',null);
+  },'image/png');
+};
+
+/* ==================== #14 CONTENT CALENDAR (simple) ==================== */
+window.qRenderCalendar=function(){
+  // Injected only if #qContentCalendar exists on page (future; otherwise nothing)
+  var host=document.getElementById('qContentCalendar');if(!host)return;
+  var now=new Date();var y=now.getFullYear(),m=now.getMonth();
+  var firstDay=new Date(y,m,1).getDay();var daysInMonth=new Date(y,m+1,0).getDate();
+  var html='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">';
+  ['س','ح','ن','ث','ر','خ','ج'].forEach(function(d){html+='<div style="color:#c2a267;font-size:10px;text-align:center;padding:4px">'+d+'</div>';});
+  for(var i=0;i<firstDay;i++)html+='<div></div>';
+  for(var d=1;d<=daysInMonth;d++){
+    var isToday=d===now.getDate();
+    html+='<div style="aspect-ratio:1;background:rgba(255,255,255,.02);border:1px solid '+(isToday?'#c2a267':'rgba(255,255,255,.04)')+';border-radius:8px;padding:4px;font-size:11px;color:'+(isToday?'#c2a267':'rgba(255,255,255,.6)')+'"><b>'+d+'</b></div>';
+  }
+  html+='</div>';host.innerHTML=html;
+};
+
+/* ==================== #13 PODCAST TITLE SUGGESTER ==================== */
+window.qSuggestPodTitles=function(topic){
+  if(!topic)return [];
+  var templates=['لماذا {} ؟ وكيف نواجهه','{} — قصّتي','السرّ وراء {}','كيف تبدأ مع {}','3 دروس من {}','{} في دقائق','دليلك الكامل عن {}','متى يصبح {} مهمّاً؟'];
+  return templates.map(function(t){return t.replace('{}',topic);}).slice(0,5);
+};
+
+/* ==================== BOOT ==================== */
+function qBootV2(){
+  qRenderDashAlerts();
+  setTimeout(qInjectSparklines,500);
+  setTimeout(qCheckGoals,800);
+  // Re-run after view changes
+  var origSwitch=window.switchView;
+  if(origSwitch){
+    window.switchView=function(k){var r=origSwitch.apply(this,arguments);setTimeout(function(){if(k==='dashboard')qRenderDashAlerts();if(k==='tracker'||k==='accounts')qInjectSparklines();},150);return r;};
+  }
+  // Wrap updateAccount so streak + lastUpdate are set
+  var origUA=window.updateAccount;
+  if(origUA){
+    window.updateAccount=function(id){
+      var r=origUA.apply(this,arguments);
+      try{var a=accounts.find(function(x){return x.id===id;});if(a){a.lastUpdate=new Date().toISOString();SS('atyaf_accounts',accounts);}}catch(e){}
+      qComputeStreak();qCheckGoals();qRenderDashAlerts();
+      setTimeout(qInjectSparklines,200);
+      return r;
+    };
+  }
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',qBootV2);else setTimeout(qBootV2,200);
+</script>
+
 <!-- ==================== SIDEBAR PULL-TAB ==================== -->
 <style>
   #qSbPullTab{position:fixed;bottom:14px;right:8px;width:30px;height:26px;background:linear-gradient(135deg,rgba(194,162,103,.95),rgba(229,200,138,.85));border:0.5px solid rgba(255,255,255,.3);color:#1d3a5a;border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;z-index:9998;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3);transition:all .35s cubic-bezier(.32,.72,0,1);font-weight:700}
