@@ -1627,11 +1627,11 @@ select option{background:#fff;color:#000}
           </div>
         </div>
         <!-- Add account form for the حساباتي tab -->
-        <div class="card glass add-form" id="myAddForm" style="margin-bottom:18px">
+        <div class="card glass add-form" id="myAddForm" style="margin-bottom:18px;display:none">
           <div class="card-head">
             <div><div class="card-title"><i class="fa-solid fa-circle-plus"></i>إضافة حساب جديد</div>
               <div class="card-sub">اختر المنصة وأدخل بيانات الحساب</div></div>
-            <button class="tab-pill" onclick="document.getElementById('myAddBody').style.display=document.getElementById('myAddBody').style.display==='none'?'block':'none'"><i class="fa-solid fa-chevron-down"></i></button>
+            <button class="tab-pill" onclick="document.getElementById('myAddForm').style.display='none'" title="إغلاق"><i class="fa-solid fa-xmark"></i></button>
           </div>
           <div id="myAddBody">
             <div class="add-form-grid">
@@ -4502,14 +4502,17 @@ function switchView(key){
   window.scrollTo({top:0,behavior:'smooth'});
   setTimeout(()=>{try{if(key==='tracker')renderTracker();if(key==='channel')renderChannel();if(key==='accounts'){renderAccountsGrid();try{renderAnalytics();}catch(e){}}if(key==='analytics')renderAnalytics();if(key==='podcast')renderPod();if(key==='profile')renderProfile();if(key==='tasks')renderTasks();if(key==='schedule')renderScheduled();if(key==='audience')renderAudience();if(key==='dashboard'){renderScheduled();renderTasks();if(typeof renderDashDone==='function')renderDashDone();if(typeof renderDashIdeas==='function')renderDashIdeas();}if(key==='settings'&&typeof renderSettings==='function')renderSettings();if(key==='aiteam'&&typeof renderAiTeam==='function')renderAiTeam();}catch(e){console.error(e);}},40);
 }
-function goToAddAccount(){switchView('accounts');setTimeout(()=>{switchAccTab('my');setTimeout(()=>{const t=document.getElementById('myAddHandle');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}},100);},50);}
+function goToAddAccount(){switchView('accounts');setTimeout(()=>{switchAccTab('my');setTimeout(()=>{const f=document.getElementById('myAddForm');if(f)f.style.display='';const b=document.getElementById('myAddBody');if(b)b.style.display='block';const t=document.getElementById('myAddHandle');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}},100);},50);}
 function accPageBtnClick(){
   if(_accActiveTab==='metrics'){
     const t=document.getElementById('addHandle');
     if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}
   } else {
-    const t=document.getElementById('myAddHandle');
-    if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}
+    const form=document.getElementById('myAddForm');
+    if(form)form.style.display='';
+    const body=document.getElementById('myAddBody');
+    if(body)body.style.display='block';
+    setTimeout(()=>{const t=document.getElementById('myAddHandle');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}},60);
   }
 }
 function addAccountFromMy(){
@@ -4522,6 +4525,7 @@ function addAccountFromMy(){
   const url=g('myAddUrl').value.trim()||undefined;
   accounts.push({id:Date.now(),plat,handle,url,count,prev:count,goal,history:[count]});
   ['myAddHandle','myAddCount','myAddGoal','myAddUrl'].forEach(i=>{if(g(i))g(i).value='';});
+  const f=g('myAddForm');if(f)f.style.display='none';
   SS('atyaf_accounts',accounts);
   try{renderAccountsGrid();}catch(e){}try{renderTracker();}catch(e){}try{renderDashAccounts();}catch(e){}
   const m=document.createElement('div');m.textContent='تمت إضافة الحساب @'+handle;m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(5,105,133,.95);color:#fff;padding:12px 24px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(m);setTimeout(()=>m.remove(),2500);
