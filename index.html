@@ -1246,6 +1246,18 @@ select option{background:#fff;color:#000}
         </div>
       </div>
 
+      <!-- Grand total across all platforms (moved here from Accounts tab) -->
+      <div class="card glass" style="margin-bottom:18px">
+        <div class="card-head">
+          <div><div class="card-title"><i class="fa-solid fa-globe" style="color:#6ea8ff"></i>الإجمالي عبر كل المنصات</div><div class="card-sub">مجموع المتابعين والحسابات حسب المنصة</div></div>
+          <div class="kpi-icon" onclick="switchView('accounts')" title="فتح قسم الحسابات" style="color:#fff;background:linear-gradient(145deg,#1e293b,#0b1220);width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.5);cursor:pointer;transition:transform .15s,box-shadow .15s" onmouseover="this.style.transform='scale(1.08)';this.style.boxShadow='inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.4),0 10px 22px rgba(0,0,0,.6)'" onmouseout="this.style.transform='';this.style.boxShadow='inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.5)'"><i class="fa-solid fa-users"></i></div>
+        </div>
+        <div style="padding:16px">
+          <div id="anGrandTotal"></div>
+          <div id="anPlatSummary" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"></div>
+        </div>
+      </div>
+
       <!-- KPIs -->
       <div class="kpi-grid" id="dashAccounts"></div>
 
@@ -1695,14 +1707,6 @@ select option{background:#fff;color:#000}
       </div>
 
       <div id="tabPanelMy" class="acc-panel">
-        <!-- Grand total across all platforms (moved here from Analytics) -->
-        <div class="card glass" style="margin-bottom:18px">
-          <div class="card-head"><div><div class="card-title"><i class="fa-solid fa-globe" style="color:#6ea8ff"></i>الإجمالي عبر كل المنصات</div><div class="card-sub">مجموع المتابعين والحسابات حسب المنصة</div></div></div>
-          <div style="padding:16px">
-            <div id="anGrandTotal"></div>
-            <div id="anPlatSummary" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"></div>
-          </div>
-        </div>
         <!-- Add account form for the حساباتي tab -->
         <div class="card glass add-form" id="myAddForm" style="margin-bottom:18px;display:none">
           <div class="card-head">
@@ -2150,7 +2154,7 @@ window.addEventListener('load',()=>{
     if(b)b.style.display=s.parentElement.querySelector('.q-np-inline')?'':'none';
   };
 })();
-window.addEventListener('load',()=>{qPlatCSS();qFillPlatSelects();});
+window.addEventListener('load',()=>{qPlatCSS();qFillPlatSelects();setTimeout(()=>{try{renderAnalytics();}catch(e){}},200);});
 
 // ============ TRACKER + CHANNEL logic ============
 const PLAT = {
@@ -4583,7 +4587,7 @@ function switchView(key){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   const v=document.getElementById('view-'+key);if(v)v.classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
-  setTimeout(()=>{try{if(key==='tracker')renderTracker();if(key==='channel')renderChannel();if(key==='accounts'){renderAccountsGrid();try{renderAnalytics();}catch(e){}}if(key==='analytics')renderAnalytics();if(key==='podcast')renderPod();if(key==='profile')renderProfile();if(key==='tasks')renderTasks();if(key==='schedule')renderScheduled();if(key==='audience')renderAudience();if(key==='dashboard'){renderScheduled();renderTasks();if(typeof renderDashDone==='function')renderDashDone();if(typeof renderDashIdeas==='function')renderDashIdeas();}if(key==='settings'&&typeof renderSettings==='function')renderSettings();if(key==='aiteam'&&typeof renderAiTeam==='function')renderAiTeam();}catch(e){console.error(e);}},40);
+  setTimeout(()=>{try{if(key==='tracker')renderTracker();if(key==='channel')renderChannel();if(key==='accounts'){renderAccountsGrid();try{renderAnalytics();}catch(e){}}if(key==='analytics')renderAnalytics();if(key==='podcast')renderPod();if(key==='profile')renderProfile();if(key==='tasks')renderTasks();if(key==='schedule')renderScheduled();if(key==='audience')renderAudience();if(key==='dashboard'){renderScheduled();renderTasks();if(typeof renderDashDone==='function')renderDashDone();if(typeof renderDashIdeas==='function')renderDashIdeas();try{renderAnalytics();}catch(e){}}if(key==='settings'&&typeof renderSettings==='function')renderSettings();if(key==='aiteam'&&typeof renderAiTeam==='function')renderAiTeam();}catch(e){console.error(e);}},40);
 }
 function goToAddAccount(){switchView('accounts');setTimeout(()=>{switchAccTab('my');setTimeout(()=>{const f=document.getElementById('myAddForm');if(f)f.style.display='';const b=document.getElementById('myAddBody');if(b)b.style.display='block';const t=document.getElementById('myAddHandle');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}},100);},50);}
 function qAddAccountForPlat(platKey){
@@ -4753,7 +4757,6 @@ function renderDashAccounts(){
   el.className='';
   el.style.display='block';
   el.innerHTML=`
-    <div style="display:flex;justify-content:center;margin-bottom:20px"><div style="width:100%;max-width:480px;text-align:center">${platCards}</div></div>
     <h3 style="font-size:13px;color:var(--text-dim);margin:0 0 10px;font-weight:600"><i class="fa-solid fa-at" style="color:var(--accent);margin-left:6px"></i>كل الحسابات على حدة</h3>
     ${multiHTML}${singleHTML}
   `;
