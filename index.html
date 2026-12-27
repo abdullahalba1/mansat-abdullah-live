@@ -1016,7 +1016,6 @@ select option{background:#fff;color:#000}
   <!-- SIDEBAR -->
   <aside class="sidebar glass">
     <div class="brand" style="position:relative">
-      <button id="qSbToggle" onclick="qToggleSidebar()" title="إخفاء القائمة (Ctrl+B)" style="position:absolute;top:10px;right:10px;background:linear-gradient(135deg,rgba(194,162,103,.22),rgba(194,162,103,.08));border:1px solid rgba(194,162,103,.4);color:#c2a267;width:32px;height:32px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;z-index:5;font-size:12px" onmouseover="this.style.background='rgba(194,162,103,.35)';this.style.color='#fff'" onmouseout="this.style.background='linear-gradient(135deg,rgba(194,162,103,.22),rgba(194,162,103,.08))';this.style.color='#c2a267'"><i class="fa-solid fa-angles-right"></i></button>
       <button id="brandAuthBtn" onclick="topAuthClick()" title="تسجيل الدخول/الخروج" style="position:absolute;top:10px;left:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#5ee6a8;width:36px;height:36px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:5" onmouseover="this.style.background='rgba(255,255,255,.1)'" onmouseout="this.style.background='rgba(255,255,255,.05)'"><i id="brandAuthIc" class="fa-solid fa-lock"></i></button>
       <div class="brand-logo" role="button" tabindex="0" title="لوحة التحكم" style="cursor:pointer" onclick="var d=document.querySelector('.nav-item[data-view=dashboard]');if(d)d.click();" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
         <img src="logo.png" alt="منصة عبدالله التقنية">
@@ -1181,7 +1180,6 @@ select option{background:#fff;color:#000}
       </style>
       <button class="icon-btn" title="تحديث المنصة" onclick="checkForUpdate()"><i class="fa-solid fa-arrows-rotate"></i></button>
       <button class="primary-btn" onclick="switchView('schedule');setTimeout(toggleSchedForm,100)"><i class="fa-solid fa-plus"></i><span>منشور جديد</span></button>
-      <button id="qSbShow" onclick="qToggleSidebar()" title="إظهار القائمة (Ctrl+B)" style="display:none;width:42px;height:42px;background:rgba(194,162,103,.15);border:0.5px solid rgba(194,162,103,.3);color:#c2a267;border-radius:12px;align-items:center;justify-content:center;cursor:pointer;font-size:14px;flex-shrink:0;transition:.2s" onmouseover="this.style.background='rgba(194,162,103,.25)'" onmouseout="this.style.background='rgba(194,162,103,.15)'"><i class="fa-solid fa-bars"></i></button>
     </div>
     <style>
       .sidebar{transition:all .4s cubic-bezier(.32,.72,0,1)}
@@ -6120,6 +6118,63 @@ document.getElementById('qBkpFileInput').onchange=function(e){if(!e.target.files
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',injectBtn);else injectBtn();
 })();
+</script>
+
+<!-- ==================== SIDEBAR PULL-TAB ==================== -->
+<style>
+  #qSbPullTab{position:fixed;bottom:18px;right:18px;width:46px;height:36px;background:linear-gradient(135deg,rgba(194,162,103,.95),rgba(229,200,138,.85));border:0.5px solid rgba(255,255,255,.3);color:#1d3a5a;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;z-index:9998;box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3);transition:all .35s cubic-bezier(.32,.72,0,1);font-weight:700}
+  #qSbPullTab:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(194,162,103,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+  #qSbPullTab i{transition:transform .4s cubic-bezier(.32,.72,0,1)}
+  /* When sidebar visible: arrow up (pull up to hide) */
+  #qSbPullTab .qsp-dn{display:none}
+  /* When sidebar hidden: arrow down (pull down to restore), and tab glides into a lower pill */
+  .app.q-sb-hidden ~ #qSbPullTab,
+  body.q-sb-hidden-body #qSbPullTab{background:linear-gradient(135deg,rgba(194,162,103,.75),rgba(194,162,103,.4));color:#fff;border-color:rgba(194,162,103,.6)}
+  .app.q-sb-hidden ~ #qSbPullTab .qsp-up,
+  body.q-sb-hidden-body #qSbPullTab .qsp-up{display:none}
+  .app.q-sb-hidden ~ #qSbPullTab .qsp-dn,
+  body.q-sb-hidden-body #qSbPullTab .qsp-dn{display:inline-block}
+  /* Place the tab under the sidebar's profile footer when visible: bottom of sidebar column (right in RTL) */
+  @media (min-width:900px){
+    #qSbPullTab{bottom:14px;right:calc(50% + 0px)} /* fallback positioning overridden below */
+  }
+</style>
+<button id="qSbPullTab" onclick="qToggleSidebar()" title="إخفاء/إظهار القائمة (Ctrl+B)" aria-label="تبديل القائمة">
+  <i class="fa-solid fa-angles-up qsp-up"></i>
+  <i class="fa-solid fa-angles-down qsp-dn"></i>
+</button>
+<script>
+  (function(){
+    function placeTab(){
+      var tab=document.getElementById('qSbPullTab');if(!tab)return;
+      var sb=document.querySelector('.sidebar');
+      var app=document.querySelector('.app');
+      var hidden=app&&app.classList.contains('q-sb-hidden');
+      if(sb&&!hidden){
+        var r=sb.getBoundingClientRect();
+        // Place button below sidebar's footer, centered on sidebar width, RTL-aware
+        tab.style.right=(window.innerWidth-r.right+r.width/2-23)+'px';
+        tab.style.bottom='14px';
+        document.body.classList.remove('q-sb-hidden-body');
+      }else{
+        // Hidden: pin to the right edge (RTL start)
+        tab.style.right='18px';
+        tab.style.bottom='18px';
+        document.body.classList.add('q-sb-hidden-body');
+      }
+    }
+    window.addEventListener('resize',placeTab);
+    // Observe sidebar class changes to re-sync
+    var obs=new MutationObserver(placeTab);
+    document.addEventListener('DOMContentLoaded',function(){
+      var app=document.querySelector('.app');if(app)obs.observe(app,{attributes:true,attributeFilter:['class']});
+      placeTab();setTimeout(placeTab,500);setTimeout(placeTab,1500);
+    });
+    if(document.readyState!=='loading'){
+      var app=document.querySelector('.app');if(app)obs.observe(app,{attributes:true,attributeFilter:['class']});
+      setTimeout(placeTab,100);setTimeout(placeTab,600);
+    }
+  })();
 </script>
 
 <!-- ==================== ATYAF RESILIENCE LAYER ==================== -->
