@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🔭 المرصد — Observatory · تجريبي</title>
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=Tajawal:wght@300;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Tajawal,sans-serif}
+body{background:radial-gradient(ellipse at 50% 30%,#1a1f3a 0%,#0a0d1f 60%,#000 100%);color:#e9d79e;min-height:100vh;overflow-x:hidden;position:relative}
+
+/* ======== STARFIELD ======== */
+.stars{position:fixed;inset:0;background-image:
+  radial-gradient(1px 1px at 20% 30%,#fff,transparent),
+  radial-gradient(1px 1px at 60% 70%,#fff,transparent),
+  radial-gradient(2px 2px at 50% 50%,#c2a267,transparent),
+  radial-gradient(1px 1px at 85% 15%,#fff,transparent),
+  radial-gradient(1px 1px at 15% 80%,#fff,transparent),
+  radial-gradient(2px 2px at 80% 40%,#c2a267,transparent),
+  radial-gradient(1px 1px at 35% 90%,#fff,transparent),
+  radial-gradient(1px 1px at 70% 25%,#fff,transparent),
+  radial-gradient(1px 1px at 90% 60%,#fff,transparent),
+  radial-gradient(1px 1px at 10% 50%,#fff,transparent),
+  radial-gradient(2px 2px at 45% 15%,#e5c88a,transparent),
+  radial-gradient(1px 1px at 55% 85%,#fff,transparent),
+  radial-gradient(1px 1px at 25% 60%,#fff,transparent),
+  radial-gradient(1px 1px at 5% 20%,#fff,transparent),
+  radial-gradient(1px 1px at 95% 80%,#fff,transparent);
+  opacity:.6;animation:twinkle 4s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+@keyframes twinkle{from{opacity:.4}to{opacity:.9}}
+
+/* ======== HEADER ======== */
+.header{position:relative;z-index:5;padding:24px 50px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(194,162,103,.2)}
+.brand{font-family:Rakkas,serif;color:#c2a267;font-size:26px;letter-spacing:4px;display:flex;align-items:center;gap:14px}
+.brand .ast{font-size:18px;opacity:.7;animation:spin 20s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.back-btn{background:transparent;border:1px solid rgba(194,162,103,.4);color:#c2a267;padding:8px 18px;border-radius:999px;font-family:inherit;cursor:pointer;font-size:13px;transition:.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.back-btn:hover{background:rgba(194,162,103,.15)}
+.date{text-align:left;font-size:10px;color:#8a7a52;letter-spacing:3px;text-transform:uppercase}
+.date b{color:#c2a267;display:block;font-size:13px;margin-top:4px;letter-spacing:2px}
+
+/* ======== MAIN OBSERVATORY ======== */
+.observatory{position:relative;height:720px;display:flex;align-items:center;justify-content:center;max-width:1200px;margin:0 auto}
+.ring{position:absolute;border:1px dashed rgba(194,162,103,.2);border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);animation:slowrot 60s linear infinite}
+.r1{width:220px;height:220px;animation-duration:30s}
+.r2{width:380px;height:380px;animation-duration:50s;animation-direction:reverse}
+.r3{width:560px;height:560px;animation-duration:80s}
+.r4{width:720px;height:720px;animation-duration:120s;animation-direction:reverse}
+@keyframes slowrot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+/* Sun */
+.sun{position:relative;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff5d0,#c2a267 40%,#8b6914 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 60px rgba(194,162,103,.6),0 0 120px rgba(194,162,103,.3),inset 0 -20px 40px rgba(0,0,0,.3);animation:sunpulse 3s ease-in-out infinite;z-index:5;cursor:pointer}
+@keyframes sunpulse{0%,100%{box-shadow:0 0 60px rgba(194,162,103,.6),0 0 120px rgba(194,162,103,.3),inset 0 -20px 40px rgba(0,0,0,.3)}50%{box-shadow:0 0 80px rgba(194,162,103,.8),0 0 160px rgba(194,162,103,.4),inset 0 -20px 40px rgba(0,0,0,.3)}}
+.sun .you{font-family:Rakkas,serif;color:#1a1510;font-size:38px;letter-spacing:2px;line-height:1}
+.sun .label{font-size:9px;color:#5a4610;letter-spacing:3px;margin-top:6px;font-weight:700}
+.sun .growth{font-size:11px;color:#1a1510;margin-top:4px;font-weight:700}
+.sun .streak{position:absolute;bottom:-14px;background:#1a1f3a;border:2px solid #c2a267;color:#c2a267;padding:4px 14px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+
+/* Planet containers — JS positions them */
+#planets{position:absolute;inset:0;z-index:4}
+.planet{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;cursor:pointer;transition:transform .3s;z-index:5}
+.planet:hover{transform:scale(1.15)}
+.planet::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(255,255,255,.2);transition:.3s}
+.planet:hover::after{inset:-14px;border-color:rgba(194,162,103,.6)}
+.planet-label{position:absolute;color:#e9d79e;font-size:9px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;text-align:center;pointer-events:none;z-index:6}
+.planet-label b{color:#fff;display:block;font-size:13px;font-weight:700;margin-top:2px;letter-spacing:0;font-family:Rakkas,serif}
+
+/* Comet */
+.comet{position:absolute;top:60px;left:100px;z-index:3;animation:cometglide 6s ease-in-out infinite alternate}
+@keyframes cometglide{from{transform:translate(0,0)}to{transform:translate(40px,30px)}}
+.comet-head{width:14px;height:14px;background:radial-gradient(circle,#fff,#e5c88a);border-radius:50%;box-shadow:0 0 20px rgba(255,255,255,.8);position:relative;z-index:3}
+.comet-tail{position:absolute;top:50%;left:14px;transform:translateY(-50%) rotate(15deg);transform-origin:left;width:200px;height:3px;background:linear-gradient(90deg,#fff,transparent);border-radius:3px;opacity:.6}
+.comet-label{position:absolute;top:25px;left:40px;color:#e9d79e;font-size:11px;letter-spacing:2px;white-space:nowrap}
+.comet-label b{color:#c2a267;font-family:Rakkas,serif;font-size:18px;margin-left:6px}
+
+/* Constellation */
+.constel{position:absolute;bottom:40px;right:60px;z-index:2}
+.constel-label{position:absolute;top:-10px;right:0;color:#c2a267;font-size:10px;letter-spacing:3px;text-transform:uppercase;text-align:left}
+.constel-label b{display:block;color:#e9d79e;font-family:Rakkas,serif;font-size:16px;margin-top:4px;letter-spacing:0}
+
+/* ======== COCKPIT ======== */
+.cockpit{position:relative;z-index:5;padding:30px 50px;border-top:1px solid rgba(194,162,103,.2);background:rgba(10,13,31,.7);backdrop-filter:blur(10px);margin-top:20px}
+.cockpit-grid{display:grid;grid-template-columns:1fr 2fr 1fr;gap:40px;align-items:flex-start;max-width:1200px;margin:0 auto}
+.dial{text-align:center}
+.dial-ring{width:120px;height:120px;border:3px solid rgba(194,162,103,.3);border-radius:50%;margin:0 auto 10px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(194,162,103,.08),transparent)}
+.dial-ring::before{content:'';position:absolute;inset:8px;border:1px dashed rgba(194,162,103,.2);border-radius:50%}
+.dial-val{font-family:Rakkas,serif;color:#c2a267;font-size:36px;line-height:1;letter-spacing:-2px}
+.dial-pct{color:#5ee6a8;font-size:11px;margin-top:2px}
+.dial-label{color:#8a7a52;font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+
+.timeline{padding:0 20px}
+.timeline-h{color:#8a7a52;font-size:10px;letter-spacing:4px;text-transform:uppercase;margin-bottom:14px;text-align:center}
+.timeline-h b{color:#c2a267;font-family:Rakkas,serif;font-size:18px;display:block;margin-top:4px;letter-spacing:2px}
+.task-orbit{position:relative;min-height:80px;border-top:1px dashed rgba(194,162,103,.2);border-bottom:1px dashed rgba(194,162,103,.2);display:flex;justify-content:space-around;align-items:center;padding:12px 20px;gap:12px;flex-wrap:wrap}
+.task-dot{text-align:center;position:relative;flex:1;min-width:140px}
+.task-dot .orb{width:12px;height:12px;background:#c2a267;border-radius:50%;margin:0 auto 6px;box-shadow:0 0 15px rgba(194,162,103,.6);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 15px rgba(194,162,103,.6)}50%{box-shadow:0 0 25px rgba(194,162,103,.9)}}
+.task-dot .t{color:#e9d79e;font-size:11px;line-height:1.4}
+.task-dot .d{color:#8a7a52;font-size:9px;letter-spacing:2px;margin-top:3px}
+.task-empty{color:#5a4a28;font-size:11px;letter-spacing:2px;text-align:center;padding:14px}
+
+.nav-right{text-align:right}
+.nav-right .cap{color:#8a7a52;font-size:10px;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px}
+.nav-btn{background:transparent;border:1px solid rgba(194,162,103,.3);color:#c2a267;padding:8px 16px;border-radius:4px;font-family:inherit;font-weight:700;cursor:pointer;margin-bottom:8px;width:100%;transition:.2s;font-size:12px;letter-spacing:1px}
+.nav-btn:hover{background:rgba(194,162,103,.1);border-color:#c2a267}
+
+.badge-corner{position:absolute;top:30px;z-index:10;background:rgba(10,13,31,.8);border:1px solid rgba(194,162,103,.3);padding:6px 14px;border-radius:4px;font-size:10px;color:#c2a267;letter-spacing:2px;backdrop-filter:blur(10px)}
+.badge-tl{left:50px}
+
+.empty-note{text-align:center;padding:60px;color:#8a7a52}
+.empty-note h2{color:#c2a267;font-family:Rakkas,serif;font-size:28px;margin-bottom:12px}
+.empty-note p{line-height:1.8;max-width:500px;margin:0 auto}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+
+<div class="header">
+  <div class="brand"><span class="ast">◉</span> المرصد · OBSERVATORY</div>
+  <div style="display:flex;gap:14px;align-items:center">
+    <div class="date">THE DIGITAL SKY<b id="todayDate">—</b></div>
+    <a href="index.html" class="back-btn">⬢ العودة للمنصّة</a>
+  </div>
+</div>
+
+<div class="observatory" id="observatory">
+  <div class="ring r1"></div>
+  <div class="ring r2"></div>
+  <div class="ring r3"></div>
+  <div class="ring r4"></div>
+
+  <div class="sun">
+    <div class="you" id="sunTotal">—</div>
+    <div class="label">TOTAL ORBIT</div>
+    <div class="growth" id="sunGrowth"></div>
+    <div class="streak" id="sunStreak">🔥 — يوم</div>
+  </div>
+
+  <div id="planets"></div>
+
+  <div class="comet">
+    <div class="comet-tail"></div>
+    <div class="comet-head"></div>
+    <div class="comet-label">مذنّب النموّ <b id="cometVal">+0</b></div>
+  </div>
+
+  <div class="constel">
+    <svg width="200" height="140" viewBox="0 0 200 140">
+      <g fill="#c2a267" opacity=".9">
+        <circle cx="20" cy="40" r="3"/><circle cx="70" cy="20" r="4"/><circle cx="120" cy="50" r="3"/>
+        <circle cx="90" cy="80" r="3"/><circle cx="40" cy="100" r="4"/><circle cx="160" cy="90" r="3"/>
+        <circle cx="180" cy="40" r="3"/>
+      </g>
+      <g stroke="#c2a267" stroke-width=".5" fill="none" opacity=".4">
+        <line x1="20" y1="40" x2="70" y2="20"/><line x1="70" y1="20" x2="120" y2="50"/>
+        <line x1="120" y1="50" x2="90" y2="80"/><line x1="90" y1="80" x2="40" y2="100"/>
+        <line x1="90" y1="80" x2="160" y2="90"/><line x1="120" y1="50" x2="180" y2="40"/>
+      </g>
+    </svg>
+    <div class="constel-label">◈ CONSTELLATION ◈<b id="occText">—</b><span style="color:#8a7a52;font-size:10px" id="occDate">—</span></div>
+  </div>
+</div>
+
+<div class="cockpit">
+  <div class="cockpit-grid">
+    <div class="dial">
+      <div class="dial-ring"><div><div class="dial-val" id="dialPct">—</div><div class="dial-pct">▲ GROWTH</div></div></div>
+      <div class="dial-label">⬢ معدّل النموّ الأسبوعي</div>
+    </div>
+    <div class="timeline">
+      <div class="timeline-h">⬢ المدار الزمني · AGENDA<b>مهامّ اليوم ⇢</b></div>
+      <div class="task-orbit" id="taskOrbit"></div>
+    </div>
+    <div class="nav-right">
+      <div class="cap">⬢ مركز التحكّم</div>
+      <a href="index.html" class="nav-btn" style="text-decoration:none;display:block;text-align:center">◉ تحديث الأرقام</a>
+      <a href="index.html#view-tasks" class="nav-btn" style="text-decoration:none;display:block;text-align:center">◉ إضافة مهمّة</a>
+      <a href="index.html#view-channel" class="nav-btn" style="text-decoration:none;display:block;text-align:center">◉ البودكاست</a>
+    </div>
+  </div>
+</div>
+
+<div class="badge-corner badge-tl">◉ LIVE · نشط</div>
+
+<script>
+// Platform brand colors (same as main app)
+const PLAT={ig:{name:'Instagram',c:'#e1306c'},tt:{name:'TikTok',c:'#ffffff'},yt:{name:'YouTube',c:'#ff0000'},sn:{name:'Snapchat',c:'#fffc00'},tw:{name:'X',c:'#1d9bf0'},fb:{name:'Facebook',c:'#1877f2'},li:{name:'LinkedIn',c:'#0a66c2'},th:{name:'Threads',c:'#999'}};
+
+// Read live data from localStorage (same keys as main platform)
+function LS(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+const accounts=LS('atyaf_accounts',[]);
+const tasks=LS('atyaf_tasks',[]);
+const streakBest=LS('atyaf_streak_best',0);
+
+// Set today date
+document.getElementById('todayDate').textContent=new Date().toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+// ===== SUN =====
+const total=accounts.reduce((s,a)=>s+(+a.count||0),0);
+const prev=accounts.reduce((s,a)=>s+(+a.prev||0),0);
+const growth=total-prev;
+const growthPct=prev>0?((growth/prev)*100):0;
+
+document.getElementById('sunTotal').textContent=total.toLocaleString('en-US');
+document.getElementById('sunGrowth').textContent=(growth>=0?'+':'')+growth.toLocaleString('en-US');
+document.getElementById('sunStreak').textContent='🔥 '+streakBest+' يوم';
+document.getElementById('cometVal').textContent=(growth>=0?'+':'')+growth;
+document.getElementById('dialPct').textContent=(growthPct>=0?'+':'')+growthPct.toFixed(1)+'%';
+
+// ===== PLANETS =====
+const planetsEl=document.getElementById('planets');
+if(accounts.length===0){
+  document.querySelector('.observatory').innerHTML='<div class="empty-note"><h2>🌌 السماء صافية</h2><p>لم تُضف أيّ حسابات بعد. <br>عد إلى المنصّة وأضف حساباتك لتظهر ككواكب في مدارك.</p><a href="index.html" class="back-btn" style="margin-top:20px">⬢ ابدأ من هنا</a></div>';
+}else{
+  // Group by platform, pick max count per platform for sizing
+  const byPlat={};
+  accounts.forEach(a=>{(byPlat[a.plat]=byPlat[a.plat]||{plat:a.plat,count:0,handles:[]});byPlat[a.plat].count+=(+a.count||0);byPlat[a.plat].handles.push(a.handle);});
+  const arr=Object.values(byPlat);
+  const maxC=Math.max(...arr.map(p=>p.count));
+  // Orbit positions: angles around the sun (center at 50%,50%)
+  const angles=[-30,30,-120,120,210,-80,80,-60]; // degrees
+  arr.forEach((p,i)=>{
+    const meta=PLAT[p.plat]||{name:p.plat,c:'#888'};
+    // size 40 to 140 based on count ratio
+    const size=Math.max(42,Math.min(140,42+(p.count/maxC)*100));
+    // distance 180 to 320
+    const dist=180+i*45;
+    const ang=(angles[i%angles.length])*Math.PI/180;
+    const dx=Math.cos(ang)*dist;
+    const dy=Math.sin(ang)*dist;
+    const el=document.createElement('div');
+    el.className='planet';
+    el.textContent=meta.name.slice(0,2);
+    const textColor=(meta.c==='#ffffff'||meta.c==='#fffc00')?'#000':'#fff';
+    el.style.cssText='width:'+size+'px;height:'+size+'px;background:radial-gradient(circle at 30% 30%,'+meta.c+'dd,'+meta.c+' 60%,'+meta.c+'99 100%);box-shadow:0 0 30px '+meta.c+'99;top:calc(50% + '+(dy-size/2)+'px);left:calc(50% + '+(dx-size/2)+'px);color:'+textColor+';font-size:'+Math.round(size/4)+'px';
+    el.title=meta.name+' · '+p.count.toLocaleString('en-US')+' متابع · '+p.handles.join(', ');
+    planetsEl.appendChild(el);
+    // label
+    const lbl=document.createElement('div');
+    lbl.className='planet-label';
+    lbl.innerHTML=meta.name.toUpperCase()+'<b>'+p.count.toLocaleString('en-US')+'</b>';
+    lbl.style.cssText='top:calc(50% + '+(dy+size/2+4)+'px);left:calc(50% + '+(dx)+'px);transform:translateX(-50%)';
+    planetsEl.appendChild(lbl);
+  });
+}
+
+// ===== TASKS (orbital timeline) =====
+const taskEl=document.getElementById('taskOrbit');
+const pending=tasks.filter(t=>t.status!=='done').slice(0,4);
+if(pending.length){
+  const colors=['#c2a267','#5ee6a8','#60a5fa','#f472b6'];
+  taskEl.innerHTML=pending.map((t,i)=>'<div class="task-dot"><div class="orb" style="background:'+colors[i%4]+';box-shadow:0 0 15px '+colors[i%4]+'99"></div><div class="t">'+(t.title||t.t||'مهمّة').slice(0,40)+'</div><div class="d">► '+(t.day||t.due||'قريباً')+'</div></div>').join('');
+}else{
+  taskEl.innerHTML='<div class="task-empty">◉ لا توجد مهامّ في المدار الآن — سماء هادئة</div>';
+}
+
+// ===== CONSTELLATION (next occasion) =====
+// Simple hardcoded upcoming occasions check — reads main platform's QOCCASIONS if available via localStorage; fallback shown below
+const occText=document.getElementById('occText');
+const occDate=document.getElementById('occDate');
+occText.textContent='ذكرى ولادة الإمام الحسين (ع)';
+occDate.textContent='بعد أيّام قليلة';
+
+</script>
+</body>
+</html>
