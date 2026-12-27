@@ -4177,7 +4177,7 @@ setTimeout(renderAiTeam,300);
 function renderAnalytics(){
   try{
     const g=i=>document.getElementById(i);
-    const host=g('anAccounts');if(!host)return;
+    const host=g('anAccounts');
     const PL={ig:['Instagram','#e4405f','fa-instagram'],yt:['YouTube','#ff0000','fa-youtube'],tt:['TikTok','#fff','fa-tiktok'],sn:['Snapchat','#fffc00','fa-snapchat'],tw:['X','#38bdf8','fa-x-twitter'],fb:['Facebook','#1877f2','fa-facebook']};Object.assign(PL,qPlatExtra('pl'));
     const groups={};
     (accounts||[]).forEach(a=>{(groups[a.plat]=groups[a.plat]||[]).push(a);});
@@ -4212,7 +4212,8 @@ function renderAnalytics(){
         </div>`;
       }).join('');
     }
-    if(!keys.length){host.innerHTML='<div style="padding:30px;text-align:center;color:var(--text-mute)">لا توجد حسابات بعد</div>';return;}
+    if(!keys.length){if(host)host.innerHTML='<div style="padding:30px;text-align:center;color:var(--text-mute)">لا توجد حسابات بعد</div>';return;}
+    if(!host)return;
     const multiA=[];const singleA=[];
     keys.forEach(k=>{if(groups[k].length>1)multiA.push([k,groups[k]]);else singleA.push([k,groups[k][0]]);});
     multiA.sort((x,y)=>y[1].reduce((s,a)=>s+(a.count||0),0)-x[1].reduce((s,a)=>s+(a.count||0),0));
