@@ -3144,6 +3144,7 @@ function switchAccTab(key){
   const my=document.getElementById('tabPanelMy');if(my)my.style.display=key==='my'?'':'none';
   const mt=document.getElementById('tabPanelMetrics');if(mt)mt.style.display=key==='metrics'?'':'none';
   const lbl=document.getElementById('accPageBtnLabel');if(lbl)lbl.textContent=key==='metrics'?'إضافة حساب للعدّاد':'إضافة حساب';
+  var pb=document.getElementById('accPageBtn');if(pb)pb.style.display=key==='metrics'?'none':'';
   if(key==='metrics')try{renderTracker();}catch(e){}
   if(key==='my')try{renderAccountsGrid();}catch(e){}
 }
@@ -4566,7 +4567,15 @@ function switchView(key){
   setTimeout(()=>{try{if(key==='tracker')renderTracker();if(key==='channel')renderChannel();if(key==='accounts'){renderAccountsGrid();try{renderAnalytics();}catch(e){}}if(key==='analytics')renderAnalytics();if(key==='podcast')renderPod();if(key==='profile')renderProfile();if(key==='tasks')renderTasks();if(key==='schedule')renderScheduled();if(key==='audience')renderAudience();if(key==='dashboard'){renderScheduled();renderTasks();if(typeof renderDashDone==='function')renderDashDone();if(typeof renderDashIdeas==='function')renderDashIdeas();}if(key==='settings'&&typeof renderSettings==='function')renderSettings();if(key==='aiteam'&&typeof renderAiTeam==='function')renderAiTeam();}catch(e){console.error(e);}},40);
 }
 function goToAddAccount(){switchView('accounts');setTimeout(()=>{switchAccTab('my');setTimeout(()=>{const f=document.getElementById('myAddForm');if(f)f.style.display='';const b=document.getElementById('myAddBody');if(b)b.style.display='block';const t=document.getElementById('myAddHandle');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}},100);},50);}
-function qAddAccountForPlat(platKey){switchAccTab('my');setTimeout(function(){var f=document.getElementById('myAddForm');if(f)f.style.display='';var b=document.getElementById('myAddBody');if(b)b.style.display='block';var sel=document.getElementById('myAddPlat');if(sel&&platKey){sel.value=platKey;try{sel.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}var t=document.getElementById('myAddHandle');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}},80);}
+function qAddAccountForPlat(platKey){
+  try{if(typeof accPageBtnClick==='function')accPageBtnClick();}catch(e){}
+  setTimeout(function(){
+    var sel=document.getElementById('addPlat')||document.getElementById('myAddPlat');
+    if(sel&&platKey){sel.value=platKey;try{sel.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+    var t=document.getElementById('addHandle')||document.getElementById('myAddHandle');
+    if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}
+  },100);
+}
 try{self.qAddAccountForPlat=qAddAccountForPlat;}catch(e){}
 function accPageBtnClick(){
   if(_accActiveTab==='metrics'){
