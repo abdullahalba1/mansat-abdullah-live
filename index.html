@@ -4726,11 +4726,53 @@ const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.t
   </div>
 </div>
 
-<div id="lockOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,#060606 0%,#101010 100%);backdrop-filter:blur(10px);align-items:center;justify-content:center;flex-direction:column;padding:20px">
-  <img src="brand-mark.png" alt="" style="width:120px;height:auto;opacity:.9;margin-bottom:20px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))">
-  <div style="background:linear-gradient(145deg,#1a1a1a,#0d0d0d);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:28px 32px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6)">
-    <h2 id="lockTitle" style="color:#f5f5f5;margin:0 0 6px;text-align:center;font-size:20px">منصة عبدالله</h2>
-    <div id="lockSub" style="color:#888;text-align:center;font-size:13px;margin-bottom:22px">أدخل بياناتك للمتابعة</div>
+<style id="qatifLoginStyles">
+@import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Rakkas&family=Reem+Kufi:wght@500;700&display=swap');
+#lockOverlay{--q-gold:#c2a267;--q-gold-l:#e5c88a;--q-green:#1d3a5a;--q-mud:#c9a876;--q-mud-d:#9e8358}
+#lockOverlay .q-sky{position:absolute;top:0;left:50%;transform:translateX(-50%);width:50%;height:35%;background:radial-gradient(ellipse at center,rgba(255,180,100,.4) 0,rgba(100,50,30,.5) 60%,transparent 100%),radial-gradient(circle at 20% 30%,#fff .5px,transparent 1px) 0 0/80px 80px;pointer-events:none}
+#lockOverlay .q-wall{position:absolute;top:0;bottom:0;width:30%;box-shadow:inset 0 0 50px rgba(0,0,0,.3);pointer-events:none}
+#lockOverlay .q-wall.l{right:0;background:linear-gradient(90deg,#9e8358 0%,#b89662 50%,#c9a876 100%)}
+#lockOverlay .q-wall.r{left:0;background:linear-gradient(-90deg,#9e8358 0%,#b89662 50%,#c9a876 100%)}
+#lockOverlay .q-wall::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 80px,rgba(0,0,0,.05) 80px 82px);mix-blend-mode:multiply}
+#lockOverlay .q-wall::after{content:'';position:absolute;top:0;left:0;right:0;height:25px;background:repeating-linear-gradient(90deg,#c9a876 0 18px,transparent 18px 26px,#c9a876 26px 44px,transparent 44px 52px);background-size:52px 25px}
+#lockOverlay .q-mwin{position:absolute;top:35%;width:80px;height:140px;background:#4a3425;padding:5px;border-radius:40px 40px 0 0;box-shadow:0 0 0 3px #c2a267,0 10px 25px rgba(0,0,0,.5);pointer-events:none}
+#lockOverlay .q-mwin::before{content:'';position:absolute;inset:5px;background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(194,162,103,.5) 5px 6px),repeating-linear-gradient(-45deg,transparent 0 5px,rgba(194,162,103,.5) 5px 6px),radial-gradient(circle,rgba(255,180,100,.15),rgba(0,0,0,.6));border-radius:35px 35px 0 0}
+#lockOverlay .q-mwin.l{right:30px}
+#lockOverlay .q-mwin.r{left:30px}
+#lockOverlay .q-floor{position:absolute;bottom:0;left:0;right:0;height:50%;background:linear-gradient(180deg,transparent 0,rgba(74,52,37,.6) 40%,rgba(74,52,37,.95) 100%),repeating-conic-gradient(from 0deg at 50% 100%,#8b6f4a 0deg 8deg,#a38463 8deg 16deg);pointer-events:none}
+#lockOverlay .q-palm{position:absolute;bottom:0;right:22%;width:120px;height:260px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 260'%3E%3Cg fill='%234a3425' fill-opacity='.9'%3E%3Crect x='55' y='100' width='10' height='160'/%3E%3Cpath d='M60 100 Q10 70 0 15 Q35 55 60 90 M60 100 Q110 70 120 15 Q85 55 60 90 M60 100 Q20 85 10 25 Q40 65 60 95 M60 100 Q100 85 110 25 Q80 65 60 95 M60 100 Q60 60 45 10 Q58 50 60 95 M60 100 Q60 60 75 10 Q62 50 60 95'/%3E%3C/g%3E%3C/svg%3E") center bottom/contain no-repeat;z-index:2;pointer-events:none}
+#lockOverlay .q-majlis{position:relative;z-index:3;width:100%;max-width:440px;background:linear-gradient(180deg,#1d3a5a 0%,#0a1a2e 100%);border-radius:220px 220px 0 0;padding:90px 42px 40px;box-shadow:0 0 0 5px #c2a267,0 0 0 10px #4a3425,0 0 0 13px #c2a267,0 30px 80px rgba(0,0,0,.7),inset 0 10px 30px rgba(0,0,0,.4);margin-top:auto}
+#lockOverlay .q-majlis::before{content:'';position:absolute;top:30px;left:50%;transform:translateX(-50%);width:3px;height:30px;background:#c2a267;opacity:.5}
+#lockOverlay .q-lantern{position:absolute;top:60px;left:50%;transform:translateX(-50%);width:36px;height:50px;background:linear-gradient(180deg,#3d2415,#4a3425);border-radius:12px 12px 20px 20px;box-shadow:0 0 0 2px #c2a267,0 0 50px rgba(255,180,100,.5),0 0 30px rgba(255,180,100,.4);display:flex;align-items:center;justify-content:center;z-index:2}
+#lockOverlay .q-lantern::before{content:'';width:20px;height:28px;background:radial-gradient(circle,#ffb432 30%,#ff582c 80%);border-radius:4px;filter:blur(1px);box-shadow:0 0 20px #ffb432;animation:qflame 2s ease-in-out infinite}
+@keyframes qflame{50%{opacity:.7;transform:scale(.95)}}
+#lockOverlay .q-inside{position:relative;text-align:center}
+#lockOverlay .q-small{color:rgba(194,162,103,.75);font-family:'Reem Kufi','Rubik',sans-serif;font-size:10px;letter-spacing:5px;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+#lockOverlay .q-brandline{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px}
+#lockOverlay .q-brandline img{width:38px;height:38px;filter:drop-shadow(0 0 10px rgba(194,162,103,.4))}
+#lockOverlay .q-h1{font-family:'Rakkas',serif;color:var(--q-gold);font-size:28px;letter-spacing:-.5px}
+#lockOverlay .q-h2{font-family:'Amiri',serif;color:#fff;font-size:16px;margin-bottom:18px;font-weight:400;opacity:.85}
+#lockOverlay input[type="text"],#lockOverlay input[type="password"]{background:rgba(0,0,0,.35)!important;border:1px solid rgba(194,162,103,.3)!important;border-radius:10px!important;color:#fff!important;font-family:inherit!important;transition:.2s}
+#lockOverlay input:focus{border-color:var(--q-gold)!important;box-shadow:0 0 0 3px rgba(194,162,103,.15)!important;outline:0}
+#lockOverlay label{color:rgba(194,162,103,.75)!important;font-family:'Reem Kufi',sans-serif!important;font-weight:700!important;letter-spacing:2px!important;font-size:10.5px!important;text-transform:uppercase}
+#lockOverlay button.q-primary{background:linear-gradient(145deg,var(--q-gold),var(--q-gold-l))!important;color:var(--q-green)!important;border:0!important;font-weight:900!important;box-shadow:0 10px 25px rgba(194,162,103,.3),inset 0 1px 0 rgba(255,255,255,.4)!important}
+#lockOverlay button.q-secondary{background:transparent!important;color:rgba(194,162,103,.7)!important;border:1px solid rgba(194,162,103,.25)!important}
+#lockOverlay #lockRemember,#lockOverlay #lockRememberLogin{accent-color:var(--q-gold)!important}
+#lockOverlay #lockEmailShown{color:var(--q-gold)!important}
+#lockOverlay .q-close-row{color:rgba(194,162,103,.7)!important}
+</style>
+<div id="lockOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:#0a0603;align-items:flex-end;justify-content:center;padding:0;overflow:hidden">
+  <div class="q-sky"></div>
+  <div class="q-wall l"><div class="q-mwin l"></div></div>
+  <div class="q-wall r"><div class="q-mwin r"></div></div>
+  <div class="q-floor"></div>
+  <div class="q-palm"></div>
+  <div class="q-majlis">
+    <div class="q-lantern"></div>
+    <div class="q-inside">
+    <div class="q-small">· ادخل المجلس ·</div>
+    <div class="q-brandline"><img src="brand-mark.png" alt=""><h2 id="lockTitle" class="q-h1" style="margin:0">منصة عبدالله</h2></div>
+    <div id="lockSub" class="q-h2">أدخل بياناتك للمتابعة</div>
     <div id="lockSetup" style="display:none">
       <div id="lockSetupError" style="color:#f87171;font-size:12px;text-align:center;margin-bottom:10px;min-height:16px"></div>
       <label style="display:block;color:#aaa;font-size:12px;margin-bottom:6px">اسم المستخدم</label>
@@ -4740,7 +4782,7 @@ const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.t
       <label style="display:block;color:#aaa;font-size:12px;margin-bottom:6px">تأكيد PIN</label>
       <input id="lockPinConfirm" type="password" inputmode="numeric" maxlength="6" placeholder="••••" style="width:100%;padding:11px 14px;background:#0a0a0a;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#f5f5f5;font-size:16px;margin-bottom:16px;text-align:center;letter-spacing:8px" onkeydown="if(event.key==='Enter'){event.preventDefault();doSetupLogin();}">
       <label style="display:flex;align-items:center;gap:8px;color:#aaa;font-size:12px;margin-bottom:16px;cursor:pointer"><input id="lockRemember" type="checkbox" checked style="accent-color:#38bdf8"> حفظ بيانات تسجيل الدخول على هذا الجهاز</label>
-      <button onclick="doSetupLogin()" style="width:100%;padding:12px;background:linear-gradient(135deg,#38bdf8,#0369a1);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer">إنشاء حساب الدخول</button>
+      <button class="q-primary" onclick="doSetupLogin()" style="width:100%;padding:13px;border-radius:10px;font-size:14px;cursor:pointer;font-family:inherit">إنشاء حساب الدخول →</button>
     </div>
     <div id="lockLogin" style="display:none">
       <div id="lockEmailShown" style="text-align:center;color:#38bdf8;font-size:13px;margin-bottom:14px;direction:ltr"></div>
@@ -4748,8 +4790,9 @@ const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.t
       <input id="lockPin" type="password" inputmode="numeric" maxlength="6" placeholder="••••" style="width:100%;padding:12px 14px;background:#0a0a0a;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:#f5f5f5;font-size:18px;margin-bottom:14px;text-align:center;letter-spacing:10px" onkeydown="if(event.key==='Enter'){event.preventDefault();doLogin();}">
       <label style="display:flex;align-items:center;gap:8px;color:#aaa;font-size:12px;margin-bottom:14px;cursor:pointer"><input id="lockRememberLogin" type="checkbox" style="accent-color:#38bdf8"> حفظ تسجيل الدخول (لا يطلب PIN في المرات القادمة)</label>
       <div id="lockError" style="color:#f87171;font-size:12px;text-align:center;margin-bottom:10px;min-height:16px"></div>
-      <button onclick="doLogin()" style="width:100%;padding:12px;background:linear-gradient(135deg,#38bdf8,#0369a1);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px">دخول</button>
-      <button onclick="resetLogin()" style="width:100%;padding:8px;background:transparent;color:#888;border:1px solid rgba(255,255,255,.1);border-radius:10px;font-size:12px;cursor:pointer">نسيت الـ PIN — إعادة تعيين</button>
+      <button class="q-primary" onclick="doLogin()" style="width:100%;padding:13px;border-radius:10px;font-size:14px;cursor:pointer;margin-bottom:10px;font-family:inherit">دخول المجلس →</button>
+      <button class="q-secondary" onclick="resetLogin()" style="width:100%;padding:9px;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit">نسيت الـ PIN — إعادة تعيين</button>
+    </div>
     </div>
   </div>
 </div>
