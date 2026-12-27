@@ -2910,7 +2910,7 @@ function renderChannel(){
   if(_vfilt==='long')_byType=videos.filter(v=>v.type!=='short');
   else if(_vfilt==='short')_byType=videos.filter(v=>v.type==='short');
   const _filtered=_vq?_byType.filter(v=>(v.title||'').toLowerCase().includes(_vq)):_byType;
-  const sorted=[..._filtered].sort((a,b)=>sortKey==='date'?(((b.date?+new Date(b.date):Infinity)-(a.date?+new Date(a.date):Infinity))||(b.id-a.id)):b[sortKey]-a[sortKey]);
+  const sorted=[..._filtered].sort((a,b)=>sortKey==='date'?(((b.date?+new Date(b.date):0)-(a.date?+new Date(a.date):0))||(b.id-a.id)):b[sortKey]-a[sortKey]);
   const _maxViews=Math.max(1,...videos.map(v=>+v.views||0));
   const _topId=(videos.slice().sort((a,b)=>(+b.views||0)-(+a.views||0))[0]||{}).id;
   try{if(document.getElementById('vCntAll'))document.getElementById('vCntAll').textContent=videos.length;}catch(e){}
