@@ -1372,6 +1372,13 @@ select option{background:#fff;color:#000}
           <button class="primary-btn" onclick="toggleSchedForm()"><i class="fa-solid fa-plus"></i><span>إضافة منشور</span></button>
         </div>
         <div id="schedList" style="display:none"></div>
+        <div id="qContentCalendarWrap" style="margin-top:24px;background:linear-gradient(145deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:22px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h3 style="color:#fff;font-size:16px;font-weight:700">📅 تقويم المحتوى</h3>
+            <span style="color:#c2a267;font-size:12px" id="qCalMonth">—</span>
+          </div>
+          <div id="qContentCalendar"></div>
+        </div>
       </div>
     </div>
 
@@ -6494,19 +6501,46 @@ window.qExportAchievement=function(){
 
 /* ==================== #14 CONTENT CALENDAR (simple) ==================== */
 window.qRenderCalendar=function(){
-  // Injected only if #qContentCalendar exists on page (future; otherwise nothing)
   var host=document.getElementById('qContentCalendar');if(!host)return;
   var now=new Date();var y=now.getFullYear(),m=now.getMonth();
   var firstDay=new Date(y,m,1).getDay();var daysInMonth=new Date(y,m+1,0).getDate();
+  var mLbl=document.getElementById('qCalMonth');
+  if(mLbl)mLbl.textContent=now.toLocaleDateString('ar-SA',{month:'long',year:'numeric'});
+  // Collect scheduled posts and tasks for this month, keyed by day
+  var byDay={};
+  try{
+    var sched=JSON.parse(localStorage.getItem('atyaf_scheduled')||'[]');
+    sched.forEach(function(s){
+      var d=new Date(s.date||s.day||'');if(isNaN(d))return;
+      if(d.getFullYear()===y&&d.getMonth()===m){var dd=d.getDate();(byDay[dd]=byDay[dd]||[]).push({plat:s.plats&&s.plats[0]||s.plat||'other',title:s.title||'منشور'});}
+    });
+  }catch(e){}
+  try{
+    var tsk=JSON.parse(localStorage.getItem('atyaf_tasks')||'[]');
+    tsk.forEach(function(t){
+      if(!t.day)return;
+      var d=new Date(t.day);if(isNaN(d))return;
+      if(d.getFullYear()===y&&d.getMonth()===m){var dd=d.getDate();(byDay[dd]=byDay[dd]||[]).push({plat:'task',title:t.title||'مهمّة'});}
+    });
+  }catch(e){}
+  var colors={ig:'rgba(236,72,153,.25)',tt:'rgba(255,255,255,.15)',yt:'rgba(239,68,68,.25)',sn:'rgba(255,252,0,.2)',x:'rgba(29,155,240,.2)',fb:'rgba(24,119,242,.2)',pod:'rgba(194,162,103,.3)',task:'rgba(74,222,128,.2)',other:'rgba(194,162,103,.2)'};
   var html='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">';
-  ['س','ح','ن','ث','ر','خ','ج'].forEach(function(d){html+='<div style="color:#c2a267;font-size:10px;text-align:center;padding:4px">'+d+'</div>';});
+  ['س','ح','ن','ث','ر','خ','ج'].forEach(function(d){html+='<div style="color:#c2a267;font-size:11px;font-weight:700;text-align:center;padding:6px">'+d+'</div>';});
   for(var i=0;i<firstDay;i++)html+='<div></div>';
   for(var d=1;d<=daysInMonth;d++){
     var isToday=d===now.getDate();
-    html+='<div style="aspect-ratio:1;background:rgba(255,255,255,.02);border:1px solid '+(isToday?'#c2a267':'rgba(255,255,255,.04)')+';border-radius:8px;padding:4px;font-size:11px;color:'+(isToday?'#c2a267':'rgba(255,255,255,.6)')+'"><b>'+d+'</b></div>';
+    var items=byDay[d]||[];
+    var pins=items.slice(0,3).map(function(it){var c=colors[it.plat]||colors.other;return '<span title="'+(it.title||'').replace(/"/g,'&quot;')+'" style="display:block;background:'+c+';color:#fff;font-size:9px;padding:2px 5px;border-radius:5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(it.title||'•')+'</span>';}).join('');
+    if(items.length>3)pins+='<span style="color:#c2a267;font-size:9px;display:block;margin-top:2px">+'+(items.length-3)+' أخرى</span>';
+    html+='<div style="aspect-ratio:.9;background:'+(isToday?'rgba(194,162,103,.08)':'rgba(255,255,255,.02)')+';border:1px solid '+(isToday?'#c2a267':'rgba(255,255,255,.04)')+';border-radius:10px;padding:6px;font-size:11px;color:'+(isToday?'#c2a267':'rgba(255,255,255,.7)')+';overflow:hidden"><b style="font-size:12px">'+d+(isToday?' ⭐':'')+'</b>'+pins+'</div>';
   }
   html+='</div>';host.innerHTML=html;
 };
+// Auto-render calendar when schedule view is opened or scheduled data changes
+(function(){
+  var orig=window.switchView;
+  if(orig){window.switchView=function(k){var r=orig.apply(this,arguments);if(k==='schedule')setTimeout(qRenderCalendar,100);return r;};}
+})();
 
 /* ==================== #13 PODCAST TITLE SUGGESTER ==================== */
 window.qSuggestPodTitles=function(topic){
@@ -6538,6 +6572,40 @@ function qBootV2(){
   }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',qBootV2);else setTimeout(qBootV2,200);
+
+/* ==================== POLISH: SW update notice + ? help + focus rings ==================== */
+(function(){
+  // Help modal (press ? anywhere)
+  var helpHtml='<div id="qHelpWin" style="position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:10200;display:none;align-items:center;justify-content:center;padding:20px">'+
+    '<div style="background:linear-gradient(145deg,#1a1a1a,#0a0a0a);border:1px solid rgba(194,162,103,.3);border-radius:20px;padding:28px;max-width:520px;width:100%;color:#fff;font-family:Tajawal,sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.7);max-height:85vh;overflow:auto">'+
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><h3 style="color:#c2a267;font-size:18px">⌨️ اختصارات لوحة المفاتيح</h3><button onclick="document.getElementById(\'qHelpWin\').style.display=\'none\'" style="background:rgba(255,255,255,.08);border:0;color:#fff;width:32px;height:32px;border-radius:8px;cursor:pointer">×</button></div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+
+        ['<b>Ctrl+K</b> · ⚡ إدخال سريع','<b>Ctrl+B</b> · 🪟 إخفاء/إظهار القائمة','<b>?</b> · 📖 هذه اللوحة','<b>Esc</b> · ✕ إغلاق النوافذ','<b>Enter</b> · 💾 حفظ في الإدخال السريع'].map(function(s){return '<div style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:12px 14px;font-size:13px">'+s+'</div>';}).join('')+
+      '</div>'+
+      '<div style="margin-top:18px;padding:14px;background:rgba(194,162,103,.08);border-radius:10px;font-size:12px;color:rgba(255,255,255,.7)">💡 النصيحة: اضغط <kbd style="background:#c2a267;color:#1d3a5a;padding:2px 7px;border-radius:4px;font-weight:700">Ctrl+K</kbd> من أيّ مكان لتسجيل فكرة أو مهمّة بسرعة.</div>'+
+    '</div></div>';
+  document.body.insertAdjacentHTML('beforeend',helpHtml);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='?'&&!/input|textarea/i.test(document.activeElement.tagName)){e.preventDefault();document.getElementById('qHelpWin').style.display='flex';}
+    if(e.key==='Escape'){var w=document.getElementById('qHelpWin');if(w&&w.style.display==='flex')w.style.display='none';}
+  });
+  document.getElementById('qHelpWin').addEventListener('click',function(e){if(e.target.id==='qHelpWin')this.style.display='none';});
+
+  // SW update notice: when a new version is installed, show a toast with reload button
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('controllerchange',function(){
+      if(window._qSwReloading)return;window._qSwReloading=true;
+      var n=document.createElement('div');n.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#c2a267,#e5c88a);color:#1d3a5a;padding:14px 22px;border-radius:14px;z-index:10300;font-family:Tajawal,sans-serif;font-weight:700;box-shadow:0 14px 40px rgba(194,162,103,.4);display:flex;gap:14px;align-items:center';
+      n.innerHTML='<span>🎉 نسخة جديدة من المنصّة متاحة</span><button onclick="location.reload()" style="background:#1d3a5a;color:#fff;border:0;padding:8px 16px;border-radius:9px;font-family:inherit;font-weight:700;cursor:pointer">تحديث</button>';
+      document.body.appendChild(n);
+    });
+  }
+
+  // Focus-visible rings for accessibility
+  var st=document.createElement('style');
+  st.textContent='button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #c2a267!important;outline-offset:2px;border-radius:8px}';
+  document.head.appendChild(st);
+})();
 </script>
 
 <!-- ==================== SIDEBAR PULL-TAB ==================== -->
