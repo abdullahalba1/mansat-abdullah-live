@@ -2728,6 +2728,7 @@ function updateAccount(id){
   try{renderAccountsGrid();}catch(e){}
   try{renderChannel();}catch(e){}
   try{renderYearGrowth();}catch(e){}
+  try{renderAnalytics();}catch(e){}
 }
 function addAccount(){
   const plat=document.getElementById('addPlat').value;
@@ -2738,15 +2739,15 @@ function addAccount(){
   const id=Date.now();
   accounts.push({id,plat,handle,url,count,prev:count,goal,history:[count]});
   ['addHandle','addCount','addGoal','addUrl'].forEach(i=>document.getElementById(i).value='');
-  renderTracker();renderAccountsGrid();renderDashAccounts();
+  renderTracker();renderAccountsGrid();renderDashAccounts();try{renderAnalytics();}catch(e){}
 }
 function delAccount(id){
   var deleted=accounts.find(function(a){return a.id===id;});
-  accounts=accounts.filter(a=>a.id!==id);SS('atyaf_accounts',accounts);renderTracker();try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}
+  accounts=accounts.filter(a=>a.id!==id);SS('atyaf_accounts',accounts);renderTracker();try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}try{renderAnalytics();}catch(e){}
   if(deleted&&typeof qShowUndo==='function'){
     qShowUndo('تم حذف @'+(deleted.handle||'الحساب'),function(){
       accounts.push(deleted);accounts.sort(function(a,b){return (a.id||0)-(b.id||0);});
-      SS('atyaf_accounts',accounts);renderTracker();try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}
+      SS('atyaf_accounts',accounts);renderTracker();try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}try{renderAnalytics();}catch(e){}
     });
   }
 }
