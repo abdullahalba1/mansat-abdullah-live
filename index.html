@@ -1184,9 +1184,16 @@ select option{background:#fff;color:#000}
       <button id="qSbShow" onclick="qToggleSidebar()" title="إظهار القائمة (Ctrl+B)" style="display:none;width:42px;height:42px;background:rgba(194,162,103,.15);border:0.5px solid rgba(194,162,103,.3);color:#c2a267;border-radius:12px;align-items:center;justify-content:center;cursor:pointer;font-size:14px;flex-shrink:0;transition:.2s" onmouseover="this.style.background='rgba(194,162,103,.25)'" onmouseout="this.style.background='rgba(194,162,103,.15)'"><i class="fa-solid fa-bars"></i></button>
     </div>
     <style>
-      .app.q-sb-hidden .sidebar{width:0!important;min-width:0!important;padding:0!important;border:0!important;opacity:0;overflow:hidden;transition:all .4s cubic-bezier(.32,.72,0,1)}
-      .sidebar{transition:all .4s cubic-bezier(.32,.72,0,1)}
+      .sidebar,.main{transition:all .4s cubic-bezier(.32,.72,0,1)}
+      .app.q-sb-hidden .sidebar{width:0!important;min-width:0!important;padding:0!important;border:0!important;opacity:0;overflow:hidden}
       .app.q-sb-hidden #qSbShow{display:flex!important}
+      /* Focus mode: when sidebar is hidden, center the main column and give it breathing room */
+      .app.q-sb-hidden .main{max-width:1400px;margin:0 auto;padding-left:clamp(20px,4vw,48px);padding-right:clamp(20px,4vw,48px)}
+      .app.q-sb-hidden .topbar{max-width:1400px;margin-left:auto;margin-right:auto}
+      .app.q-sb-hidden .view{max-width:1400px;margin-left:auto;margin-right:auto}
+      /* Subtle fade/scale-in so the rearrange feels intentional, not abrupt */
+      @keyframes qSbFadeIn{from{opacity:.7;transform:translateY(4px)}to{opacity:1;transform:none}}
+      .app.q-sb-hidden .main>*{animation:qSbFadeIn .45s cubic-bezier(.32,.72,0,1) both}
     </style>
     <script>
       function qToggleSidebar(){
