@@ -4978,6 +4978,19 @@ select option,.add-form select option{background:#141414;color:#ffffff}
 .tk-per.q-orn{background-repeat:repeat-x;background-position:left 0 top 4px;background-size:auto 22px}
 .nav-item[data-view=settings] i{width:18px;height:18px;display:inline-block;background:var(--q-gear) center/contain no-repeat}.nav-item[data-view=settings] i::before{content:none !important}
 [style*="linear-gradient(135deg,#38bdf8,#0369a1)"]{background:linear-gradient(135deg,#4a78a8,#3a6593) !important}
+
+/* ===== IG Whisper — subtle Instagram accents merged with Qatif ===== */
+:root{--ig-grad:linear-gradient(135deg,#515BD4 0%,#8134AF 25%,#DD2A7B 50%,#FEDA75 100%)}
+.sidebar{position:sticky;overflow:hidden}
+.sidebar::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--ig-grad);opacity:.95;z-index:5;pointer-events:none;border-radius:24px 24px 0 0}
+.sidebar .brand-logo{position:relative;overflow:visible}
+.sidebar .brand-logo::before{content:"";position:absolute;inset:-3px;border-radius:25px;background:var(--ig-grad);z-index:-1;opacity:.75;filter:blur(.5px)}
+.sidebar .nav-item.active{position:relative}
+.sidebar .nav-item.active::after{content:"";position:absolute;right:-1px;top:22%;bottom:22%;width:3px;background:var(--ig-grad);border-radius:3px 0 0 3px;z-index:1}
+.sidebar .avatar{position:relative;overflow:visible}
+.sidebar .avatar::before{content:"";position:absolute;inset:-2.5px;border-radius:14px;background:var(--ig-grad);z-index:-1;opacity:.85}
+.sidebar .nav-badge{position:relative;overflow:hidden}
+.sidebar .nav-badge::before{content:"";position:absolute;top:0;left:0;right:0;height:1.5px;background:var(--ig-grad)}
 </style>
 <script id="qatif-ornaments">
 /* Qatif gypsum ornaments: every card gets its own medallion + cornice (no two alike) */
