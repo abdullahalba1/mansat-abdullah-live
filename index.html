@@ -2437,7 +2437,7 @@ function renderTracker(){
           <button class="pc-ac-act-btn q-del-acc-inline" title="حذف الحساب" onclick="qDelAcc('${a.id}','${(a.handle||'').replace(/'/g,"\\'")}')" style="background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#f87171"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>`;
-    }).join('')+(function(){var PC={ig:'#e1306c',tt:'#ff0050',yt:'#ff0000',sn:'#fffc00',x:'#1d9bf0',tw:'#1d9bf0',fb:'#1877f2',li:'#0a66c2',th:'#a855f7'};var c=PC[platKey]||'#ec4899';return Array(emptySlots).fill(`<button class="pc-ac-empty" style="--plat-c:${c}" onclick="qAddAccountForPlat('${platKey}')">＋ حساب ${p.name}</button>`).join('');})();
+    }).join('')+(function(){var PC={ig:'#e1306c',tt:'#ffffff',yt:'#ff0000',sn:'#fffc00',x:'#ffffff',tw:'#ffffff',fb:'#1877f2',li:'#0a66c2',th:'#ffffff'};var c=PC[platKey]||'#ec4899';return Array(emptySlots).fill(`<button class="pc-ac-empty" style="--plat-c:${c}" onclick="qAddAccountForPlat('${platKey}')">＋ حساب ${p.name}</button>`).join('');})();
     return `<div class="plat-card pc-${platKey}">
       <div class="pc-head">
         <div class="pc-head-l"><div class="pc-total">${fmt(totalCount)}</div><div class="pc-delta ${deltaCls}">${deltaIcon} ${totalDelta>=0?'+':''}${fmt(Math.abs(totalDelta))}</div></div>
