@@ -6151,6 +6151,10 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   .qcpill.on{background:#c2a267;color:#1d3a5a;border-color:#c2a267}
   #qCapHint{font-size:12px;color:rgba(255,255,255,.6);background:rgba(255,255,255,.03);border-right:3px solid #c2a267;padding:9px 13px;border-radius:8px;margin-bottom:12px;display:none}
   #qCapHint.on{display:block}
+  .qcqq{background:rgba(194,162,103,.08);border:1px solid rgba(194,162,103,.25);color:#c2a267;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:.15s}
+  .qcqq:hover{background:#c2a267;color:#1d3a5a;border-color:#c2a267}
+  #qCapDate:focus,#qCapTime:focus{border-color:#c2a267!important;outline:0}
+  #qCapDate::-webkit-calendar-picker-indicator,#qCapTime::-webkit-calendar-picker-indicator{filter:invert(.7) sepia(1) saturate(4) hue-rotate(10deg);cursor:pointer}
   #qCapWin .qcact{display:flex;gap:8px;justify-content:flex-end}
   #qCapWin .qcact button{padding:10px 18px;border-radius:10px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;border:0}
   #qCapWin .qcsave{background:linear-gradient(135deg,#c2a267,#e5c88a);color:#1d3a5a}
@@ -6213,6 +6217,19 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       <button class="qcpill" data-t="note" onclick="qCapPick('note')">📝 ملاحظة</button>
     </div>
     <div id="qCapHint"></div>
+    <div id="qCapWhen" style="display:none;margin-bottom:12px;background:rgba(194,162,103,.05);border:1px solid rgba(194,162,103,.2);border-radius:12px;padding:12px">
+      <div style="color:#c2a267;font-size:11px;font-weight:700;margin-bottom:8px;letter-spacing:.3px">⏰ متى التذكير؟</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <input type="date" id="qCapDate" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 10px;color:#fff;font-family:inherit;font-size:13px;outline:0">
+        <input type="time" id="qCapTime" style="background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 10px;color:#fff;font-family:inherit;font-size:13px;outline:0">
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="qcqq" onclick="qCapQuickWhen(60)">⚡ بعد ساعة</button>
+        <button type="button" class="qcqq" onclick="qCapQuickWhen(60*3)">⏰ بعد 3 ساعات</button>
+        <button type="button" class="qcqq" onclick="qCapQuickWhen(1,'d9')">🌅 غداً 9ص</button>
+        <button type="button" class="qcqq" onclick="qCapQuickWhen(7,'d9')">📅 بعد أسبوع</button>
+      </div>
+    </div>
     <div class="qcact">
       <button class="qccancel" onclick="qCapClose()">إلغاء</button>
       <button class="qcsave" onclick="qCapSave()">حفظ <kbd style="margin-right:6px;background:rgba(0,0,0,.2);padding:2px 5px;border-radius:3px;font-family:monospace;font-size:10px">⏎</kbd></button>
@@ -6257,8 +6274,17 @@ window.qCheckGoals=function(){
 
 /* ==================== #6 QUICK CAPTURE ==================== */
 window.qCapOpen=function(){var w=document.getElementById('qCapWin');w.classList.add('show');setTimeout(function(){document.getElementById('qCapInput').focus();},50);};
-window.qCapClose=function(){document.getElementById('qCapWin').classList.remove('show');document.getElementById('qCapInput').value='';document.getElementById('qCapHint').classList.remove('on');document.querySelectorAll('.qcpill').forEach(function(p){p.classList.remove('on');});window._qCapType=null;};
-window.qCapPick=function(t){window._qCapType=t;document.querySelectorAll('.qcpill').forEach(function(p){p.classList.toggle('on',p.dataset.t===t);});};
+window.qCapClose=function(){document.getElementById('qCapWin').classList.remove('show');document.getElementById('qCapInput').value='';document.getElementById('qCapHint').classList.remove('on');document.querySelectorAll('.qcpill').forEach(function(p){p.classList.remove('on');});document.getElementById('qCapWhen').style.display='none';var dd=document.getElementById('qCapDate'),tt=document.getElementById('qCapTime');if(dd)dd.value='';if(tt)tt.value='';window._qCapType=null;};
+window.qCapPick=function(t){window._qCapType=t;document.querySelectorAll('.qcpill').forEach(function(p){p.classList.toggle('on',p.dataset.t===t);});qCapShowWhen(t==='reminder');};
+window.qCapShowWhen=function(on){var el=document.getElementById('qCapWhen');if(!el)return;el.style.display=on?'block':'none';if(on){var d=document.getElementById('qCapDate');if(d&&!d.value){var now=new Date();now.setDate(now.getDate()+1);d.value=now.toISOString().slice(0,10);var t=document.getElementById('qCapTime');if(t&&!t.value)t.value='09:00';}}};
+window.qCapQuickWhen=function(amount,mode){
+  var d=new Date();
+  if(mode==='d9'){d.setDate(d.getDate()+amount);d.setHours(9,0,0,0);}
+  else{d.setMinutes(d.getMinutes()+amount);}
+  document.getElementById('qCapDate').value=d.toISOString().slice(0,10);
+  var hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
+  document.getElementById('qCapTime').value=hh+':'+mm;
+};
 function qCapDetect(txt){
   if(!txt)return null;
   var t=txt.trim();
@@ -6281,9 +6307,15 @@ window.qCapSave=function(){
       localStorage.setItem('atyaf_tasks',JSON.stringify(tasks));
       try{if(typeof renderTasks==='function')renderTasks();}catch(e){}
     }else if(t==='reminder'){
+      var dd=document.getElementById('qCapDate').value;
+      var tt=document.getElementById('qCapTime').value;
+      if(!dd){alert('⏰ من فضلك اختر تاريخ التذكير');return;}
+      var when=dd+(tt?('T'+tt):'T09:00');
       var rems=JSON.parse(localStorage.getItem('atyaf_reminders')||'[]');
-      rems.push({id:Date.now(),text:txt,createdAt:new Date().toISOString()});
+      rems.push({id:Date.now(),text:txt,when:when,createdAt:new Date().toISOString()});
       localStorage.setItem('atyaf_reminders',JSON.stringify(rems));
+      // Also schedule a local notification check (handled in boot loop)
+      qScheduleReminderPing();
     }else{
       var notes=JSON.parse(localStorage.getItem('atyaf_notes')||'[]');
       notes.push({id:Date.now(),text:txt,date:new Date().toISOString()});
@@ -6301,9 +6333,40 @@ document.addEventListener('keydown',function(e){
 document.addEventListener('input',function(e){
   if(e.target&&e.target.id==='qCapInput'){
     var t=qCapDetect(e.target.value);var h=document.getElementById('qCapHint');
-    if(t){h.innerHTML='💡 نوع مقترح: <b style="color:#c2a267">'+({idea:'فكرة',task:'مهمّة',reminder:'تذكير',note:'ملاحظة'}[t])+'</b>';h.classList.add('on');}else h.classList.remove('on');
+    if(t){
+      h.innerHTML='💡 نوع مقترح: <b style="color:#c2a267">'+({idea:'فكرة',task:'مهمّة',reminder:'تذكير',note:'ملاحظة'}[t])+'</b>';
+      h.classList.add('on');
+      if(t==='reminder'&&!window._qCapType)qCapShowWhen(true);
+    }else h.classList.remove('on');
   }
 });
+
+// Fire a toast when any saved reminder is due
+window.qScheduleReminderPing=function(){
+  if(window._qReminderIv)return;
+  function tick(){
+    try{
+      var rems=JSON.parse(localStorage.getItem('atyaf_reminders')||'[]');
+      var fired=JSON.parse(localStorage.getItem('atyaf_reminders_fired')||'[]');
+      var now=Date.now();var changed=false;
+      rems.forEach(function(r){
+        if(!r.when||fired.indexOf(r.id)!==-1)return;
+        if(new Date(r.when).getTime()<=now){
+          fired.push(r.id);changed=true;
+          if(typeof qShowUndo==='function')qShowUndo('⏰ تذكير: '+r.text,null);
+          if('Notification' in window && Notification.permission==='granted'){
+            try{new Notification('⏰ تذكير',{body:r.text,icon:'/brand-mark.png'});}catch(e){}
+          }
+        }
+      });
+      if(changed)localStorage.setItem('atyaf_reminders_fired',JSON.stringify(fired.slice(-200)));
+    }catch(e){}
+  }
+  window._qReminderIv=setInterval(tick,30000);
+  tick();
+  if('Notification' in window && Notification.permission==='default'){try{Notification.requestPermission();}catch(e){}}
+};
+qScheduleReminderPing();
 
 /* ==================== #2 SPARKLINE CHARTS ==================== */
 window.qSparkline=function(data,opts){
