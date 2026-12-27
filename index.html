@@ -1618,6 +1618,14 @@ select option{background:#fff;color:#000}
       </div>
 
       <div id="tabPanelMy" class="acc-panel">
+        <!-- Grand total across all platforms (moved here from Analytics) -->
+        <div class="card glass" style="margin-bottom:18px">
+          <div class="card-head"><div><div class="card-title"><i class="fa-solid fa-globe" style="color:#6ea8ff"></i>الإجمالي عبر كل المنصات</div><div class="card-sub">مجموع المتابعين والحسابات حسب المنصة</div></div></div>
+          <div style="padding:16px">
+            <div id="anGrandTotal"></div>
+            <div id="anPlatSummary" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"></div>
+          </div>
+        </div>
         <!-- Add account form for the حساباتي tab -->
         <div class="card glass add-form" id="myAddForm" style="margin-bottom:18px">
           <div class="card-head">
@@ -1675,15 +1683,6 @@ select option{background:#fff;color:#000}
 
     <div class="view" id="view-analytics">
       <div class="page-head"><div class="page-title"><div class="breadcrumb"><span>التحليلات</span></div><h1>التحليلات التفصيلية</h1><div class="subtitle">نظرة موحّدة على القناة وكل الحسابات.</div></div></div>
-
-      <!-- Grand total across all platforms -->
-      <div class="card glass" style="margin-bottom:14px">
-        <div class="card-head"><div><div class="card-title"><i class="fa-solid fa-globe" style="color:#6ea8ff"></i>الإجمالي عبر كل المنصات</div><div class="card-sub">مجموع المتابعين والحسابات حسب المنصة</div></div></div>
-        <div style="padding:16px">
-          <div id="anGrandTotal"></div>
-          <div id="anPlatSummary" style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"></div>
-        </div>
-      </div>
 
       <!-- Accounts per platform -->
       <div class="card glass">
@@ -4501,7 +4500,7 @@ function switchView(key){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   const v=document.getElementById('view-'+key);if(v)v.classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
-  setTimeout(()=>{try{if(key==='tracker')renderTracker();if(key==='channel')renderChannel();if(key==='accounts')renderAccountsGrid();if(key==='analytics')renderAnalytics();if(key==='podcast')renderPod();if(key==='profile')renderProfile();if(key==='tasks')renderTasks();if(key==='schedule')renderScheduled();if(key==='audience')renderAudience();if(key==='dashboard'){renderScheduled();renderTasks();if(typeof renderDashDone==='function')renderDashDone();if(typeof renderDashIdeas==='function')renderDashIdeas();}if(key==='settings'&&typeof renderSettings==='function')renderSettings();if(key==='aiteam'&&typeof renderAiTeam==='function')renderAiTeam();}catch(e){console.error(e);}},40);
+  setTimeout(()=>{try{if(key==='tracker')renderTracker();if(key==='channel')renderChannel();if(key==='accounts'){renderAccountsGrid();try{renderAnalytics();}catch(e){}}if(key==='analytics')renderAnalytics();if(key==='podcast')renderPod();if(key==='profile')renderProfile();if(key==='tasks')renderTasks();if(key==='schedule')renderScheduled();if(key==='audience')renderAudience();if(key==='dashboard'){renderScheduled();renderTasks();if(typeof renderDashDone==='function')renderDashDone();if(typeof renderDashIdeas==='function')renderDashIdeas();}if(key==='settings'&&typeof renderSettings==='function')renderSettings();if(key==='aiteam'&&typeof renderAiTeam==='function')renderAiTeam();}catch(e){console.error(e);}},40);
 }
 function goToAddAccount(){switchView('accounts');setTimeout(()=>{switchAccTab('my');setTimeout(()=>{const t=document.getElementById('myAddHandle');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}},100);},50);}
 function accPageBtnClick(){
