@@ -2437,7 +2437,7 @@ function renderTracker(){
           <button class="pc-ac-act-btn q-del-acc-inline" title="حذف الحساب" onclick="qDelAcc('${a.id}','${(a.handle||'').replace(/'/g,"\\'")}')" style="background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#f87171"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>`;
-    }).join('')+Array(emptySlots).fill(`<button class="pc-ac-empty" onclick="document.getElementById('addAccountBtn')?.click()">＋ حساب ${p.name}</button>`).join('');
+    }).join('')+Array(emptySlots).fill(`<button class="pc-ac-empty" onclick="qAddAccountForPlat('${platKey}')">＋ حساب ${p.name}</button>`).join('');
     return `<div class="plat-card pc-${platKey}">
       <div class="pc-head">
         <div class="pc-head-l"><div class="pc-total">${fmt(totalCount)}</div><div class="pc-delta ${deltaCls}">${deltaIcon} ${totalDelta>=0?'+':''}${fmt(Math.abs(totalDelta))}</div></div>
@@ -4566,6 +4566,8 @@ function switchView(key){
   setTimeout(()=>{try{if(key==='tracker')renderTracker();if(key==='channel')renderChannel();if(key==='accounts'){renderAccountsGrid();try{renderAnalytics();}catch(e){}}if(key==='analytics')renderAnalytics();if(key==='podcast')renderPod();if(key==='profile')renderProfile();if(key==='tasks')renderTasks();if(key==='schedule')renderScheduled();if(key==='audience')renderAudience();if(key==='dashboard'){renderScheduled();renderTasks();if(typeof renderDashDone==='function')renderDashDone();if(typeof renderDashIdeas==='function')renderDashIdeas();}if(key==='settings'&&typeof renderSettings==='function')renderSettings();if(key==='aiteam'&&typeof renderAiTeam==='function')renderAiTeam();}catch(e){console.error(e);}},40);
 }
 function goToAddAccount(){switchView('accounts');setTimeout(()=>{switchAccTab('my');setTimeout(()=>{const f=document.getElementById('myAddForm');if(f)f.style.display='';const b=document.getElementById('myAddBody');if(b)b.style.display='block';const t=document.getElementById('myAddHandle');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}},100);},50);}
+function qAddAccountForPlat(platKey){switchAccTab('my');setTimeout(function(){var f=document.getElementById('myAddForm');if(f)f.style.display='';var b=document.getElementById('myAddBody');if(b)b.style.display='block';var sel=document.getElementById('myAddPlat');if(sel&&platKey){sel.value=platKey;try{sel.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}var t=document.getElementById('myAddHandle');if(t){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();}},80);}
+try{self.qAddAccountForPlat=qAddAccountForPlat;}catch(e){}
 function accPageBtnClick(){
   if(_accActiveTab==='metrics'){
     const t=document.getElementById('addHandle');
