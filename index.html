@@ -2735,7 +2735,14 @@ function addAccount(){
   renderTracker();renderAccountsGrid();renderDashAccounts();
 }
 function delAccount(id){
+  var deleted=accounts.find(function(a){return a.id===id;});
   accounts=accounts.filter(a=>a.id!==id);SS('atyaf_accounts',accounts);renderTracker();try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}
+  if(deleted&&typeof qShowUndo==='function'){
+    qShowUndo('تم حذف @'+(deleted.handle||'الحساب'),function(){
+      accounts.push(deleted);accounts.sort(function(a,b){return (a.id||0)-(b.id||0);});
+      SS('atyaf_accounts',accounts);renderTracker();try{renderAccountsGrid();}catch(e){}try{renderDashAccounts();}catch(e){}
+    });
+  }
 }
 function clearLog(){SS('atyaf_log',[]);renderLog();}
 
@@ -6112,6 +6119,199 @@ document.getElementById('qBkpGHRestore').onclick=async function(){if(!confirm('�
 document.getElementById('qBkpFileInput').onchange=function(e){if(!e.target.files[0])return;if(!confirm('⚠️ سيُستبدل كل بياناتك الحالية. متابعة؟'))return;restoreFile(e.target.files[0]);};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',injectBtn);else injectBtn();
+})();
+</script>
+
+<!-- ==================== ATYAF RESILIENCE LAYER ==================== -->
+<!-- Fills gaps: data loss protection (backup/restore/weekly reminder), undo toast, translation gaps -->
+<style>
+  /* Undo toast */
+  #qUndoToast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);background:rgba(28,28,30,.95);backdrop-filter:blur(30px) saturate(180%);border:0.5px solid rgba(255,255,255,.12);border-radius:16px;padding:12px 16px 12px 20px;display:flex;align-items:center;gap:14px;color:#fff;font-family:Tajawal,-apple-system,sans-serif;font-size:13.5px;font-weight:500;z-index:10000;box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .35s cubic-bezier(.32,.72,0,1);pointer-events:none;max-width:90vw}
+  #qUndoToast.show{transform:translateX(-50%) translateY(0);pointer-events:auto}
+  #qUndoToast .qut-ic{width:28px;height:28px;background:rgba(239,68,68,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#f87171;font-size:13px;flex-shrink:0}
+  #qUndoToast .qut-msg{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #qUndoToast button{background:linear-gradient(135deg,#c2a267,#e5c88a);color:#1d3a5a;border:0;padding:8px 14px;border-radius:10px;font-family:inherit;font-weight:700;font-size:12.5px;cursor:pointer;flex-shrink:0;transition:.15s}
+  #qUndoToast button:hover{transform:scale(1.04);box-shadow:0 4px 14px rgba(194,162,103,.4)}
+  #qUndoToast .qut-timer{position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#c2a267,#e5c88a);border-radius:0 0 16px 16px;transform-origin:left;animation:qutTimer 10s linear forwards}
+  @keyframes qutTimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+  /* Backup button in brand area — gold cloud */
+  #qBackupBtn{position:absolute;top:50px;right:10px;background:rgba(194,162,103,.1);border:1px solid rgba(194,162,103,.3);color:#c2a267;width:32px;height:32px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;z-index:5;font-size:12px}
+  #qBackupBtn:hover{background:rgba(194,162,103,.25);color:#fff}
+  #qBackupBtn.q-warn{background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.5);color:#fbbf24;animation:qBackupPulse 3s ease-in-out infinite}
+  @keyframes qBackupPulse{50%{box-shadow:0 0 0 4px rgba(245,158,11,.1)}}
+
+  /* Backup panel modal */
+  #qBackupPanel{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:10001;display:none;align-items:center;justify-content:center;padding:20px}
+  #qBackupPanel.show{display:flex}
+  #qBackupPanel .qbp-box{background:linear-gradient(145deg,#1a1a1a,#0a0a0a);border:1px solid rgba(194,162,103,.3);border-radius:20px;padding:28px;max-width:440px;width:100%;color:#fff;font-family:Tajawal,sans-serif;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+  #qBackupPanel h3{font-size:20px;margin:0 0 8px;color:#c2a267}
+  #qBackupPanel .qbp-sub{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:22px;line-height:1.7}
+  #qBackupPanel .qbp-stat{background:rgba(194,162,103,.08);border:1px solid rgba(194,162,103,.2);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+  #qBackupPanel .qbp-stat strong{color:#c2a267}
+  #qBackupPanel .qbp-row{display:flex;gap:10px;margin-top:10px}
+  #qBackupPanel button{flex:1;padding:12px;border:0;border-radius:12px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:7px}
+  #qBackupPanel .qbp-exp{background:linear-gradient(135deg,#c2a267,#e5c88a);color:#1d3a5a}
+  #qBackupPanel .qbp-imp{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.1)}
+  #qBackupPanel .qbp-close{background:transparent;color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.1);margin-top:14px}
+  #qBackupPanel button:hover{transform:translateY(-1px)}
+
+  /* Weekly reminder banner */
+  #qBackupNag{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-120px);background:linear-gradient(135deg,rgba(245,158,11,.95),rgba(217,119,6,.95));backdrop-filter:blur(20px);color:#fff;padding:12px 18px;border-radius:14px;display:flex;align-items:center;gap:12px;font-family:Tajawal,sans-serif;font-size:13px;font-weight:600;z-index:9999;box-shadow:0 14px 40px rgba(245,158,11,.4);transition:transform .4s cubic-bezier(.32,.72,0,1);max-width:92vw}
+  #qBackupNag.show{transform:translateX(-50%) translateY(0)}
+  #qBackupNag button{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;padding:6px 12px;border-radius:8px;font-family:inherit;font-weight:700;font-size:12px;cursor:pointer}
+  #qBackupNag .qbn-x{background:transparent;border:0;color:rgba(255,255,255,.8);font-size:16px;padding:4px 8px}
+</style>
+
+<div id="qUndoToast"><span class="qut-ic"><i class="fa-solid fa-trash"></i></span><span class="qut-msg">—</span><button>تراجع</button><span class="qut-timer"></span></div>
+
+<div id="qBackupPanel">
+  <div class="qbp-box">
+    <h3>💾 نسخ احتياطي للمنصّة</h3>
+    <div class="qbp-sub">احفظ كلّ بياناتك (حسابات، مهام، أفكار، إعدادات) في ملفّ JSON واحد. يمكنك استعادته لاحقاً أو نقله لجهاز آخر.</div>
+    <div class="qbp-stat"><span>آخر نسخة احتياطية</span><strong id="qbpLast">—</strong></div>
+    <div class="qbp-stat"><span>حجم البيانات الحالي</span><strong id="qbpSize">—</strong></div>
+    <div class="qbp-row">
+      <button class="qbp-exp" onclick="qExportBackup()"><i class="fa-solid fa-download"></i>تصدير الآن</button>
+      <button class="qbp-imp" onclick="qImportBackup()"><i class="fa-solid fa-upload"></i>استعادة من ملف</button>
+    </div>
+    <button class="qbp-close" onclick="qCloseBackup()">إغلاق</button>
+  </div>
+</div>
+
+<div id="qBackupNag">
+  <i class="fa-solid fa-triangle-exclamation" style="font-size:16px"></i>
+  <span>لم تأخذ نسخة احتياطية منذ <strong id="qbnDays">—</strong> يوماً. يُفضّل التصدير الآن.</span>
+  <button onclick="qOpenBackup();qDismissNag()">احفظ الآن</button>
+  <button class="qbn-x" onclick="qDismissNag()" title="إغلاق">×</button>
+</div>
+
+<script>
+/* ========== UNDO TOAST ========== */
+(function(){
+  var toast=document.getElementById('qUndoToast'),msgEl=toast.querySelector('.qut-msg'),btn=toast.querySelector('button'),timer=toast.querySelector('.qut-timer'),hideT,undoFn;
+  window.qShowUndo=function(message,onUndo){
+    clearTimeout(hideT);undoFn=onUndo;msgEl.textContent=message;
+    timer.style.animation='none';timer.offsetHeight;timer.style.animation='qutTimer 10s linear forwards';
+    toast.classList.add('show');
+    hideT=setTimeout(function(){toast.classList.remove('show');undoFn=null;},10000);
+  };
+  btn.addEventListener('click',function(){
+    if(undoFn){try{undoFn();}catch(e){console.warn(e);}undoFn=null;}
+    toast.classList.remove('show');clearTimeout(hideT);
+  });
+})();
+
+/* ========== BACKUP SYSTEM ========== */
+(function(){
+  var ATYAF_KEYS_PREFIX='atyaf_';
+  function collectAll(){
+    var data={_version:1,_exportedAt:new Date().toISOString(),_app:'منصة عبدالله'};
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k&&k.indexOf(ATYAF_KEYS_PREFIX)===0){try{data[k]=JSON.parse(localStorage.getItem(k));}catch(e){data[k]=localStorage.getItem(k);}}
+    }
+    return data;
+  }
+  function sizeBytes(){var n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(ATYAF_KEYS_PREFIX)===0){n+=(localStorage.getItem(k)||'').length+k.length;}}return n;}
+  function fmtBytes(n){if(n<1024)return n+' B';if(n<1024*1024)return (n/1024).toFixed(1)+' KB';return (n/1024/1024).toFixed(2)+' MB';}
+  function fmtDate(iso){if(!iso)return 'لم تأخذ أيّ نسخة بعد';var d=new Date(iso);var now=new Date();var days=Math.floor((now-d)/86400000);if(days===0)return 'اليوم';if(days===1)return 'أمس';if(days<7)return 'قبل '+days+' أيام';if(days<30)return 'قبل '+Math.floor(days/7)+' أسابيع';return d.toLocaleDateString('ar-SA');}
+
+  window.qExportBackup=function(){
+    var data=collectAll();
+    var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    var ts=new Date().toISOString().slice(0,10);
+    a.href=url;a.download='atyaf-backup-'+ts+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    try{localStorage.setItem('atyaf_last_backup',new Date().toISOString());}catch(e){}
+    qShowUndo('✓ تمّ تصدير النسخة الاحتياطية',null);
+    qUpdateBackupUI();
+  };
+
+  window.qImportBackup=function(){
+    var inp=document.createElement('input');inp.type='file';inp.accept='application/json,.json';
+    inp.onchange=function(e){
+      var f=e.target.files[0];if(!f)return;
+      var r=new FileReader();
+      r.onload=function(){
+        try{
+          var data=JSON.parse(r.result);
+          if(!data||typeof data!=='object'){alert('ملفّ غير صالح.');return;}
+          if(!confirm('سيتمّ استبدال كلّ البيانات الحاليّة بمحتوى الملفّ.\n\nهل أنت متأكّد؟')){return;}
+          // Clear existing atyaf_ keys
+          var toDelete=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(ATYAF_KEYS_PREFIX)===0)toDelete.push(k);}
+          toDelete.forEach(function(k){localStorage.removeItem(k);});
+          // Restore
+          var count=0;Object.keys(data).forEach(function(k){
+            if(k.indexOf('_')===0)return;
+            try{localStorage.setItem(k,typeof data[k]==='string'?data[k]:JSON.stringify(data[k]));count++;}catch(e){}
+          });
+          alert('✓ تمّت الاستعادة بنجاح ('+count+' عنصر).\n\nسيتمّ إعادة تحميل الصفحة الآن.');
+          location.reload();
+        }catch(e){alert('خطأ في قراءة الملفّ: '+e.message);}
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  };
+
+  window.qOpenBackup=function(){document.getElementById('qBackupPanel').classList.add('show');qUpdateBackupUI();};
+  window.qCloseBackup=function(){document.getElementById('qBackupPanel').classList.remove('show');};
+
+  window.qUpdateBackupUI=function(){
+    var last=localStorage.getItem('atyaf_last_backup')||'';
+    document.getElementById('qbpLast').textContent=fmtDate(last);
+    document.getElementById('qbpSize').textContent=fmtBytes(sizeBytes());
+    // Warn if over 7 days
+    var btn=document.getElementById('qBackupBtn');
+    if(btn){
+      var days=last?Math.floor((Date.now()-new Date(last))/86400000):999;
+      btn.classList.toggle('q-warn',days>=7);
+      btn.title='نسخ احتياطي'+(last?' · آخر مرّة: '+fmtDate(last):' (لم تحفظ بعد)');
+    }
+  };
+
+  function addBackupButton(){
+    var brand=document.querySelector('.sidebar .brand');if(!brand||document.getElementById('qBackupBtn'))return;
+    var b=document.createElement('button');b.id='qBackupBtn';b.innerHTML='<i class="fa-solid fa-cloud-arrow-down"></i>';b.onclick=qOpenBackup;
+    brand.appendChild(b);
+    qUpdateBackupUI();
+  }
+
+  function checkWeeklyNag(){
+    var last=localStorage.getItem('atyaf_last_backup')||'';
+    var days=last?Math.floor((Date.now()-new Date(last))/86400000):999;
+    var dismissedAt=localStorage.getItem('atyaf_nag_dismissed_at');
+    if(dismissedAt&&(Date.now()-new Date(dismissedAt))<3*86400000)return; // dismissed in last 3 days
+    if(days>=7){
+      document.getElementById('qbnDays').textContent=days>=999?'كثير':days;
+      setTimeout(function(){document.getElementById('qBackupNag').classList.add('show');},2500);
+    }
+  }
+  window.qDismissNag=function(){document.getElementById('qBackupNag').classList.remove('show');try{localStorage.setItem('atyaf_nag_dismissed_at',new Date().toISOString());}catch(e){}};
+
+  function boot(){addBackupButton();checkWeeklyNag();}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+/* ========== TRANSLATION GAP FILLERS ========== */
+(function(){
+  // Extend the translator dictionary with commonly missed strings
+  try{
+    if(typeof D==='object'){
+      var extras={
+        'تصدير الآن':'Export now','استعادة من ملف':'Restore from file','إغلاق':'Close',
+        'نسخ احتياطي للمنصّة':'Platform backup','تم حذف':'Deleted','تراجع':'Undo',
+        'آخر نسخة احتياطية':'Last backup','حجم البيانات الحالي':'Current data size',
+        'اليوم':'Today','أمس':'Yesterday','لم تأخذ أيّ نسخة بعد':'No backup yet',
+        'ابحث في كل شيء':'Search everything','إخفاء القائمة':'Hide sidebar','إظهار القائمة':'Show sidebar',
+        'حذف الحساب':'Delete account','حذف حساب':'Delete account','إيقاف الحذف':'Stop deleting',
+        'تم تصدير النسخة الاحتياطية':'Backup exported','احفظ الآن':'Save now',
+        'قبل':'ago','أيام':'days','أسابيع':'weeks','يوماً':'days','عنصر':'items'
+      };Object.assign(D,extras);
+    }
+  }catch(e){}
 })();
 </script>
 
