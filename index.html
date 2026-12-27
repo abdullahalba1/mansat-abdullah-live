@@ -1228,9 +1228,8 @@ select option{background:#fff;color:#000}
         <div class="chart-wrap" style="height:280px"><canvas id="mainChart"></canvas></div>
       </div>
 
-      <!-- UPCOMING + IDEAS -->
-      <div class="grid-main">
-        <div class="card glass">
+      <!-- UPCOMING posts (full width) -->
+      <div class="card glass" style="margin-bottom:18px">
           <div class="card-head">
             <div>
               <div class="card-title"><i class="fa-regular fa-paper-plane"></i>المنشورات القادمة</div>
@@ -1244,13 +1243,15 @@ select option{background:#fff;color:#000}
             <p>سيظهر هنا ما تضيفه في قسم «جدولة المنشورات».</p>
           </div>
           <div id="dashSchedList" style="display:none"></div>
-        </div>
+      </div>
 
+      <!-- Pending + Completed tasks side by side -->
+      <div class="grid-main">
         <div class="card glass">
           <div class="card-head">
             <div>
-              <div class="card-title"><i class="fa-solid fa-lightbulb"></i>بنك الأفكار</div>
-              <div class="card-sub">المهام غير المنفذة والمنفذة جزئياً</div>
+              <div class="card-title"><i class="fa-solid fa-hourglass-half"></i>المهام المعلّقة</div>
+              <div class="card-sub">غير المنفذة والمنفذة جزئياً — اضغط لفتح المهمة</div>
             </div>
             <button class="tab-pill" onclick="switchView('tasks')"><i class="fa-solid fa-arrow-left-long"></i> فتح المهام</button>
           </div>
@@ -1261,10 +1262,7 @@ select option{background:#fff;color:#000}
           </div>
           <div id="dashIdeasList" style="display:none"></div>
         </div>
-      </div>
 
-      <!-- Completed tasks -->
-      <div class="grid-main">
         <div class="card glass">
           <div class="card-head">
             <div>
