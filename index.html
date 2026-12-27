@@ -4728,7 +4728,9 @@ const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.t
 
 <style id="qatifLoginStyles">
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Rakkas&family=Reem+Kufi:wght@500;700&family=Playfair+Display:wght@700;900&display=swap');
-#lockOverlay{--q-gold:#c2a267;--q-gold-l:#e5c88a;--q-green:#1d3a5a;--q-mud:#c9a876;--q-mud-d:#9e8358;--q-mud-l:#e2c89b;--q-brown:#4a3425}
+@font-face{font-family:'Thmanyah Sans';src:url('fonts/thmanyah-sans-bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap}
+#lockOverlay{--q-gold:#c2a267;--q-gold-l:#e5c88a;--q-green:#1d3a5a;--q-mud:#c9a876;--q-mud-d:#9e8358;--q-mud-l:#e2c89b;--q-brown:#4a3425;font-family:'Thmanyah Sans','Tajawal',sans-serif}
+#lockOverlay *{font-family:'Thmanyah Sans','Tajawal',sans-serif!important}
 /* Wall backdrop */
 #lockOverlay .q-wall{position:absolute;inset:0;background:linear-gradient(180deg,#c9a876 0%,#b89662 70%,#9e8358 100%);pointer-events:none}
 #lockOverlay .q-wall::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 80px,rgba(0,0,0,.04) 80px 82px),repeating-linear-gradient(90deg,transparent 0 60px,rgba(0,0,0,.03) 60px 62px);mix-blend-mode:multiply}
