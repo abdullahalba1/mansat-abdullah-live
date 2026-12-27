@@ -1650,8 +1650,9 @@ select option{background:#fff;color:#000}
     <div class="view" id="view-accounts">
       <div class="page-head"><div class="page-title"><div class="breadcrumb"><span>الحسابات</span></div><h1>إدارة الحسابات</h1><div class="subtitle">حساباتك ومؤشراتها في مكان واحد.</div></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="accManageBtn" onclick="qToggleAccManage()" title="تفعيل/إيقاف وضع الحذف" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;padding:9px 14px;border-radius:12px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.2s"><i class="fa-solid fa-trash-can"></i><span id="accManageLbl">حذف حساب</span></button><button id="accPageBtn" class="primary-btn" onclick="accPageBtnClick()"><i class="fa-solid fa-plus"></i><span id="accPageBtnLabel">إضافة حساب</span></button></div></div>
       <style>
-        .app.q-manage-accs .q-del-acc-btn{display:flex!important;animation:qDelBtnIn .3s cubic-bezier(.32,.72,0,1)}
+        .app.q-manage-accs .q-del-acc-inline{display:inline-flex!important;animation:qDelBtnIn .3s cubic-bezier(.32,.72,0,1)}
         @keyframes qDelBtnIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+        .app.q-manage-accs .q-del-acc-inline:hover{background:rgba(239,68,68,.3)!important;color:#fff!important}
         .app.q-manage-accs #accManageBtn{background:rgba(239,68,68,.25)!important;color:#fff!important;border-color:rgba(239,68,68,.6)!important;box-shadow:0 0 0 3px rgba(239,68,68,.12)}
       </style>
       <script>
@@ -2419,6 +2420,7 @@ function renderTracker(){
         <div class="pc-ac-actions">
           <button class="pc-ac-act-btn" title="تعديل" onclick="toggleAcEdit('${a.id}')"><i class="fa-solid fa-pen"></i></button>
           <button class="pc-ac-act-btn pc-ac-lock-btn" id="lock-${a.id}" title="قفل تعديل الرقم" onclick="toggleCountLock('${a.id}')"><i class="fa-solid fa-lock"></i></button>
+          <button class="pc-ac-act-btn q-del-acc-inline" title="حذف الحساب" onclick="qDelAcc('${a.id}','${(a.handle||'').replace(/'/g,"\\'")}')" style="display:none;background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#f87171"><i class="fa-solid fa-trash"></i></button>
         </div>
       </div>`;
     }).join('')+Array(emptySlots).fill(`<button class="pc-ac-empty" onclick="document.getElementById('addAccountBtn')?.click()">＋ حساب ${p.name}</button>`).join('');
@@ -3616,8 +3618,7 @@ window.capsuleCard=function(a,idx,opts){
     ?`<a href="${url}" target="_blank" rel="noopener" title="فتح @${a.handle} على ${p.name}" style="display:block;text-decoration:none;color:inherit;background:linear-gradient(145deg,${p.c}2e,${p.c}0f 70%,#0a0a0a);border:1px solid ${p.c}55;border-radius:16px;padding:18px 14px;position:relative;text-align:center;box-shadow:0 8px 24px ${p.c}22;transition:transform .15s,box-shadow .15s;cursor:pointer" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 14px 32px ${p.c}44'" onmouseout="this.style.transform='';this.style.boxShadow='0 8px 24px ${p.c}22'">`
     :`<div style="background:linear-gradient(145deg,${p.c}2e,${p.c}0f 70%,#0a0a0a);border:1px solid ${p.c}55;border-radius:16px;padding:18px 14px;position:relative;text-align:center;box-shadow:0 8px 24px ${p.c}22">`;
   const closeTag=clickable?'</a>':'</div>';
-  const delBtn=a.id?`<button class="q-del-acc-btn" title="حذف الحساب" onclick="event.preventDefault();event.stopPropagation();qDelAcc('${a.id}','${(a.handle||'').replace(/'/g,"\\'")}');return false" style="display:none;position:absolute;top:8px;${clickable?'inset-inline-start:8px':'left:8px'};width:28px;height:28px;background:rgba(239,68,68,.95);border:1.5px solid #fff;color:#fff;border-radius:50%;align-items:center;justify-content:center;cursor:pointer;z-index:10;font-size:11px;padding:0;box-shadow:0 4px 12px rgba(239,68,68,.5)"><i class="fa-solid fa-xmark"></i></button>`:'';
-  return openTag+delBtn+`
+  return openTag+`
     <div style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:12px">
       <div style="width:44px;height:44px;border-radius:12px;background:${p.c}33;display:flex;align-items:center;justify-content:center;color:${p.c};font-size:20px;box-shadow:0 0 16px ${p.c}66,inset 0 0 0 1px ${p.c}77"><i class="${p.i}"></i></div>
       <div style="font-size:12.5px;color:#fff;font-weight:700">${p.name}</div>
