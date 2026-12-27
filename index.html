@@ -1650,15 +1650,37 @@ select option{background:#fff;color:#000}
     <div class="view" id="view-accounts">
       <div class="page-head"><div class="page-title"><div class="breadcrumb"><span>الحسابات</span></div><h1>إدارة الحسابات</h1><div class="subtitle">حساباتك ومؤشراتها في مكان واحد.</div></div><button id="accPageBtn" class="primary-btn" onclick="accPageBtnClick()"><i class="fa-solid fa-plus"></i><span id="accPageBtnLabel">إضافة حساب</span></button></div>
       <style>
-        .q-del-acc-inline:hover{background:rgba(239,68,68,.3)!important;color:#fff!important}
+        .q-del-acc-inline{opacity:.35;cursor:not-allowed;filter:grayscale(.4)}
+        .q-del-acc-inline.q-del-ready{opacity:1;cursor:pointer;filter:none;animation:qDelReady .35s cubic-bezier(.32,.72,0,1)}
+        .q-del-acc-inline.q-del-ready:hover{background:rgba(239,68,68,.35)!important;color:#fff!important}
+        @keyframes qDelReady{0%{transform:scale(.85)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
       </style>
       <script>
         function qDelAcc(id,handle){
+          var lock=document.getElementById('lock-'+id);
+          if(!lock||!lock.classList.contains('unlocked')){
+            alert('🔒 لتفعيل الحذف، اضغط على زرّ القفل أوّلاً لفتحه.');
+            return;
+          }
           var name=handle?('@'+handle):'هذا الحساب';
           if(confirm('هل تريد فعلاً حذف '+name+'؟\n\nلن يمكن التراجع عن هذه العملية.')){
             try{delAccount(id);}catch(e){console.warn(e);}
           }
         }
+        // Keep delete button's visual state in sync with the lock button
+        (function(){
+          function sync(){
+            document.querySelectorAll('.pc-ac-lock-btn').forEach(function(lk){
+              var row=lk.closest('.pc-ac-actions');if(!row)return;
+              var del=row.querySelector('.q-del-acc-inline');if(!del)return;
+              del.classList.toggle('q-del-ready',lk.classList.contains('unlocked'));
+            });
+          }
+          // Run after any click (covers the lock toggle) and periodically on render
+          document.addEventListener('click',function(e){if(e.target.closest('.pc-ac-lock-btn'))setTimeout(sync,30);});
+          new MutationObserver(sync).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+          sync();
+        })();
       </script>
 
       <div class="acc-tabs">
