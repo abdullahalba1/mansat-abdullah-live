@@ -1186,9 +1186,27 @@ select option{background:#fff;color:#000}
     <style>
       .sidebar{transition:all .4s cubic-bezier(.32,.72,0,1)}
       .app.q-sb-hidden .sidebar{width:0!important;min-width:0!important;padding:0!important;border:0!important;opacity:0;overflow:hidden}
-      .app.q-sb-hidden #qSbShow{display:flex!important}
-      /* Focus mode: comfortable symmetrical padding on the main column; no max-width games that break grid children */
+      .app.q-sb-hidden #qSbShow{display:flex!important;box-shadow:0 0 0 2px rgba(194,162,103,.15),0 6px 18px rgba(194,162,103,.2)!important;animation:qSbShowPulse 2.5s ease-in-out 3}
+      @keyframes qSbShowPulse{0%,100%{box-shadow:0 0 0 2px rgba(194,162,103,.15),0 6px 18px rgba(194,162,103,.2)}50%{box-shadow:0 0 0 6px rgba(194,162,103,.05),0 6px 24px rgba(194,162,103,.35)}}
+      /* Focus mode: comfortable symmetrical padding */
       .app.q-sb-hidden .main{padding-left:clamp(24px,6vw,96px);padding-right:clamp(24px,6vw,96px);transition:padding .4s cubic-bezier(.32,.72,0,1)}
+      /* Mini horizontal nav bar — surfaces when sidebar is hidden */
+      #qMiniNav{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 16px;padding:8px 10px;background:rgba(20,20,22,.4);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);border:0.5px solid rgba(255,255,255,.06);border-radius:14px}
+      .app.q-sb-hidden #qMiniNav{display:flex}
+      #qMiniNav .qmn{display:flex;align-items:center;gap:7px;padding:8px 14px;background:transparent;border:0;color:rgba(255,255,255,.75);border-radius:10px;cursor:pointer;font-family:inherit;font-size:12.5px;font-weight:500;transition:.15s;white-space:nowrap}
+      #qMiniNav .qmn i{font-size:12px;color:rgba(194,162,103,.75)}
+      #qMiniNav .qmn:hover{background:rgba(255,255,255,.05);color:#fff}
+      #qMiniNav .qmn.active{background:rgba(194,162,103,.18);color:#fff;border:0.5px solid rgba(194,162,103,.3)}
+      #qMiniNav .qmn.active i{color:#c2a267}
+      #qMiniNav .qmn-sep{width:1px;height:16px;background:rgba(255,255,255,.08);margin:0 4px}
+      #qMiniNav .qmn-hint{margin-right:auto;color:rgba(255,255,255,.35);font-size:10.5px;letter-spacing:.3px;padding:0 8px}
+      #qMiniNav .qmn-hint kbd{background:rgba(255,255,255,.08);padding:2px 6px;border-radius:4px;color:rgba(194,162,103,.8);font-family:ui-monospace,monospace;margin:0 2px;font-size:10px}
+      /* Grids go responsive when sidebar is hidden — use the extra width */
+      .app.q-sb-hidden .grid-main{grid-template-columns:repeat(auto-fit,minmax(420px,1fr))!important}
+      .app.q-sb-hidden .kpi-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))!important}
+      .app.q-sb-hidden .plat-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
+      .app.q-sb-hidden .seg-grid{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))!important}
+      .app.q-sb-hidden .kanban{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))!important}
     </style>
     <script>
       function qToggleSidebar(){
@@ -1196,8 +1214,35 @@ select option{background:#fff;color:#000}
         app.classList.toggle('q-sb-hidden');
         try{localStorage.setItem('atyaf_sb_hidden',app.classList.contains('q-sb-hidden')?'1':'0')}catch(e){}
       }
+      function qBuildMiniNav(){
+        if(document.getElementById('qMiniNav'))return;
+        var main=document.querySelector('main.main');if(!main)return;
+        var topbar=main.querySelector('.topbar');if(!topbar)return;
+        var items=[
+          {v:'dashboard',i:'fa-gauge-high',t:'لوحة التحكم'},
+          {v:'accounts',i:'fa-at',t:'الحسابات'},
+          {v:'channel',i:'fa-microphone-lines',t:'قناتي'},
+          {v:'content',i:'fa-lightbulb',t:'الأفكار'},
+          {v:'podcast',i:'fa-podcast',t:'البودكاست'},
+          {v:'schedule',i:'fa-calendar',t:'الجدولة'},
+          {v:'tasks',i:'fa-list-check',t:'المهام'},
+          {v:'settings',i:'fa-gear',t:'الإعدادات'}
+        ];
+        var nav=document.createElement('div');nav.id='qMiniNav';
+        nav.innerHTML=items.map(function(x,i){return (i===3||i===6?'<span class="qmn-sep"></span>':'')+'<button class="qmn" data-view="'+x.v+'" onclick="try{switchView(\''+x.v+'\')}catch(e){}qSyncMiniNav()"><i class="fa-solid '+x.i+'"></i><span>'+x.t+'</span></button>';}).join('')+'<div class="qmn-hint">القائمة مخفيّة · <kbd>Ctrl</kbd>+<kbd>B</kbd> لإعادتها</div>';
+        topbar.parentNode.insertBefore(nav,topbar.nextSibling);
+        qSyncMiniNav();
+      }
+      function qSyncMiniNav(){
+        var active=document.querySelector('.nav-item.active');var v=active?active.getAttribute('data-view'):'dashboard';
+        document.querySelectorAll('#qMiniNav .qmn').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-view')===v);});
+      }
       (function(){try{if(localStorage.getItem('atyaf_sb_hidden')==='1'){document.querySelector('.app').classList.add('q-sb-hidden')}}catch(e){}
-        document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='b'||e.key==='B')){e.preventDefault();qToggleSidebar()}})
+        document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&(e.key==='b'||e.key==='B')){e.preventDefault();qToggleSidebar()}});
+        function boot(){qBuildMiniNav();
+          document.querySelectorAll('.sidebar .nav-item').forEach(function(n){n.addEventListener('click',function(){setTimeout(qSyncMiniNav,30);});});
+        }
+        if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
       })();
     </script>
 
