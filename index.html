@@ -5572,6 +5572,7 @@ for(var k in D)N[norm(k)]=D[k];
 for(var k2 in D){if(k2.length<60&&k2.indexOf('\n')<0)P.push([norm(k2),D[k2]]);}P=P.map(function(p){return [norm(p[0]),p[1]];});P.sort(function(a,b){return b[0].length-a[0].length;});
 var B='(^|[^\\u0621-\\u064A])',E='(?=$|[^\\u0621-\\u064A])';
 var PR=P.map(function(p){return [new RegExp(B+p[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+E,'g'),p[1]];});
+window.qAddTr=function(dict){if(!dict)return;for(var k in dict){var nk=norm(k);N[nk]=dict[k];if(k.length<60&&k.indexOf('\n')<0){PR.push([new RegExp(B+nk.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+E,'g'),dict[k]]);}}PR.sort(function(a,b){return b[0].source.length-a[0].source.length;});try{walk(document.body);}catch(e){}};
 function digits(s){return s.replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-0x660;}).replace(/[\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)-0x6F0;}).replace(/٪/g,'%').replace(/،/g,',').replace(/؟/g,'?').replace(/[\u200e\u200f]/g,'');}
 var DATA=[];
 function loadData(){var out={};['atyaf_pod','atyaf_videos','atyaf_tasks','atyaf_scheduled','atyaf_profile','atyaf_ideas','atyaf_achievements'].forEach(function(key){try{var v=JSON.parse(localStorage.getItem(key)||'null');(function walk(o,f){if(o==null)return;if(typeof o==='string'){if(AR.test(o)&&/^(title|suggestion|note|bio|text|desc|name|idea|source)$/.test(f||''))out[norm(o)]=1;return;}if(typeof o==='object'){for(var q in o)walk(o[q],Array.isArray(o)?f:q);}})(v,'');}catch(e){}});DATA=Object.keys(out).filter(function(s){return s.length>=2;});}
@@ -6946,9 +6947,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         // Calendar
         '📅 تقويم المحتوى':'📅 Content calendar',
         'منشور':'Post','مهمّة':'Task','س':'Sa','ح':'Su','ن':'Mo','ث':'Tu','ر':'We','خ':'Th','ج':'Fr'
-      };Object.assign(D,extras);
+      };
+      if(typeof D==='object')Object.assign(D,extras);
+      if(typeof window.qAddTr==='function')window.qAddTr(extras);
     }
   }catch(e){}
+  // Try again after DOM ready in case translator wasn't ready yet
+  function retry(){if(typeof window.qAddTr==='function'){
+    var ex2={'إدخال سريع':'Quick capture','للإغلاق':'to close','فكرة':'Idea','تذكير':'Reminder','ملاحظة':'Note','مهمّة':'Task','متى التذكير؟':'When?','بعد ساعة':'+1 hour','بعد 3 ساعات':'+3 hours','غداً 9ص':'Tomorrow 9am','بعد أسبوع':'+1 week','إلغاء':'Cancel','حفظ':'Save','نوع مقترح:':'Suggested type:','اكتب أيّ شيء — المنصّة ستحدّد نوعه...':'Type anything — we\'ll detect the type...','اكتب أي شيء — المنصة ستحدد نوعه...':'Type anything — we\'ll detect the type...'};
+    window.qAddTr(ex2);
+  }else setTimeout(retry,300);}
+  setTimeout(retry,500);
 })();
 </script>
 
