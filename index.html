@@ -1396,6 +1396,32 @@ select option{background:#fff;color:#000}
           <div id="doneList" style="padding:0 16px 16px"></div>
         </div>
       </div>
+
+      <!-- Period counter: Tasks / YouTube episodes / Both, by Year or Month -->
+      <div class="card glass q-d-counter" style="margin-top:18px">
+        <div class="card-head">
+          <div><div class="card-title"><i class="fa-solid fa-gauge-high" style="color:#c2a267"></i>العدّاد</div><div class="card-sub">يتحدّث تلقائيّاً — اختر النطاق والمحتوى يدويّاً</div></div>
+          <div id="cntBig" style="font-size:38px;font-weight:900;color:#fff;letter-spacing:1px">0</div>
+        </div>
+        <div style="padding:10px 16px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+          <div>
+            <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px;font-weight:600">النطاق الزمني</div>
+            <div class="cnt-chips" data-grp="period" style="display:flex;gap:6px">
+              <button type="button" class="cnt-chip" data-v="year">السنة</button>
+              <button type="button" class="cnt-chip" data-v="month">الشهر</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px;font-weight:600">المحتوى</div>
+            <div class="cnt-chips" data-grp="subject" style="display:flex;gap:6px">
+              <button type="button" class="cnt-chip" data-v="all">الكل</button>
+              <button type="button" class="cnt-chip" data-v="tasks">المهمات</button>
+              <button type="button" class="cnt-chip" data-v="channel">قناتي</button>
+            </div>
+          </div>
+          <div id="cntBreakdown" style="font-size:12px;color:var(--text-mute);min-width:180px;text-align:left;direction:ltr"></div>
+        </div>
+      </div>
     </div>
 
     <!-- SCHEDULE VIEW -->
@@ -2199,7 +2225,7 @@ window.addEventListener('load',()=>{qPlatCSS();qFillPlatSelects();setTimeout(()=
 // Safety net: any save to atyaf_accounts (wherever in the code, even in another tab) refreshes the totals card
 (function(){
   var oSet=localStorage.setItem.bind(localStorage);
-  localStorage.setItem=function(k,v){var r=oSet(k,v);try{if(k==='atyaf_accounts'&&typeof renderAnalytics==='function')setTimeout(renderAnalytics,0);}catch(e){}return r;};
+  localStorage.setItem=function(k,v){var r=oSet(k,v);try{if(k==='atyaf_accounts'&&typeof renderAnalytics==='function')setTimeout(renderAnalytics,0);}catch(e){}try{if((k==='atyaf_tasks'||k==='atyaf_videos')&&typeof window.qRenderCounter==='function')setTimeout(window.qRenderCounter,0);}catch(e){}return r;};
   window.addEventListener('storage',function(e){if(e.key==='atyaf_accounts'){try{accounts=JSON.parse(e.newValue||'[]')||[];}catch(_){}try{renderAnalytics();}catch(_){}try{renderDashAccounts();}catch(_){}}});
 })();
 
@@ -2861,6 +2887,64 @@ function renderHadith(){
 function renderDashRibbon(){renderHadith();}
 // Re-check every 5 minutes so the hadith flips at midnight on long-lived sessions
 setInterval(renderHadith,5*60*1000);
+
+/* ==== Dashboard counter: tasks + YouTube episodes by Year or Month ==== */
+(function(){
+  function cntRead(){
+    var p=localStorage.getItem('atyaf_counter_period')||'year';
+    var s=localStorage.getItem('atyaf_counter_subject')||'all';
+    return {p:p,s:s};
+  }
+  function cntWrite(k,v){try{localStorage.setItem('atyaf_counter_'+k,v);}catch(e){}}
+  function inRange(iso,period,now){
+    if(!iso||iso.length<7)return false;
+    var y=+iso.slice(0,4),m=+iso.slice(5,7);
+    if(period==='year')return y===now.getFullYear();
+    return y===now.getFullYear()&&m===(now.getMonth()+1);
+  }
+  window.qRenderCounter=function(){
+    var big=document.getElementById('cntBig');
+    var brk=document.getElementById('cntBreakdown');
+    if(!big)return;
+    var st=cntRead(),now=new Date();
+    // highlight current chips
+    document.querySelectorAll('.cnt-chips').forEach(function(wrap){
+      var grp=wrap.dataset.grp,cur=grp==='period'?st.p:st.s;
+      wrap.querySelectorAll('.cnt-chip').forEach(function(b){b.classList.toggle('on',b.dataset.v===cur);});
+    });
+    // Count tasks done in range
+    var tasks=[];try{tasks=JSON.parse(localStorage.getItem('atyaf_tasks')||'[]');}catch(e){}
+    var tn=tasks.filter(function(t){return t&&t.status==='done'&&inRange(t.day||t.date,st.p,now);}).length;
+    // Count published YouTube episodes in range (from the videos array if loaded)
+    var vn=0;
+    try{
+      var vids=(typeof videos!=='undefined'&&videos)||JSON.parse(localStorage.getItem('atyaf_videos')||'[]');
+      vn=vids.filter(function(v){return v&&v.status!=='draft'&&inRange(v.date,st.p,now);}).length;
+    }catch(e){}
+    var total;
+    if(st.s==='tasks')total=tn;
+    else if(st.s==='channel')total=vn;
+    else total=tn+vn;
+    big.textContent=String(total);
+    if(brk){
+      var pLbl=st.p==='year'?('سنة '+now.getFullYear()):('شهر '+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear());
+      brk.textContent=pLbl+' · مهمات '+tn+' · حلقات '+vn;
+    }
+  };
+  // Chip clicks (delegated so the chips keep working through re-renders)
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.cnt-chips .cnt-chip');
+    if(!b)return;
+    var grp=b.parentElement.dataset.grp;
+    cntWrite(grp,b.dataset.v);
+    window.qRenderCounter();
+  });
+  // Initial render + refresh every minute (covers month/year rollover)
+  setTimeout(function(){try{window.qRenderCounter();}catch(e){}},300);
+  setInterval(function(){try{window.qRenderCounter();}catch(e){}},60*1000);
+  // Refresh on any localStorage change from this tab or another
+  window.addEventListener('storage',function(e){if(e.key&&(e.key==='atyaf_tasks'||e.key==='atyaf_videos'))window.qRenderCounter();});
+})();
 function tickClock(){
   const el=document.getElementById('liveClock');if(!el)return;
   const d=new Date();
@@ -5193,6 +5277,13 @@ body::after{opacity:.1;filter:none}
 .glass-strong{background:#1a1a1a;border:1px solid #ffffff}
 .head-chip,.plat-chip{background:#181818;box-shadow:none}
 .plat-chip.on{background:rgba(74,120,168,.18);border-color:rgba(74,120,168,.6);box-shadow:none}
+
+/* Dashboard counter card — period / subject chips */
+.cnt-chip{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);color:var(--text);padding:6px 14px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s;font-family:inherit}
+.cnt-chip:hover{background:rgba(255,255,255,.08)}
+.cnt-chip.on{background:rgba(194,162,103,.18);border-color:rgba(194,162,103,.65);color:#e8c9a0}
+.q-d-counter #cntBig{font-variant-numeric:tabular-nums}
+#view-dashboard>.q-d-counter{grid-column:1/-1}
 
 /* ===== 💎 Shia Ring-Stones + distinct Qatif plaster FRIEZES on top & bottom of each card ===== */
 /* shared decoration rules — frieze band at top edge and bottom edge, each card picks its own motif */
