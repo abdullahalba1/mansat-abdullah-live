@@ -4727,6 +4727,7 @@ function renderScheduled(){
         return {
           kind:'task',
           id:s.linkedTaskId||s.id,
+          sid:s.id,
           title:s.title,
           date:s.date||'',time:s.time||'',
           meta:'<i class="fa-solid fa-list-check" style="opacity:.6"></i> مهمّة '+seq,
@@ -4736,6 +4737,7 @@ function renderScheduled(){
       }
       return {
         kind:'post',
+        sid:s.id,
         title:s.title,date:s.date||'',time:s.time||'',
         meta:_platsHTML(s),
         icon:'fa-regular fa-paper-plane',iconColor:'#6ea8ff',
@@ -4746,8 +4748,10 @@ function renderScheduled(){
     if(!upcoming.length){dEmpty.style.display='';dList.style.display='none';}
     else{dEmpty.style.display='none';dList.style.display='';
       dList.innerHTML=upcoming.slice(0,8).map(it=>{
-        const click=it.kind==='task'?` onclick="qJumpToTask(${it.id})" style="cursor:pointer" title="الذهاب للمهمّة لتغيير حالتها"`:' ';
-        return `<div${click} data-kind="${it.kind}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:linear-gradient(145deg,#1a1a1a,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:${it.kind==='task'?'pointer':'default'}">
+        const click=it.kind==='task'
+          ? ` onclick="qJumpToTask(${it.id})" title="الذهاب للمهمّة لتغيير حالتها"`
+          : ` onclick="qJumpToScheduled(${it.sid})" title="الذهاب للمنشور في قسم الجدولة"`;
+        return `<div${click} data-kind="${it.kind}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:linear-gradient(145deg,#1a1a1a,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:pointer">
           <i class="${it.icon}" style="color:${it.iconColor};font-size:14px;width:18px;text-align:center"></i>
           <div style="flex:1;min-width:0"><div style="font-weight:600;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.title}</div><div style="font-size:11px;color:var(--text-mute);margin-top:2px">${it.meta} · ${it.date||'—'}${it.time?' · '+it.time:''}</div></div>
         </div>`;
@@ -4755,6 +4759,23 @@ function renderScheduled(){
     }
   }
 }
+
+/* Jump to the Schedule view and flash the matching post row */
+window.qJumpToScheduled=function(sid){
+  try{
+    if(typeof switchView==='function')switchView('schedule');
+    setTimeout(function(){
+      const row=document.getElementById('sched-'+sid);
+      if(row){
+        row.scrollIntoView({behavior:'smooth',block:'center'});
+        const orig=row.style.boxShadow;
+        row.style.transition='box-shadow .4s';
+        row.style.boxShadow='0 0 0 2px #6ea8ff, 0 0 20px rgba(110,168,255,.6)';
+        setTimeout(function(){row.style.boxShadow=orig||'';},1800);
+      }
+    },250);
+  }catch(e){}
+};
 
 /* Jump from the upcoming widget to the Tasks view, scroll to and flash the task row */
 window.qJumpToTask=function(id){
