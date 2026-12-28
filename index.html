@@ -3195,6 +3195,15 @@ function editTaskTitle(id){
   card.onblur=save;
   card.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();card.blur();}if(e.key==='Escape'){card.textContent=t.title;card.blur();}};
 }
+function editTaskNote(id){
+  const t=tasks.find(x=>x.id===id);if(!t)return;
+  const cur=t.note||'';
+  const nv=window.prompt(cur?'عدّل الملاحظة (اتركها فارغة للحذف):':'أضف ملاحظة للمهمة:',cur);
+  if(nv===null)return;
+  t.note=nv.trim();
+  SS('atyaf_tasks',tasks);
+  renderTasks();
+}
 function editTaskDate(id){
   const t=tasks.find(x=>x.id===id);if(!t)return;
   const span=document.querySelector('[data-tk-id="'+id+'"] .tk-date');
@@ -4400,7 +4409,7 @@ function renderTasks(){
       <button class="tk-ck ${st==='done'?'on-done':''}" onclick="setTaskStatus(${t.id},'${st==='done'?'pending':'done'}')" title="تمت">✓</button>
       <button class="tk-ck ${st==='partial'?'on-part':''}" onclick="setTaskStatus(${t.id},'${st==='partial'?'pending':'partial'}')" title="جزئي">◐</button>
       <button class="tk-ck ${st==='no'?'on-no':''}" onclick="setTaskStatus(${t.id},'${st==='no'?'pending':'no'}')" title="لم تتم">✕</button>
-      <span title="ملاحظة" style="text-align:center">${t.note?'<i class="fa-solid fa-file-lines" style="color:var(--accent)"></i>':'<i class="fa-regular fa-file" style="color:var(--text-mute);opacity:.4"></i>'}</span>
+      <span title="${t.note?('ملاحظة: '+t.note.replace(/"/g,'&quot;')+' — اضغط للتعديل'):'إضافة ملاحظة'}" onclick="editTaskNote(${t.id})" style="text-align:center;cursor:pointer">${t.note?'<i class="fa-solid fa-file-lines" style="color:var(--accent)"></i>':'<i class="fa-regular fa-file" style="color:var(--text-mute);opacity:.4"></i>'}</span>
       <button class="t-del" onclick="delTask(${t.id})" title="حذف"><i class="fa-solid fa-trash"></i></button>
     </div>`;
   }).join('');
@@ -4756,7 +4765,7 @@ function renderDashAccounts(){
 }
 
 // Expose critical handlers on window so they survive partial script errors
-try{['addVideo','delVideo','editVideo','resetVideos','addAccount','delAccount','updateAccount','addAccountFromMy','goToAddAccount','accPageBtnClick','switchView','switchAccTab','saveChannel','exportCSV','importCSV','sortVideos','clearLog','addTask','toggleTask','delTask','renderTasks','setTaskStatus','editTaskTitle','editTaskDate','tkPage','goToTask','setDashPeriod','editYearStart','renderYearGrowth','toggleSegForm','addSegment','delSegment','renderSegments','toggleAudForm','addAudCountry','addAudAge','delAudAge','renderAudience','toggleSchedForm','addScheduled','delScheduled','renderScheduled','editScheduled','saveScheduled','doGlobalSearch','composeOpen','composeClose','composeToggleMin','composeSetKind','composeSave','addPod','togglePod','delPod','editPodTitle','renderPod','applyPodSuggestion','rescorePod'].forEach(n=>{if(typeof self[n]==='undefined'&&typeof eval(n)==='function')self[n]=eval(n);});}catch(e){}
+try{['addVideo','delVideo','editVideo','resetVideos','addAccount','delAccount','updateAccount','addAccountFromMy','goToAddAccount','accPageBtnClick','switchView','switchAccTab','saveChannel','exportCSV','importCSV','sortVideos','clearLog','addTask','toggleTask','delTask','renderTasks','setTaskStatus','editTaskTitle','editTaskDate','editTaskNote','tkPage','goToTask','setDashPeriod','editYearStart','renderYearGrowth','toggleSegForm','addSegment','delSegment','renderSegments','toggleAudForm','addAudCountry','addAudAge','delAudAge','renderAudience','toggleSchedForm','addScheduled','delScheduled','renderScheduled','editScheduled','saveScheduled','doGlobalSearch','composeOpen','composeClose','composeToggleMin','composeSetKind','composeSave','addPod','togglePod','delPod','editPodTitle','renderPod','applyPodSuggestion','rescorePod'].forEach(n=>{if(typeof self[n]==='undefined'&&typeof eval(n)==='function')self[n]=eval(n);});}catch(e){}
 // claude:hot for inputs
 const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})});
 </script>
