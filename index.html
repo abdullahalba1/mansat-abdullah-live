@@ -114,10 +114,40 @@ function triggerInstall(){
   --glass-strong:#1c1c1c;
   --glass-brd:rgba(255,255,255,.06);
   --glass-brd-strong:rgba(255,255,255,.12);
-  --ok:#5ee6a8;
+  --ok:#0E7A5F;
+  --ok-light:#3ecfa3;
+  --ok-glow:rgba(14,122,95,.4);
   --warn:#ffb86b;
   --danger:#ff6b8a;
+  /* ===== Shia Ring Stones Palette ===== */
+  --stone-agate:#8B1E1E;       /* العقيق الأحمر — حرز وحماية */
+  --stone-turquoise:#40C4C8;   /* الفيروزج — نصرة ومعالم */
+  --stone-ruby:#C1272D;        /* الياقوت — نُبل وتصدّر */
+  --stone-emerald:#0E7A5F;     /* الزمرد — يُسر ونجاح */
+  --stone-iron:#6E7278;        /* الحديد الصيني — قوّة وبنية */
+  --stone-pearl:#F5F1E8;       /* الدرّ — نقاء روحاني */
 }
+/* ===== Stone-palette overrides (applied across the platform) ===== */
+/* Emerald (success / done / saved) */
+.tk-ck.on-done{background:linear-gradient(145deg,#0E7A5F,#0a5a46)!important;border-color:#0E7A5F!important;color:#eafff6!important;box-shadow:0 4px 12px rgba(14,122,95,.4)!important}
+.pc-delta.up,.pc-ac-chg.up{background:rgba(14,122,95,.18)!important;color:#3ecfa3!important}
+.pc-gs.up .pc-gs-lbl,.pc-gs.up .pc-gs-n{color:#3ecfa3!important}
+.pc-ac-lock-btn.unlocked,.pc-ac-edit-locked-lbl.unlocked{color:#3ecfa3!important;border-color:rgba(14,122,95,.4)!important}
+.pc-ac-lock-btn.unlocked{background:rgba(14,122,95,.18)!important}
+.pc-ac-goal-bar i{background:linear-gradient(90deg,#0E7A5F,#3ecfa3)!important;box-shadow:0 0 8px rgba(14,122,95,.5)!important}
+.pc-ac-time::before{background:#0E7A5F!important}
+.kpi .k2 .kpi-icon{color:#0E7A5F!important}
+/* Ruby (top performer, featured) */
+.q-podium-badge,.pc-badge-top,[data-stone="ruby"]{background:linear-gradient(135deg,#C1272D,#8a1a1e)!important;color:#fff!important;box-shadow:0 4px 12px rgba(193,39,45,.4)!important}
+/* Turquoise (goals + reach + streak milestones) */
+.q-streak-badge,.streak-chip,[data-stone="turquoise"]{background:linear-gradient(135deg,#40C4C8,#2a8a8d)!important;color:#fff!important;box-shadow:0 0 15px rgba(64,196,200,.4)!important}
+/* Agate (backup / export / protected) */
+.btn-backup,.btn-export,[data-stone="agate"]{background:#8B1E1E!important;color:#fff!important;box-shadow:0 4px 12px rgba(139,30,30,.4)!important}
+.btn-backup:hover,.btn-export:hover{background:#a52828!important}
+/* Iron grey (dividers, secondary nav) */
+.tab-pill:not(.active):not(:hover){border-color:rgba(110,114,120,.4)!important;color:#9aa0a6!important}
+/* Pearl (hadith text, athkar) */
+#hadithText,.hadith-text,[data-stone="pearl"]{color:#F5F1E8!important}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
