@@ -4750,7 +4750,7 @@ function renderScheduled(){
       dList.innerHTML=upcoming.slice(0,8).map(it=>{
         const click=it.kind==='task'
           ? ` onclick="qJumpToTask(${it.id})" title="الذهاب للمهمّة لتغيير حالتها"`
-          : ` onclick="qJumpToScheduled(${it.sid})" title="الذهاب للمنشور في قسم الجدولة"`;
+          : ` onclick="qJumpToTaskBySched(${it.sid})" title="الذهاب للمهمّة المرتبطة لتغيير حالتها"`;
         return `<div${click} data-kind="${it.kind}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:linear-gradient(145deg,#1a1a1a,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:pointer">
           <i class="${it.icon}" style="color:${it.iconColor};font-size:14px;width:18px;text-align:center"></i>
           <div style="flex:1;min-width:0"><div style="font-weight:600;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.title}</div><div style="font-size:11px;color:var(--text-mute);margin-top:2px">${it.meta} · ${it.date||'—'}${it.time?' · '+it.time:''}</div></div>
@@ -4774,6 +4774,32 @@ window.qJumpToScheduled=function(sid){
         setTimeout(function(){row.style.boxShadow=orig||'';},1800);
       }
     },250);
+  }catch(e){}
+};
+
+/* From a post row in the dashboard widget, resolve the post's linked task
+   and jump to THAT task row in My Tasks so the status can be changed there.
+   If no linked task exists yet, create one on the fly, then jump. */
+window.qJumpToTaskBySched=function(sid){
+  try{
+    let tl=(typeof tasks!=='undefined'&&Array.isArray(tasks))?tasks:[];
+    let t=tl.find(x=>x.linkedSchedId===sid);
+    if(!t){
+      // Fall back to title-match used by _tkDone
+      const s=scheduled.find(x=>x.id===sid);
+      if(s){
+        t=tl.find(x=>!x.linkedSchedId&&String(x.title||'').replace(/^📅\s*نشر:\s*/,'').trim()===String(s.title||'').trim());
+        if(!t){
+          const today=new Date().toISOString().slice(0,10);
+          const nt={id:Date.now(),day:s.date||today,title:'📅 نشر: '+(s.title||''),status:'pending',note:'',sequence:tl.length+1,sortOrder:1,createdDay:today,completedDay:null,linkedSchedId:sid};
+          tl.push(nt);
+          if(typeof SS==='function')SS('atyaf_tasks',tl);
+          else localStorage.setItem('atyaf_tasks',JSON.stringify(tl));
+          t=nt;
+        }
+      }
+    }
+    if(t)qJumpToTask(t.id);
   }catch(e){}
 };
 
