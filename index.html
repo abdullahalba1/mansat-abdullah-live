@@ -1310,46 +1310,61 @@ select option{background:#fff;color:#000}
       <!-- KPIs -->
       <div class="kpi-grid" id="dashAccounts"></div>
 
-      <!-- CHART -->
+      <!-- CHART (two tabs: My Channel / Accounts) -->
       <div class="card glass q-d-chart" style="margin-bottom:18px">
         <div class="card-head">
           <div>
             <div class="card-title"><i class="fa-solid fa-chart-area"></i>نمو الأداء</div>
-            <div class="card-sub">مقسم إلى قسمين: «قناتي» و«الحسابات»</div>
+            <div class="card-sub" id="qGrowCardSub">قناتي — Views for each episode</div>
+          </div>
+          <div class="chart-tabs" role="tablist" style="display:flex;gap:6px">
+            <button type="button" class="tab-pill active" data-chtab="channel" aria-pressed="true"><i class="fa-brands fa-youtube" style="color:#ff4040;margin-left:6px"></i>قناتي</button>
+            <button type="button" class="tab-pill" data-chtab="accounts" aria-pressed="false"><i class="fa-solid fa-users" style="color:#c2a267;margin-left:6px"></i>الحسابات</button>
           </div>
         </div>
-        <!-- Section 1: My Channel (episodes) -->
-        <div style="padding:4px 0 8px;display:flex;align-items:center;gap:8px">
-          <i class="fa-brands fa-youtube" style="color:#ff4040"></i>
-          <div style="font-weight:700;font-size:13px;color:var(--text)">قناتي</div>
-          <div class="card-sub" id="qGrowSub" style="margin-right:auto;margin-left:0;font-size:11px">Views for each episode</div>
-          <button type="button" class="tab-pill" style="padding:4px 10px;font-size:11px" onclick="switchView('channel')">فتح قناتي →</button>
-        </div>
-        <div class="q-grow">
-          <div class="chart-wrap" style="height:220px"><canvas id="mainChart"></canvas></div>
-          <div class="q-grow-btns" role="group" aria-label="Chart metric">
-            <button type="button" class="tab-pill active" data-m="views" aria-pressed="true">Views</button>
-            <button type="button" class="tab-pill" data-m="eng" aria-pressed="false">Engagement</button>
-            <button type="button" class="tab-pill" data-m="reach" aria-pressed="false">Reach</button>
+        <!-- Page 1: My Channel -->
+        <div class="chart-page" data-page="channel">
+          <div class="q-grow">
+            <div class="chart-wrap" style="height:280px"><canvas id="mainChart"></canvas></div>
+            <div class="q-grow-btns" role="group" aria-label="Chart metric">
+              <button type="button" class="tab-pill active" data-m="views" aria-pressed="true">Views</button>
+              <button type="button" class="tab-pill" data-m="eng" aria-pressed="false">Engagement</button>
+              <button type="button" class="tab-pill" data-m="reach" aria-pressed="false">Reach</button>
+            </div>
           </div>
+          <div style="padding:8px 0 0;text-align:left"><button type="button" class="tab-pill" style="padding:4px 10px;font-size:11px" onclick="switchView('channel')">فتح قناتي →</button></div>
         </div>
-        <!-- Divider -->
-        <div style="margin:14px 0 8px;height:1px;background:linear-gradient(90deg,transparent,rgba(194,162,103,.3),transparent)"></div>
-        <!-- Section 2: Accounts (followers) -->
-        <div style="padding:4px 0 8px;display:flex;align-items:center;gap:8px">
-          <i class="fa-solid fa-users" style="color:#c2a267"></i>
-          <div style="font-weight:700;font-size:13px;color:var(--text)">الحسابات</div>
-          <div class="card-sub" style="margin-right:auto;margin-left:0;font-size:11px">متابعو كل حساب</div>
-          <button type="button" class="tab-pill" style="padding:4px 10px;font-size:11px" onclick="switchView('accounts')">فتح الحسابات →</button>
-        </div>
-        <div class="q-grow">
-          <div class="chart-wrap" style="height:220px"><canvas id="accChart"></canvas></div>
-          <div class="q-grow-btns" role="group" aria-label="Accounts metric">
-            <button type="button" class="tab-pill active" data-am="total" aria-pressed="true">المتابعون</button>
-            <button type="button" class="tab-pill" data-am="growth" aria-pressed="false">النمو الصافي</button>
+        <!-- Page 2: Accounts -->
+        <div class="chart-page" data-page="accounts" style="display:none">
+          <div class="q-grow">
+            <div class="chart-wrap" style="height:280px"><canvas id="accChart"></canvas></div>
+            <div class="q-grow-btns" role="group" aria-label="Accounts metric">
+              <button type="button" class="tab-pill active" data-am="total" aria-pressed="true">المتابعون</button>
+              <button type="button" class="tab-pill" data-am="growth" aria-pressed="false">النمو الصافي</button>
+            </div>
           </div>
+          <div style="padding:8px 0 0;text-align:left"><button type="button" class="tab-pill" style="padding:4px 10px;font-size:11px" onclick="switchView('accounts')">فتح الحسابات →</button></div>
         </div>
       </div>
+      <script>
+      (function(){
+        document.addEventListener('click',function(e){
+          var b=e.target.closest&&e.target.closest('.chart-tabs [data-chtab]');
+          if(!b)return;
+          var pick=b.dataset.chtab;
+          document.querySelectorAll('.chart-tabs [data-chtab]').forEach(function(x){
+            var on=x.dataset.chtab===pick;x.classList.toggle('active',on);x.setAttribute('aria-pressed',on);
+          });
+          document.querySelectorAll('.chart-page').forEach(function(p){
+            p.style.display=(p.dataset.page===pick)?'':'none';
+          });
+          var s=document.getElementById('qGrowCardSub');
+          if(s)s.textContent=pick==='channel'?'قناتي — Views for each episode':'الحسابات — متابعو كل حساب';
+          try{if(pick==='accounts'&&typeof window.qAccChart==='function')window.qAccChart();}catch(e){}
+          try{if(pick==='channel'&&typeof window.qGrowth==='function')window.qGrowth();}catch(e){}
+        });
+      })();
+      </script>
 
       <!-- UPCOMING posts (full width) -->
       <div class="card glass q-d-up" style="margin-bottom:18px">
@@ -6046,7 +6061,7 @@ select option,.add-form select option{background:#141414;color:#ffffff}
    Only what is shown changes; saved data is never touched. */
 (function(){
 var AR=/[\u0600-\u06FF]/;
-var D={"القادم القريب":"Upcoming","العدّاد":"Counter","العداد":"Counter","مقسم إلى قسمين: «قناتي» و«الحسابات»":"Split in two: My Channel and Accounts","قناتي":"My channel","الحسابات":"Accounts","متابعو كل حساب":"Followers per account","فتح قناتي →":"Open channel →","فتح الحسابات →":"Open accounts →","المتابعون":"Followers","النمو الصافي":"Net growth","يتحدّث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","يتحدث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","مرتبط بقسم «المهام» — اضغط على البند للانتقال إليه وتغيير حالته":"Linked to Tasks — click a row to jump to it and change its status","مرتبط بقسم «المهام»":"Linked to Tasks","النطاق الزمني":"Period","الشهر":"Month","السنة":"Year","يوم":"Day","شهر":"Month","سنة":"Year","قناتي":"My channel","المهمات":"Tasks","الكل":"All","مهمات":"tasks","حلقات":"episodes","سنة":"Year","لا يوجد قادم":"Nothing upcoming","سيظهر هنا ما تضيفه في «جدولة المنشورات» والمهام القادمة من قسم «المهام».":"Scheduled posts and upcoming tasks from the Tasks section will appear here.","مهمّة":"Task","الذهاب للمهمّة لتغيير حالتها":"Go to the task to change its status","الذهاب للمهمّة المرتبطة لتغيير حالتها":"Go to the linked task to change its status","اذهب إلى هذه المهمّة في قسم المهام لتغيير حالتها":"Go to this task in the Tasks section to change its status","تبديل الحساب":"Switch account","نسخة احتياطية (تصدير)":"Backup (export)","استيراد نسخة":"Import backup","تثبيت كبرنامج":"Install as app","تثبيت البرنامج":"Install the app","تم التثبيت":"Installed",
+var D={"القادم القريب":"Upcoming","العدّاد":"Counter","العداد":"Counter","مقسم إلى قسمين: «قناتي» و«الحسابات»":"Split in two: My Channel and Accounts","قناتي — Views for each episode":"My Channel — Views for each episode","الحسابات — متابعو كل حساب":"Accounts — Followers per account","قناتي":"My channel","الحسابات":"Accounts","متابعو كل حساب":"Followers per account","فتح قناتي →":"Open channel →","فتح الحسابات →":"Open accounts →","المتابعون":"Followers","النمو الصافي":"Net growth","يتحدّث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","يتحدث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","مرتبط بقسم «المهام» — اضغط على البند للانتقال إليه وتغيير حالته":"Linked to Tasks — click a row to jump to it and change its status","مرتبط بقسم «المهام»":"Linked to Tasks","النطاق الزمني":"Period","الشهر":"Month","السنة":"Year","يوم":"Day","شهر":"Month","سنة":"Year","قناتي":"My channel","المهمات":"Tasks","الكل":"All","مهمات":"tasks","حلقات":"episodes","سنة":"Year","لا يوجد قادم":"Nothing upcoming","سيظهر هنا ما تضيفه في «جدولة المنشورات» والمهام القادمة من قسم «المهام».":"Scheduled posts and upcoming tasks from the Tasks section will appear here.","مهمّة":"Task","الذهاب للمهمّة لتغيير حالتها":"Go to the task to change its status","الذهاب للمهمّة المرتبطة لتغيير حالتها":"Go to the linked task to change its status","اذهب إلى هذه المهمّة في قسم المهام لتغيير حالتها":"Go to this task in the Tasks section to change its status","تبديل الحساب":"Switch account","نسخة احتياطية (تصدير)":"Backup (export)","استيراد نسخة":"Import backup","تثبيت كبرنامج":"Install as app","تثبيت البرنامج":"Install the app","تم التثبيت":"Installed",
 "لوحة التحكم":"Dashboard","الحسابات":"Accounts","متابعة قناتي":"My Channel","تخطيط الأفكار":"Idea Planning","حلقات البودكاست":"Podcast Episodes","جدولة المنشورات":"Post Scheduling","المهام":"Tasks","التحليلات":"Analytics","الإعدادات":"Settings","الجمهور":"Audience","المحتوى":"Content","الملف الشخصي":"Profile",
 "منصة عبدالله":"Abdullah Platform","منصة عبدالله التقنية — إدارة صناع المحتوى":"Abdullah Platform — Creator Management","عبدالله البحارنة":"Abdullah Al-Baharnah","مرحباً عبدالله 👋":"Welcome, Abdullah","مرحباً عبدالله":"Welcome, Abdullah",
 "ابحث عن منشور، مشروع، مهمة، أو حساب…":"Search posts, projects, tasks or accounts…","ابحث في كل شيء":"Search everything","فكرة سريعة":"Quick idea","فكرة جديدة":"New idea","تحديث":"Update","تحديث المنصة":"Update platform","فتح البرنامج":"Open the app",
