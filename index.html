@@ -1143,11 +1143,29 @@ select option{background:#fff;color:#000}
       function _mansatImport(){
         var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
         inp.onchange=function(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();
-          r.onload=function(){try{var d=JSON.parse(r.result);var n=0;
-            Object.keys(d).forEach(function(k){if(k.indexOf('atyaf_')===0&&d[k]!=null){localStorage.setItem(k,d[k]);n++;}});
-            if(!n){_mansatNote('الملف لا يحتوي على بيانات المنصة',true);return;}
+          r.onload=function(){try{
+            var d=JSON.parse(r.result),n=0;
+            // Walk up to two levels deep looking for keys that start with atyaf_
+            // (covers backups that nest data under a wrapper key like {data:{...}} or {backup:{...}})
+            function take(src){
+              if(!src||typeof src!=='object')return;
+              Object.keys(src).forEach(function(k){
+                var v=src[k];
+                if(k.indexOf('atyaf_')===0&&v!=null){
+                  var str=(typeof v==='string')?v:JSON.stringify(v);
+                  try{localStorage.setItem(k,str);n++;}catch(e){}
+                }
+              });
+            }
+            take(d);
+            if(!n)Object.keys(d).forEach(function(k){take(d[k]);});
+            if(!n){
+              var keys=Object.keys(d).slice(0,6).join(', ');
+              _mansatNote('لم أجد بيانات منصّة داخل الملف. المفاتيح الموجودة: '+(keys||'لا شيء'),true);
+              return;
+            }
             _mansatNote('تم استيراد '+n+' عنصر، جارِ إعادة التحميل…');setTimeout(function(){location.reload();},1200);
-          }catch(e){_mansatNote('ملف غير صالح',true);}};
+          }catch(e){_mansatNote('ملف غير صالح: '+(e.message||e),true);}};
           r.readAsText(f);};
         inp.click();
       }
