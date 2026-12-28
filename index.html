@@ -4305,7 +4305,7 @@ function renderAnalytics(){
             <div style="font-size:12px;color:#fff;font-weight:700">${meta[0]}</div>
           </div>
           <div style="font-size:22px;font-weight:800;color:#fff">${fmtN(sum)}</div>
-          ${multi?`<div style="font-size:10.5px;color:var(--text-mute);margin-top:6px;line-height:1.5;direction:ltr">${list.map(a=>`@${a.handle}: ${fmtN(a.count||0)}`).join(' · ')}</div>`:`<div style="font-size:10.5px;color:var(--accent);margin-top:4px;direction:ltr">@${list[0].handle}</div>`}
+          ${multi?`<div style="font-size:10.5px;color:rgba(255,255,255,.7);margin-top:6px;line-height:1.5;direction:ltr">${list.map(a=>`@${a.handle}: ${fmtN(a.count||0)}`).join(' · ')}</div>`:`<div style="font-size:10.5px;color:rgba(255,255,255,.7);margin-top:4px;direction:ltr">@${list[0].handle}</div>`}
         </div>`;
       }).join('');
     }
