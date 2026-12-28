@@ -1263,10 +1263,11 @@ select option{background:#fff;color:#000}
         </div>
       </div>
 
-      <!-- Hadith ribbon: one per day, rotates automatically -->
+      <!-- Hadith ribbon: one per day, rotates automatically; tunes to upcoming occasion within 7 days -->
       <div class="glass" id="hadithRibbon" style="padding:16px 20px;margin-bottom:18px;display:flex;align-items:flex-start;gap:14px">
         <div style="width:44px;height:44px;min-width:44px;border-radius:12px;background:linear-gradient(145deg,#1c1c1c,#0a0a0a);border:1px solid var(--glass-brd);display:flex;align-items:center;justify-content:center;color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 4px 10px rgba(0,0,0,.5)"><i class="fa-solid fa-book-quran"></i></div>
         <div style="flex:1;line-height:1.7">
+          <div id="hadithOccBanner" style="display:none;align-items:center;gap:8px;font-size:12px;color:#e8c9a0;background:rgba(194,162,103,.08);border:1px solid rgba(194,162,103,.25);border-radius:10px;padding:6px 10px;margin-bottom:8px"></div>
           <div id="hadithText" style="font-size:15px;color:var(--text);font-weight:500">
             <span style="color:var(--gold);font-weight:700">عن —</span>
             <span style="color:var(--text-dim)"> : </span>
@@ -1274,6 +1275,7 @@ select option{background:#fff;color:#000}
           </div>
           <div id="hadithSource" style="font-size:12px;color:var(--text-mute);margin-top:4px"><i class="fa-solid fa-link" style="font-size:10px"></i> <a href="https://hadith.inoor.ir/ar" target="_blank" rel="noopener" style="color:var(--text-mute);text-decoration:none">المصدر</a></div>
         </div>
+        <button type="button" onclick="qHadithImage()" title="تحميل الحكمة كصورة" style="background:linear-gradient(145deg,#2a1012,#1a0607);border:1px solid rgba(194,162,103,.35);color:#e8c9a0;width:40px;height:40px;min-width:40px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;transition:transform .15s" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform=''"><i class="fa-solid fa-image"></i></button>
       </div>
 
       <!-- Grand total across all platforms (moved here from Accounts tab) -->
@@ -2812,15 +2814,92 @@ function renderHadith(){
     const box=document.getElementById('hadithText');
     const srcEl=document.getElementById('hadithSource');
     const dayEl=document.getElementById('hadithDay');
+    const occEl=document.getElementById('hadithOccBanner');
     if(!box||!srcEl)return;
     const now=new Date();
-    const idx=_dayOfYear(now)%HADITHS.length;
-    const h=HADITHS[idx];
+    let h=null, matched=null;
+    // If an upcoming occasion within 7 days is tied to a figure, prefer their hadith
+    try{
+      const occ=(typeof window.qTodayOccasion==='function')?window.qTodayOccasion():null;
+      if(occ&&occ.s){
+        const pool=HADITHS.filter(x=>x.s.indexOf(occ.s)>-1);
+        if(pool.length){h=pool[_dayOfYear(now)%pool.length];matched=occ;}
+      }
+    }catch(e){}
+    if(!h) h=HADITHS[_dayOfYear(now)%HADITHS.length];
+    window.__currentHadith=h;window.__currentOcc=matched;
     box.innerHTML=`<span style="color:var(--gold);font-weight:700">عن ${h.s}</span><span style="color:var(--text-dim)"> : </span><span class="htx">${h.t}</span>`;
     srcEl.innerHTML=`<i class="fa-solid fa-link" style="font-size:10px"></i> <a href="https://hadith.inoor.ir/ar" target="_blank" rel="noopener" style="color:var(--text-mute);text-decoration:none">${h.src}</a>`;
+    if(occEl){
+      if(matched){
+        const dUntil=matched.d-now.getDate();
+        const when=dUntil===0?'اليوم':(dUntil>0?('بعد '+dUntil+' يوم'):('قبل '+(-dUntil)+' يوم'));
+        occEl.style.display='flex';
+        occEl.innerHTML='<i class="fa-solid fa-moon" style="color:var(--gold)"></i><span><b>مناسبة قريبة:</b> '+matched.em+' '+matched.n+' — '+when+'</span>';
+      }else{occEl.style.display='none';occEl.innerHTML='';}
+    }
     if(dayEl){const pad=n=>String(n).padStart(2,'0');dayEl.textContent=`${pad(now.getDate())}/${pad(now.getMonth()+1)}`;}
   }catch(e){}
 }
+
+/* Render the current hadith as a shareable 1080x1080 PNG and download it */
+window.qHadithImage=function(){
+  try{
+    const h=window.__currentHadith;if(!h){alert('لا توجد حكمة لعرضها');return;}
+    const occ=window.__currentOcc;
+    const W=1080,H=1080;
+    const c=document.createElement('canvas');c.width=W;c.height=H;
+    const g=c.getContext('2d');
+    // Background — ruby stone gradient (matches the hadith ribbon)
+    const bg=g.createLinearGradient(0,0,W,H);
+    bg.addColorStop(0,'#3a0f12');bg.addColorStop(1,'#1a0607');
+    g.fillStyle=bg;g.fillRect(0,0,W,H);
+    // Gold frame
+    g.strokeStyle='rgba(194,162,103,.75)';g.lineWidth=4;
+    g.strokeRect(40,40,W-80,H-80);
+    g.strokeStyle='rgba(194,162,103,.35)';g.lineWidth=2;
+    g.strokeRect(60,60,W-120,H-120);
+    // RTL text setup
+    g.direction='rtl';g.textAlign='center';g.textBaseline='middle';
+    // Header: occasion or label
+    g.fillStyle='#c2a267';g.font='bold 28px "IBM Plex Sans Arabic", sans-serif';
+    const header=occ?(occ.em+'  '+occ.n):'حكمة اليوم';
+    g.fillText(header,W/2,140);
+    // Speaker
+    g.fillStyle='#e8c9a0';g.font='bold 36px "IBM Plex Sans Arabic", sans-serif';
+    g.fillText('عن '+h.s,W/2,230);
+    // Decorative divider
+    g.strokeStyle='rgba(194,162,103,.6)';g.lineWidth=2;
+    g.beginPath();g.moveTo(W/2-150,275);g.lineTo(W/2+150,275);g.stroke();
+    g.fillStyle='#c2a267';g.beginPath();g.arc(W/2,275,6,0,Math.PI*2);g.fill();
+    // Body text — wrap
+    g.fillStyle='#ffffff';g.font='500 44px "IBM Plex Sans Arabic", sans-serif';
+    const words=('«'+h.t+'»').split(' ');
+    const lines=[];let line='';const maxW=W-180;
+    for(const w of words){
+      const t=line?line+' '+w:w;
+      if(g.measureText(t).width>maxW&&line){lines.push(line);line=w;}else{line=t;}
+    }
+    if(line)lines.push(line);
+    const lh=66;const total=lines.length*lh;let y=H/2-total/2+40;
+    for(const L of lines){g.fillText(L,W/2,y);y+=lh;}
+    // Source
+    g.fillStyle='rgba(255,255,255,.65)';g.font='24px "IBM Plex Sans Arabic", sans-serif';
+    g.fillText('— '+h.src+' —',W/2,H-180);
+    // Brand
+    g.fillStyle='#c2a267';g.font='bold 22px "Rakkas", serif';
+    g.fillText('منصّة عبدالله البحارنة',W/2,H-110);
+    // Download
+    c.toBlob(function(b){
+      const u=URL.createObjectURL(b);
+      const a=document.createElement('a');a.href=u;
+      const tag=occ?('occasion-'+(occ.n||'').replace(/\s+/g,'-').slice(0,30)):'hikma';
+      a.download='hikma-'+tag+'-'+Date.now()+'.png';
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(u),2000);
+    },'image/png');
+  }catch(e){alert('تعذّر توليد الصورة: '+(e.message||e));}
+};
 function renderDashRibbon(){renderHadith();}
 // Re-check every 5 minutes so the hadith flips at midnight on long-lived sessions
 setInterval(renderHadith,5*60*1000);
@@ -6564,15 +6643,15 @@ window.qComputeStreak=function(){
 /* ==================== #15 OCCASIONS ==================== */
 var QOCCASIONS=[
   {m:1,d:1,n:'بداية العام الجديد',em:'🎊'},
-  {m:1,d:10,n:'استشهاد الإمام الحسين (10 محرم - عاشوراء)',em:'🏴'},
-  {m:3,d:8,n:'وفاة الرسول (ص) و استشهاد الإمام الحسن',em:'🕌'},
-  {m:3,d:11,n:'ولادة الإمام الحسن العسكري (ع)',em:'🌙'},
-  {m:4,d:21,n:'ولادة الإمام محمد الجواد (ع)',em:'✨'},
-  {m:5,d:15,n:'ولادة الإمام الحسن (ع) - ليلة النصف من شعبان',em:'🌟'},
-  {m:6,d:1,n:'بداية شهر رمضان المبارك',em:'🌙'},
-  {m:6,d:21,n:'ليلة القدر (21 رمضان)',em:'🤲'},
+  {m:1,d:10,n:'استشهاد الإمام الحسين (10 محرم - عاشوراء)',em:'🏴',s:'الحسين'},
+  {m:3,d:8,n:'وفاة الرسول (ص) و استشهاد الإمام الحسن',em:'🕌',s:'رسول الله'},
+  {m:3,d:11,n:'ولادة الإمام الحسن العسكري (ع)',em:'🌙',s:'العسكري'},
+  {m:4,d:21,n:'ولادة الإمام محمد الجواد (ع)',em:'✨',s:'الجواد'},
+  {m:5,d:15,n:'ولادة الإمام الحسن (ع) - ليلة النصف من شعبان',em:'🌟',s:'الحسن المجتبى'},
+  {m:6,d:1,n:'بداية شهر رمضان المبارك',em:'🌙',s:'رسول الله'},
+  {m:6,d:21,n:'ليلة القدر (21 رمضان)',em:'🤲',s:'علي عليه السلام'},
   {m:7,d:1,n:'عيد الفطر المبارك',em:'🎉'},
-  {m:7,d:25,n:'شهادة الإمام الصادق (ع)',em:'🕋'},
+  {m:7,d:25,n:'شهادة الإمام الصادق (ع)',em:'🕋',s:'الصادق'},
   {m:12,d:10,n:'عيد الأضحى المبارك',em:'🐑'}
 ];
 window.qTodayOccasion=function(){
