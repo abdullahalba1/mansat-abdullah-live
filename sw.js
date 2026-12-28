@@ -1,6 +1,6 @@
-// منصة عبدالله — Service Worker v6
+// منصة عبدالله — Service Worker v7
 // Install-time pre-cache of the app shell → works fully offline on first visit.
-const CACHE='mansat-v6';
+const CACHE='mansat-v7';
 const SHELL=[
   './',
   './index.html',
