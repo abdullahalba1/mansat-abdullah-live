@@ -1332,15 +1332,15 @@ select option{background:#fff;color:#000}
       <div class="card glass q-d-up" style="margin-bottom:18px">
           <div class="card-head">
             <div>
-              <div class="card-title"><i class="fa-regular fa-paper-plane"></i>المنشورات القادمة</div>
-              <div class="card-sub">مرتبط بقسم «جدولة المنشورات»</div>
+              <div class="card-title"><i class="fa-regular fa-paper-plane"></i>القادم القريب</div>
+              <div class="card-sub">المنشورات المجدولة والمهام غير المنفّذة — اضغط على المهمّة لتغيير حالتها</div>
             </div>
             <button class="tab-pill" onclick="switchView('schedule')"><i class="fa-solid fa-arrow-left-long"></i> فتح الجدول</button>
           </div>
           <div id="dashSchedEmpty" class="view-empty" style="padding:40px 20px">
             <i class="fa-regular fa-calendar-plus ic"></i>
-            <h3>لا توجد منشورات مجدولة</h3>
-            <p>سيظهر هنا ما تضيفه في قسم «جدولة المنشورات».</p>
+            <h3>لا يوجد قادم</h3>
+            <p>سيظهر هنا ما تضيفه في «جدولة المنشورات» والمهام القادمة من قسم «المهام».</p>
           </div>
           <div id="dashSchedList" style="display:none"></div>
       </div>
@@ -2225,7 +2225,7 @@ window.addEventListener('load',()=>{qPlatCSS();qFillPlatSelects();setTimeout(()=
 // Safety net: any save to atyaf_accounts (wherever in the code, even in another tab) refreshes the totals card
 (function(){
   var oSet=localStorage.setItem.bind(localStorage);
-  localStorage.setItem=function(k,v){var r=oSet(k,v);try{if(k==='atyaf_accounts'&&typeof renderAnalytics==='function')setTimeout(renderAnalytics,0);}catch(e){}try{if((k==='atyaf_tasks'||k==='atyaf_videos')&&typeof window.qRenderCounter==='function')setTimeout(window.qRenderCounter,0);}catch(e){}return r;};
+  localStorage.setItem=function(k,v){var r=oSet(k,v);try{if(k==='atyaf_accounts'&&typeof renderAnalytics==='function')setTimeout(renderAnalytics,0);}catch(e){}try{if((k==='atyaf_tasks'||k==='atyaf_videos')&&typeof window.qRenderCounter==='function')setTimeout(window.qRenderCounter,0);}catch(e){}try{if(k==='atyaf_tasks'&&typeof renderScheduled==='function')setTimeout(renderScheduled,0);}catch(e){}return r;};
   window.addEventListener('storage',function(e){if(e.key==='atyaf_accounts'){try{accounts=JSON.parse(e.newValue||'[]')||[];}catch(_){}try{renderAnalytics();}catch(_){}try{renderDashAccounts();}catch(_){}}});
 })();
 
@@ -4670,20 +4670,76 @@ function renderScheduled(){
       </div>`).join('')+'</div>';
     }
   }
-  // Dashboard widget — show next 5 upcoming
+  // Dashboard widget — show next 5 upcoming (posts + undone tasks merged)
   const dEmpty=document.getElementById('dashSchedEmpty');const dList=document.getElementById('dashSchedList');
   if(dEmpty&&dList){
     /* hide posts whose linked task is done (or the post itself is marked done) */
     const _tkDone=s=>{if(s.done)return true;try{const tl=(typeof tasks!=='undefined'&&Array.isArray(tasks))?tasks:[];const t=tl.find(x=>x.linkedSchedId===s.id)||tl.find(x=>!x.linkedSchedId&&String(x.title||'').replace(/^📅\s*نشر:\s*/,'').trim()===String(s.title||'').trim());return !!(t&&t.status==='done');}catch(e){return false;}};
-    const upcoming=sorted.filter(s=>!_tkDone(s));
+    const todayStr=new Date().toISOString().slice(0,10);
+    // Posts: keep only ones not blocked by done-status
+    const postItems=sorted.filter(s=>!_tkDone(s)).map(s=>({
+      kind:'post',
+      title:s.title,
+      date:s.date||'',
+      time:s.time||'',
+      meta:_platsHTML(s),
+      icon:'fa-regular fa-paper-plane',
+      iconColor:'#6ea8ff',
+      sortKey:(s.date||'9999-12-31')+' '+(s.time||'00:00')
+    }));
+    // Tasks: not done, dated today or later
+    let taskItems=[];
+    try{
+      const tl=(typeof tasks!=='undefined'&&Array.isArray(tasks))?tasks:JSON.parse(localStorage.getItem('atyaf_tasks')||'[]');
+      taskItems=tl.filter(t=>t&&t.status!=='done'&&t.day&&t.day>=todayStr).map(t=>{
+        const statusLbl=t.status==='partial'?'جزئي':(t.status==='pending'?'معلّق':'لم تُنفَّذ');
+        return {
+          kind:'task',
+          id:t.id,
+          title:t.title||'(بدون عنوان)',
+          date:t.day||'',
+          time:t.time||'',
+          meta:'<i class="fa-solid fa-list-check" style="opacity:.6"></i> مهمّة · '+statusLbl,
+          icon:'fa-solid fa-list-check',
+          iconColor:'#e8c9a0',
+          sortKey:(t.day||'9999-12-31')+' '+(t.time||'00:00')
+        };
+      });
+    }catch(e){}
+    const upcoming=postItems.concat(taskItems).sort((a,b)=>a.sortKey<b.sortKey?-1:1);
     if(!upcoming.length){dEmpty.style.display='';dList.style.display='none';}
     else{dEmpty.style.display='none';dList.style.display='';
-      dList.innerHTML=upcoming.slice(0,5).map(s=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:8px;background:linear-gradient(145deg,#1a1a1a,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-radius:10px">
-        <div style="flex:1;min-width:0"><div style="font-weight:600;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.title}</div><div style="font-size:11px;color:var(--text-mute);margin-top:2px">${_platsHTML(s)} · ${s.date||'—'} ${s.time?'· '+s.time:''}</div></div>
-      </div>`).join('');
+      dList.innerHTML=upcoming.slice(0,8).map(it=>{
+        const click=it.kind==='task'?` onclick="qCycleTaskStatus(${it.id})" style="cursor:pointer" title="اضغط لتغيير حالة المهمّة"`:' ';
+        return `<div${click} data-kind="${it.kind}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:linear-gradient(145deg,#1a1a1a,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:${it.kind==='task'?'pointer':'default'}">
+          <i class="${it.icon}" style="color:${it.iconColor};font-size:14px;width:18px;text-align:center"></i>
+          <div style="flex:1;min-width:0"><div style="font-weight:600;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.title}</div><div style="font-size:11px;color:var(--text-mute);margin-top:2px">${it.meta} · ${it.date||'—'}${it.time?' · '+it.time:''}</div></div>
+        </div>`;
+      }).join('');
     }
   }
 }
+
+/* Cycle a task through: none → done (asks for status via prompt) */
+window.qCycleTaskStatus=function(id){
+  try{
+    const tl=(typeof tasks!=='undefined'&&Array.isArray(tasks))?tasks:JSON.parse(localStorage.getItem('atyaf_tasks')||'[]');
+    const t=tl.find(x=>x.id===id);if(!t)return;
+    const ans=window.prompt('حالة المهمّة: "'+ (t.title||'')+'"\n\n1 = تمّت ✓\n2 = جزئي\n3 = لم تُنفَّذ\n4 = في الانتظار\n(اترك فارغاً للإلغاء)','1');
+    if(ans===null||ans==='')return;
+    const map={'1':'done','2':'partial','3':'notdone','4':'pending'};
+    const ns=map[String(ans).trim()];if(!ns)return;
+    t.status=ns;
+    if(ns==='done'&&!t.done_at)t.done_at=Date.now();
+    if(typeof SS==='function')SS('atyaf_tasks',tl);
+    else localStorage.setItem('atyaf_tasks',JSON.stringify(tl));
+    try{if(typeof renderScheduled==='function')renderScheduled();}catch(e){}
+    try{if(typeof renderDashDone==='function')renderDashDone();}catch(e){}
+    try{if(typeof renderDashKPIs==='function')renderDashKPIs();}catch(e){}
+    try{if(typeof renderTasks==='function')renderTasks();}catch(e){}
+    try{if(typeof window.qRenderCounter==='function')window.qRenderCounter();}catch(e){}
+  }catch(e){alert('تعذّر تغيير الحالة: '+(e.message||e));}
+};
 renderScheduled();
 
 function renderSchedAlerts(){
