@@ -5206,14 +5206,32 @@ body::after{opacity:.1;filter:none}
     url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23f5f1e8' stroke-opacity='.55' stroke-width='1.6'%3E%3Ccircle cx='7' cy='14' r='8'/%3E%3Ccircle cx='21' cy='14' r='8'/%3E%3C/g%3E%3C/svg%3E") !important;
   border:1px solid rgba(245,241,232,.35) !important;
 }
-/* Completed-tasks KPI numbers — white, carved/engraved on the emerald stone */
-#doneToday,#doneWeek,#doneMonth,#doneTotal{
-  color:#ffffff !important;
+/* ===== Engraved outlined numerals across the dashboard =====
+   Hollow white stroke with a bright edge-highlight and soft dark drop,
+   so every big number on the dashboard reads as a 3D line-drawn digit
+   carved into the stone card beneath it. */
+.num-engraved,
+#anGrandTotal [style*="font-size:42px"],
+#anPlatSummary [style*="font-size:22px"],
+#doneToday,#doneWeek,#doneMonth,#doneTotal,
+#tkDoneToday,#tkAddToday,
+#pendCount,#doneBadge,
+.q-d-total [style*="font-size:42px"],
+.q-d-pend [style*="font-size"],
+.q-d-done [style*="font-size:28px"],
+.q-d-up [style*="font-size"]{
+  color:transparent !important;
+  -webkit-text-stroke:1.2px rgba(255,255,255,.9);
   text-shadow:
-    0 -1px 1px rgba(0,0,0,.85),
-    0  1px 0 rgba(255,255,255,.18),
-    0  2px 3px rgba(0,0,0,.55) !important;
+    0  1px 0 rgba(255,255,255,.35),
+    0  2px 3px rgba(0,0,0,.55),
+    0 -1px 0 rgba(0,0,0,.4) !important;
+  background:none !important;
+  -webkit-background-clip:border-box !important;
+  -webkit-text-fill-color:transparent !important;
+  background-clip:border-box !important;
   letter-spacing:.5px;
+  font-weight:400 !important;
 }
 /* 🟢 الزمرد — Completed tasks (frieze: palm-leaf fan) */
 .q-d-done{
