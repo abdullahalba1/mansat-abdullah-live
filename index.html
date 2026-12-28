@@ -2147,6 +2147,12 @@ window.addEventListener('load',()=>{
   };
 })();
 window.addEventListener('load',()=>{qPlatCSS();qFillPlatSelects();setTimeout(()=>{try{renderAnalytics();}catch(e){}},200);});
+// Safety net: any save to atyaf_accounts (wherever in the code, even in another tab) refreshes the totals card
+(function(){
+  var oSet=localStorage.setItem.bind(localStorage);
+  localStorage.setItem=function(k,v){var r=oSet(k,v);try{if(k==='atyaf_accounts'&&typeof renderAnalytics==='function')setTimeout(renderAnalytics,0);}catch(e){}return r;};
+  window.addEventListener('storage',function(e){if(e.key==='atyaf_accounts'){try{accounts=JSON.parse(e.newValue||'[]')||[];}catch(_){}try{renderAnalytics();}catch(_){}try{renderDashAccounts();}catch(_){}}});
+})();
 
 // ============ TRACKER + CHANNEL logic ============
 const PLAT = {
@@ -2689,6 +2695,7 @@ function saveAcEdit(id){
   try{renderAccountsGrid();}catch(e){}
   try{renderChannel();}catch(e){}
   try{renderYearGrowth();}catch(e){}
+  try{renderAnalytics();}catch(e){}
 }
 function updateAllAccounts(){
   const log=LS('atyaf_log',[]);let changed=0;
@@ -6020,7 +6027,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 (function(){
 function norm(h){return String(h||'').trim().replace(/^@+/,'').replace(/\s+/g,'').toLowerCase();}
 function toast(t){var m=document.createElement('div');m.textContent=t;m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(58,101,147,.97);color:#fff;padding:12px 24px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(m);setTimeout(function(){m.remove();},2500);}
-function rerender(){['renderAccountsGrid','renderTracker','renderDashAccounts','renderChannel','renderYearGrowth'].forEach(function(f){try{if(typeof window[f]==='function')window[f]();}catch(e){}});}
+function rerender(){['renderAccountsGrid','renderTracker','renderDashAccounts','renderChannel','renderYearGrowth','renderAnalytics'].forEach(function(f){try{if(typeof window[f]==='function')window[f]();}catch(e){}});}
 function save(){try{SS('atyaf_accounts',accounts);}catch(e){localStorage.setItem('atyaf_accounts',JSON.stringify(accounts));}}
 function num(id){var el=document.getElementById(id);if(!el)return null;var v=String(el.value||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);}).replace(/[^\d]/g,'');return v===''?null:parseInt(v,10);}
 function upsert(P,H,C,G,U){var plat=(document.getElementById(P)||{}).value;var el=document.getElementById(H);var handle=el?el.value:'';if(!plat||!norm(handle))return false;
@@ -6037,7 +6044,7 @@ function upsert(P,H,C,G,U){var plat=(document.getElementById(P)||{}).value;var e
 var busy=false;
 function wrap(name,P,H,C,G,U){var o=window[name];if(typeof o!=='function'||o.__qUp)return;var f=function(){if(upsert(P,H,C,G,U))return;return o.apply(this,arguments);};f.__qUp=1;window[name]=f;try{if(name==='addAccountFromMy')addAccountFromMy=f;else if(name==='addAccount')addAccount=f;}catch(e){}}
 /* the card Update button also saves the new count */
-var oU=window.updateAccount;if(typeof oU==='function'&&!oU.__qUp){var fu=function(id){var r=oU.apply(this,arguments);save();return r;};fu.__qUp=1;window.updateAccount=fu;try{updateAccount=fu;}catch(e){}}
+var oU=window.updateAccount;if(typeof oU==='function'&&!oU.__qUp){var fu=function(id){var r=oU.apply(this,arguments);save();try{if(typeof renderAnalytics==='function')renderAnalytics();}catch(e){}return r;};fu.__qUp=1;window.updateAccount=fu;try{updateAccount=fu;}catch(e){}}
 /* one-time cleanup: merge copies of the same account (same platform + handle) into the original, keeping the newest count */
 function dedupe(){try{if(!Array.isArray(accounts))return 0;var groups={},order=[];accounts.forEach(function(a){var k=(a.plat||a.platform)+'|'+norm(a.handle);if(!groups[k]){groups[k]=[];order.push(k);}groups[k].push(a);});
   var removed=0,out=[];order.forEach(function(k){var g=groups[k];if(g.length===1){out.push(g[0]);return;}
