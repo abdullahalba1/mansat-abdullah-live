@@ -4688,13 +4688,22 @@ function renderScheduled(){
   if(list&&empty){
     if(!scheduled.length){empty.style.display='';list.style.display='none';}
     else{empty.style.display='none';list.style.display='';
-      list.innerHTML='<div style="padding:12px">'+sorted.map(s=>`<div id="sched-${s.id}" style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:8px;background:linear-gradient(145deg,${s.done?'rgba(46,204,113,.12),rgba(46,204,113,.04)':'#1a1a1a,#0d0d0d'});border:1px solid ${s.done?'rgba(94,230,168,.3)':'rgba(255,255,255,.06)'};border-radius:10px">
-        <div style="flex:1"><div style="font-weight:600;color:var(--text);margin-bottom:4px">${s.done?'<span style="color:#5ee6a8;margin-left:6px">✓ تم النشر</span>':''}${s.title}</div><div style="font-size:12px;color:var(--text-mute)">${_platsHTML(s)} · ${s.date||'بدون تاريخ'} ${s.time?'· '+s.time:''}</div></div>
-        <div style="display:flex;gap:6px">
-          <button class="t-del" onclick="editScheduled(${s.id})" title="تعديل" style="background:rgba(56,189,248,.15);color:#38bdf8"><i class="fa-solid fa-pen"></i></button>
-          <button class="t-del" onclick="delScheduled(${s.id})" title="حذف"><i class="fa-solid fa-trash"></i></button>
-        </div>
-      </div>`).join('')+'</div>';
+      list.innerHTML='<div style="padding:12px">'+sorted.map(s=>{
+        const isTask=(s.kind==='task')||(!!s.linkedTaskId)||(!(s.plats&&s.plats.length)&&!s.plat);
+        const tid=s.linkedTaskId||0;
+        const seq=(function(){try{const tl=(typeof tasks!=='undefined'&&Array.isArray(tasks))?tasks:[];const t=tl.find(x=>x.id===tid);return (t&&t.sequence)?('#'+t.sequence):'';}catch(e){return '';}})();
+        const metaHtml=isTask
+          ? '<i class="fa-solid fa-list-check" style="opacity:.6;color:#e8c9a0"></i> مهمّة '+seq+' · '+(s.date||'بدون تاريخ')+(s.time?' · '+s.time:'')
+          : _platsHTML(s)+' · '+(s.date||'بدون تاريخ')+(s.time?' · '+s.time:'');
+        const rowClick=(isTask&&tid)?` onclick="qJumpToTask(${tid})" style="cursor:pointer" title="اذهب إلى هذه المهمّة في قسم المهام لتغيير حالتها"`:'';
+        return `<div id="sched-${s.id}" data-kind="${isTask?'task':'post'}"${rowClick} style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;margin-bottom:8px;background:linear-gradient(145deg,${s.done?'rgba(46,204,113,.12),rgba(46,204,113,.04)':'#1a1a1a,#0d0d0d'});border:1px solid ${s.done?'rgba(94,230,168,.3)':'rgba(255,255,255,.06)'};border-radius:10px${(isTask&&tid)?';cursor:pointer':''}">
+          <div style="flex:1"><div style="font-weight:600;color:var(--text);margin-bottom:4px">${s.done?'<span style="color:#5ee6a8;margin-left:6px">✓ تم النشر</span>':''}${s.title}</div><div style="font-size:12px;color:var(--text-mute)">${metaHtml}</div></div>
+          <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
+            <button class="t-del" onclick="editScheduled(${s.id})" title="تعديل" style="background:rgba(56,189,248,.15);color:#38bdf8"><i class="fa-solid fa-pen"></i></button>
+            <button class="t-del" onclick="delScheduled(${s.id})" title="حذف"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`;
+      }).join('')+'</div>';
     }
   }
   // Dashboard widget — show next 5 upcoming (posts + undone tasks merged)
