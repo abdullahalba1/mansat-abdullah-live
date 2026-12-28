@@ -5155,8 +5155,18 @@ body::after{opacity:.1;filter:none}
 /* matte cards: flat, no gloss */
 .glass{background:linear-gradient(145deg,#164538 0%,#0a2a22 100%);border:1px solid #ffffff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .glass-strong{background:linear-gradient(145deg,#1b5445 0%,#0f3329 100%);border:1px solid #ffffff}
-.head-chip,.plat-chip{background:#181818;box-shadow:none}
+.head-chip,.plat-chip{background:#164538;box-shadow:none}
 .plat-chip.on{background:rgba(74,120,168,.18);border-color:rgba(74,120,168,.6);box-shadow:none}
+
+/* ===== Emerald sweep: any remaining black-matte inner surfaces inherit the stone ===== */
+.kpi,.card-head,.view-empty,.search-field,.ved-box,.tk-head-row,
+.pend-row,.compose-win,.dash-schd-row,.dash-done-row,.dash-pend-row,
+#dashSchedList>div,#dashPendList>div,#dashDoneList>div{
+  background:linear-gradient(145deg,#164538 0%,#0a2a22 100%) !important;
+}
+.kpi,.ved-box,.compose-win{border:1px solid rgba(62,207,163,.18) !important}
+.search-field{background:#164538 !important}
+#composeWin{background:linear-gradient(145deg,#1b5445 0%,#0a2a22 100%) !important}
 
 /* sidebar — dark green with Qatif lattice + gold */
 .sidebar{
