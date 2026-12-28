@@ -4283,9 +4283,9 @@ function renderAnalytics(){
     const gD=gTot-gPrev;const gPct=gPrev>0?((gD/gPrev)*100):0;
     if(gtEl){
       gtEl.innerHTML=`<div style="background:linear-gradient(135deg,rgba(110,168,255,.14),rgba(94,230,168,.06));border:1px solid rgba(110,168,255,.35);border-radius:14px;padding:18px;text-align:center">
-        <div style="font-size:12px;color:#6ea8ff;font-weight:700;margin-bottom:6px">إجمالي المتابعين عبر كل المنصات</div>
-        <div style="font-size:42px;font-weight:900;background:linear-gradient(135deg,#6ea8ff,#5ee6a8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">${fmtN(gTot)}</div>
-        <div style="font-size:12px;color:var(--text-mute);margin-top:6px">${(accounts||[]).length} حساب · ${keys.length} ${keys.length===1?'منصة':'منصات'} ${gD?`· <span dir="ltr" style="display:inline-block;unicode-bidi:isolate;color:${gD>=0?'#5ee6a8':'#ef4444'};font-weight:700">${gD>=0?'+':''}${fmtN(gD)} (${gPct.toFixed(1)}%)</span>`:''}</div>
+        <div style="font-size:12px;color:#fff;font-weight:700;margin-bottom:6px">إجمالي المتابعين عبر كل المنصات</div>
+        <div style="font-size:42px;font-weight:900;color:#fff;line-height:1">${fmtN(gTot)}</div>
+        <div style="font-size:12px;color:#fff;margin-top:6px">${(accounts||[]).length} حساب · ${keys.length} ${keys.length===1?'منصة':'منصات'} ${gD?`· <span dir="ltr" style="display:inline-block;unicode-bidi:isolate;color:#fff;font-weight:700">${gD>=0?'+':''}${fmtN(gD)} (${gPct.toFixed(1)}%)</span>`:''}</div>
       </div>`;
     }
     if(psEl){
