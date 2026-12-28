@@ -1403,12 +1403,27 @@ select option{background:#fff;color:#000}
           <div><div class="card-title"><i class="fa-solid fa-gauge-high" style="color:#c2a267"></i>العدّاد</div><div class="card-sub">يتحدّث تلقائيّاً — اختر النطاق والمحتوى يدويّاً</div></div>
           <div id="cntBig" style="font-size:38px;font-weight:900;color:#fff;letter-spacing:1px">0</div>
         </div>
-        <div style="padding:10px 16px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+        <div style="padding:10px 16px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
           <div>
             <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px;font-weight:600">النطاق الزمني</div>
             <div class="cnt-chips" data-grp="period" style="display:flex;gap:6px">
               <button type="button" class="cnt-chip" data-v="year">السنة</button>
               <button type="button" class="cnt-chip" data-v="month">الشهر</button>
+              <button type="button" class="cnt-chip" data-v="day">اليوم</button>
+            </div>
+          </div>
+          <div id="cntManualWrap" style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">
+            <div data-when="year,month">
+              <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px;font-weight:600">السنة</div>
+              <select id="cntYearSel" class="cnt-input" style="background:#111;color:#f5f5f5;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer"></select>
+            </div>
+            <div data-when="month">
+              <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px;font-weight:600">الشهر</div>
+              <select id="cntMonthSel" class="cnt-input" style="background:#111;color:#f5f5f5;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;font-size:12px;cursor:pointer"></select>
+            </div>
+            <div data-when="day">
+              <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px;font-weight:600">التاريخ</div>
+              <input id="cntDaySel" type="date" class="cnt-input" style="background:#111;color:#f5f5f5;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;font-size:12px;cursor:pointer;direction:ltr">
             </div>
           </div>
           <div>
@@ -2891,47 +2906,76 @@ setInterval(renderHadith,5*60*1000);
 /* ==== Dashboard counter: tasks + YouTube episodes by Year or Month ==== */
 (function(){
   function cntRead(){
-    var p=localStorage.getItem('atyaf_counter_period')||'year';
-    var s=localStorage.getItem('atyaf_counter_subject')||'all';
-    return {p:p,s:s};
+    var now=new Date();
+    return {
+      p:localStorage.getItem('atyaf_counter_period')||'year',
+      s:localStorage.getItem('atyaf_counter_subject')||'all',
+      y:+(localStorage.getItem('atyaf_counter_year')||now.getFullYear()),
+      m:+(localStorage.getItem('atyaf_counter_month')||(now.getMonth()+1)),
+      d:localStorage.getItem('atyaf_counter_day')||now.toISOString().slice(0,10)
+    };
   }
   function cntWrite(k,v){try{localStorage.setItem('atyaf_counter_'+k,v);}catch(e){}}
-  function inRange(iso,period,now){
+  function inRange(iso,st){
     if(!iso||iso.length<7)return false;
-    var y=+iso.slice(0,4),m=+iso.slice(5,7);
-    if(period==='year')return y===now.getFullYear();
-    return y===now.getFullYear()&&m===(now.getMonth()+1);
+    if(st.p==='year')return +iso.slice(0,4)===st.y;
+    if(st.p==='month')return +iso.slice(0,4)===st.y&&+iso.slice(5,7)===st.m;
+    return iso.slice(0,10)===st.d;
+  }
+  function populateSelects(st){
+    var ySel=document.getElementById('cntYearSel');
+    var mSel=document.getElementById('cntMonthSel');
+    var dInp=document.getElementById('cntDaySel');
+    if(ySel&&!ySel.dataset.ready){
+      // Build a generous range: 5 years before today → 5 years after
+      var now=new Date().getFullYear(),out='';
+      for(var y=now+5;y>=now-10;y--){out+='<option value="'+y+'">'+y+'</option>';}
+      ySel.innerHTML=out;ySel.dataset.ready='1';
+    }
+    if(mSel&&!mSel.dataset.ready){
+      var names=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+      var out2='';for(var i=1;i<=12;i++){out2+='<option value="'+i+'">'+String(i).padStart(2,'0')+' — '+names[i-1]+'</option>';}
+      mSel.innerHTML=out2;mSel.dataset.ready='1';
+    }
+    if(ySel)ySel.value=st.y;
+    if(mSel)mSel.value=st.m;
+    if(dInp)dInp.value=st.d;
+    // Show/hide the manual input groups based on the active period mode
+    document.querySelectorAll('#cntManualWrap [data-when]').forEach(function(el){
+      el.style.display=(el.getAttribute('data-when').split(',').indexOf(st.p)>=0)?'':'none';
+    });
   }
   window.qRenderCounter=function(){
     var big=document.getElementById('cntBig');
     var brk=document.getElementById('cntBreakdown');
     if(!big)return;
-    var st=cntRead(),now=new Date();
-    // highlight current chips
+    var st=cntRead();
+    // highlight chips
     document.querySelectorAll('.cnt-chips').forEach(function(wrap){
       var grp=wrap.dataset.grp,cur=grp==='period'?st.p:st.s;
       wrap.querySelectorAll('.cnt-chip').forEach(function(b){b.classList.toggle('on',b.dataset.v===cur);});
     });
+    populateSelects(st);
     // Count tasks done in range
     var tasks=[];try{tasks=JSON.parse(localStorage.getItem('atyaf_tasks')||'[]');}catch(e){}
-    var tn=tasks.filter(function(t){return t&&t.status==='done'&&inRange(t.day||t.date,st.p,now);}).length;
-    // Count published YouTube episodes in range (from the videos array if loaded)
+    var tn=tasks.filter(function(t){return t&&t.status==='done'&&inRange(t.day||t.date,st);}).length;
+    // Count published YouTube episodes in range
     var vn=0;
     try{
       var vids=(typeof videos!=='undefined'&&videos)||JSON.parse(localStorage.getItem('atyaf_videos')||'[]');
-      vn=vids.filter(function(v){return v&&v.status!=='draft'&&inRange(v.date,st.p,now);}).length;
+      vn=vids.filter(function(v){return v&&v.status!=='draft'&&inRange(v.date,st);}).length;
     }catch(e){}
-    var total;
-    if(st.s==='tasks')total=tn;
-    else if(st.s==='channel')total=vn;
-    else total=tn+vn;
+    var total=st.s==='tasks'?tn:(st.s==='channel'?vn:(tn+vn));
     big.textContent=String(total);
     if(brk){
-      var pLbl=st.p==='year'?('سنة '+now.getFullYear()):('شهر '+String(now.getMonth()+1).padStart(2,'0')+'/'+now.getFullYear());
+      var pLbl;
+      if(st.p==='year')pLbl='سنة '+st.y;
+      else if(st.p==='month')pLbl='شهر '+String(st.m).padStart(2,'0')+'/'+st.y;
+      else pLbl='يوم '+st.d;
       brk.textContent=pLbl+' · مهمات '+tn+' · حلقات '+vn;
     }
   };
-  // Chip clicks (delegated so the chips keep working through re-renders)
+  // Chip clicks
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('.cnt-chips .cnt-chip');
     if(!b)return;
@@ -2939,10 +2983,15 @@ setInterval(renderHadith,5*60*1000);
     cntWrite(grp,b.dataset.v);
     window.qRenderCounter();
   });
-  // Initial render + refresh every minute (covers month/year rollover)
+  // Manual input changes
+  document.addEventListener('change',function(e){
+    var t=e.target;if(!t||!t.id)return;
+    if(t.id==='cntYearSel'){cntWrite('year',t.value);window.qRenderCounter();}
+    else if(t.id==='cntMonthSel'){cntWrite('month',t.value);window.qRenderCounter();}
+    else if(t.id==='cntDaySel'){cntWrite('day',t.value);window.qRenderCounter();}
+  });
   setTimeout(function(){try{window.qRenderCounter();}catch(e){}},300);
   setInterval(function(){try{window.qRenderCounter();}catch(e){}},60*1000);
-  // Refresh on any localStorage change from this tab or another
   window.addEventListener('storage',function(e){if(e.key&&(e.key==='atyaf_tasks'||e.key==='atyaf_videos'))window.qRenderCounter();});
 })();
 function tickClock(){
@@ -5974,7 +6023,7 @@ select option,.add-form select option{background:#141414;color:#ffffff}
    Only what is shown changes; saved data is never touched. */
 (function(){
 var AR=/[\u0600-\u06FF]/;
-var D={"القادم القريب":"Upcoming","العدّاد":"Counter","العداد":"Counter","يتحدّث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","يتحدث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","مرتبط بقسم «المهام» — اضغط على البند للانتقال إليه وتغيير حالته":"Linked to Tasks — click a row to jump to it and change its status","مرتبط بقسم «المهام»":"Linked to Tasks","النطاق الزمني":"Period","الشهر":"Month","السنة":"Year","قناتي":"My channel","المهمات":"Tasks","الكل":"All","مهمات":"tasks","حلقات":"episodes","سنة":"Year","لا يوجد قادم":"Nothing upcoming","سيظهر هنا ما تضيفه في «جدولة المنشورات» والمهام القادمة من قسم «المهام».":"Scheduled posts and upcoming tasks from the Tasks section will appear here.","مهمّة":"Task","الذهاب للمهمّة لتغيير حالتها":"Go to the task to change its status","الذهاب للمهمّة المرتبطة لتغيير حالتها":"Go to the linked task to change its status","اذهب إلى هذه المهمّة في قسم المهام لتغيير حالتها":"Go to this task in the Tasks section to change its status","تبديل الحساب":"Switch account","نسخة احتياطية (تصدير)":"Backup (export)","استيراد نسخة":"Import backup","تثبيت كبرنامج":"Install as app","تثبيت البرنامج":"Install the app","تم التثبيت":"Installed",
+var D={"القادم القريب":"Upcoming","العدّاد":"Counter","العداد":"Counter","يتحدّث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","يتحدث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","مرتبط بقسم «المهام» — اضغط على البند للانتقال إليه وتغيير حالته":"Linked to Tasks — click a row to jump to it and change its status","مرتبط بقسم «المهام»":"Linked to Tasks","النطاق الزمني":"Period","الشهر":"Month","السنة":"Year","يوم":"Day","شهر":"Month","سنة":"Year","قناتي":"My channel","المهمات":"Tasks","الكل":"All","مهمات":"tasks","حلقات":"episodes","سنة":"Year","لا يوجد قادم":"Nothing upcoming","سيظهر هنا ما تضيفه في «جدولة المنشورات» والمهام القادمة من قسم «المهام».":"Scheduled posts and upcoming tasks from the Tasks section will appear here.","مهمّة":"Task","الذهاب للمهمّة لتغيير حالتها":"Go to the task to change its status","الذهاب للمهمّة المرتبطة لتغيير حالتها":"Go to the linked task to change its status","اذهب إلى هذه المهمّة في قسم المهام لتغيير حالتها":"Go to this task in the Tasks section to change its status","تبديل الحساب":"Switch account","نسخة احتياطية (تصدير)":"Backup (export)","استيراد نسخة":"Import backup","تثبيت كبرنامج":"Install as app","تثبيت البرنامج":"Install the app","تم التثبيت":"Installed",
 "لوحة التحكم":"Dashboard","الحسابات":"Accounts","متابعة قناتي":"My Channel","تخطيط الأفكار":"Idea Planning","حلقات البودكاست":"Podcast Episodes","جدولة المنشورات":"Post Scheduling","المهام":"Tasks","التحليلات":"Analytics","الإعدادات":"Settings","الجمهور":"Audience","المحتوى":"Content","الملف الشخصي":"Profile",
 "منصة عبدالله":"Abdullah Platform","منصة عبدالله التقنية — إدارة صناع المحتوى":"Abdullah Platform — Creator Management","عبدالله البحارنة":"Abdullah Al-Baharnah","مرحباً عبدالله 👋":"Welcome, Abdullah","مرحباً عبدالله":"Welcome, Abdullah",
 "ابحث عن منشور، مشروع، مهمة، أو حساب…":"Search posts, projects, tasks or accounts…","ابحث في كل شيء":"Search everything","فكرة سريعة":"Quick idea","فكرة جديدة":"New idea","تحديث":"Update","تحديث المنصة":"Update platform","فتح البرنامج":"Open the app",
