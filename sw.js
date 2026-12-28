@@ -1,6 +1,6 @@
-// منصة عبدالله — Service Worker v13
+// منصة عبدالله — Service Worker v14
 // Install-time pre-cache of the app shell → works fully offline on first visit.
-const CACHE='mansat-v13';
+const CACHE='mansat-v14';
 const SHELL=[
   './',
   './index.html',
@@ -13,7 +13,8 @@ const SHELL=[
   './dark-dashboard.png',
   './dark-hadith.png',
   './dark-header.png',
-  './fields-watermark.png'
+  './fields-watermark.png',
+  './fonts/thmanyah-sans-bold.otf'
 ];
 
 self.addEventListener('install',e=>{

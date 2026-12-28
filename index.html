@@ -5278,6 +5278,35 @@ body::after{opacity:.1;filter:none}
 .head-chip,.plat-chip{background:#181818;box-shadow:none}
 .plat-chip.on{background:rgba(74,120,168,.18);border-color:rgba(74,120,168,.6);box-shadow:none}
 
+/* Local display face for ALL numeric readouts across the platform */
+@font-face{
+  font-family:'ThmanyahSans';
+  src:url('fonts/thmanyah-sans-bold.otf') format('opentype');
+  font-weight:700;
+  font-style:normal;
+  font-display:swap;
+}
+/* Any element tagged .num, every big KPI number, the counter, chart tooltips,
+   the engraved stone numerals and the counter breakdown — all share this face. */
+.num,.kpi-val,.kv,.k-num,.card-kpi .val,
+#anGrandTotal [style*="font-size:42px"],
+#anPlatSummary [style*="font-size:22px"],
+#doneToday,#doneWeek,#doneMonth,#doneTotal,
+#tkDoneToday,#tkAddToday,
+#pendCount,#doneBadge,
+#cntBig,#cntBreakdown,
+.q-d-total [style*="font-size:42px"],
+.q-d-pend [style*="font-size"],
+.q-d-done [style*="font-size:28px"],
+.q-d-up [style*="font-size"],
+.q-d-counter #cntBig,
+.tk-per-add,.tk-per-done,
+[data-numeric],
+.pc-val,.pc-delta,.pc-num{
+  font-family:'ThmanyahSans','IBM Plex Sans Arabic',sans-serif !important;
+  font-variant-numeric:tabular-nums;
+}
+
 /* Dashboard counter card — period / subject chips */
 .cnt-chip{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);color:var(--text);padding:6px 14px;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;transition:background .12s,border-color .12s;font-family:inherit}
 .cnt-chip:hover{background:rgba(255,255,255,.08)}
@@ -5348,7 +5377,7 @@ body::after{opacity:.1;filter:none}
 .q-d-pend [style*="font-size"],
 .q-d-done [style*="font-size:28px"],
 .q-d-up [style*="font-size"]{
-  font-family:'Monoton', cursive !important;
+  font-family:'ThmanyahSans','IBM Plex Sans Arabic',sans-serif !important;
   color:#ffffff !important;
   -webkit-text-fill-color:#ffffff !important;
   -webkit-text-stroke:0 !important;
@@ -5357,7 +5386,7 @@ body::after{opacity:.1;filter:none}
   background-clip:border-box !important;
   text-shadow:
     0 1px 2px rgba(0,0,0,.45) !important;
-  letter-spacing:2px;
+  letter-spacing:0;
   font-weight:400 !important;
   line-height:1.15 !important;
   text-rendering:geometricPrecision;
