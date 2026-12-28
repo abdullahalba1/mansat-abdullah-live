@@ -1444,7 +1444,7 @@ select option{background:#fff;color:#000}
           <button class="primary-btn" onclick="addScheduled()"><i class="fa-solid fa-check"></i><span>حفظ</span></button>
         </div>
         <div style="padding:0 16px 16px">
-          <div style="font-size:12px;color:var(--text-mute);margin-bottom:8px;font-weight:600">المنصات (اختر منصة واحدة أو أكثر)</div>
+          <div style="font-size:12px;color:var(--text-mute);margin-bottom:8px;font-weight:600">المنصات (اختياري — اتركها فارغة إذا كانت الجدولة لمهمّة فقط)</div>
           <div id="schedPlatChips" style="display:flex;flex-wrap:wrap;gap:8px">
             <label class="plat-chip" data-plat="instagram"><input type="checkbox" value="instagram" style="display:none"><i class="fa-brands fa-instagram"></i> إنستغرام</label>
             <label class="plat-chip" data-plat="youtube"><input type="checkbox" value="youtube" style="display:none"><i class="fa-brands fa-youtube"></i> يوتيوب</label>
@@ -3369,10 +3369,36 @@ function editTaskDate(id){
   const cur=t.day||new Date().toISOString().slice(0,10);
   span.innerHTML='<input type="date" value="'+cur+'" style="background:#111;color:#f5f5f5;border:1px solid #38bdf8;border-radius:6px;padding:3px 6px;font-size:11px;direction:ltr">';
   const inp=span.querySelector('input');inp.focus();
-  const save=()=>{const v=inp.value;if(v&&v!==t.day){t.day=v;SS('atyaf_tasks',tasks);}renderTasks();};
+  const save=()=>{const v=inp.value;if(v&&v!==t.day){t.day=v;SS('atyaf_tasks',tasks);try{qMaybeScheduleTask(t);}catch(e){}}renderTasks();};
   inp.onchange=save;inp.onblur=save;
   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save();}if(e.key==='Escape'){renderTasks();}};
 }
+
+/* Offer to mirror a task in the Scheduling card when its date is today or in the future.
+   Reused by addTask and editTaskDate so the question also appears when a task's date
+   is moved from today to a later day. Adds at most one schedule entry per task. */
+window.qMaybeScheduleTask=function(t){
+  if(!t||!t.day||t.status==='done')return;
+  const today=new Date().toISOString().slice(0,10);
+  if(t.day<today)return;
+  // Ensure scheduled array is live
+  if(typeof scheduled==='undefined'||!Array.isArray(scheduled)){
+    try{window.scheduled=JSON.parse(localStorage.getItem('atyaf_scheduled')||'[]');}catch(e){window.scheduled=[];}
+  }
+  const existing=scheduled.find(function(s){return s.linkedTaskId===t.id;});
+  if(existing){
+    // Keep an existing mirror in sync with the task's new date/title silently
+    existing.date=t.day;existing.title=t.title;
+    localStorage.setItem('atyaf_scheduled',JSON.stringify(scheduled));
+    try{if(typeof renderScheduled==='function')renderScheduled();}catch(e){}
+    return;
+  }
+  const yes=window.confirm('هل تريد نقل هذه المهمّة إلى قسم «الجدولة» أيضاً؟\n\n"'+(t.title||'')+'"\n'+t.day);
+  if(!yes)return;
+  scheduled.push({id:Date.now()+1,title:t.title,plats:[],plat:'',date:t.day,time:'',done:false,linkedTaskId:t.id,kind:'task'});
+  localStorage.setItem('atyaf_scheduled',JSON.stringify(scheduled));
+  try{if(typeof renderScheduled==='function')renderScheduled();}catch(e){}
+};
 
 // === Floating Compose (Gmail-style) ===
 let _cmpKind='task',_cmpMin=false;
@@ -4560,7 +4586,7 @@ function renderTasks(){
   const pl=g('tkPageLbl');if(pl)pl.textContent=`صفحة ${_tkPage+1} من ${totalPages}`;
   tbody.innerHTML=slice.map((t,i)=>{
     const st=t.status;
-    return `<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}">
+    return `<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}" data-task-id="${t.id}" id="taskRow-${t.id}">
       <span class="tk-seq">${start+i+1}</span>
       <div class="tk-title"><span class="tk-title-text">${t.title}</span><small onclick="editTaskTitle(${t.id})" style="cursor:pointer">عدّل</small>${t.note?`<span class="tk-note-inline">${t.note}</span>`:''}</div>
       <span class="tk-date" onclick="editTaskDate(${t.id})" title="اضغط لتغيير التاريخ" style="cursor:pointer">${_shortDate(t.day)}</span>
@@ -4582,6 +4608,7 @@ function addTask(){
   const id=Date.now();
   tasks.push({id,day,title,status,note,sequence:tasks.length+1,sortOrder:tasks.filter(t=>t.day===day).length+1,createdDay:today,completedDay:status==='done'?today:null});
   SS('atyaf_tasks',tasks);
+  try{qMaybeScheduleTask(tasks.find(x=>x.id===id));}catch(e){}
   ['taskTitleInp','taskNoteInp'].forEach(i=>{if(g(i))g(i).value='';});
   if(g('taskStatusInp'))g('taskStatusInp').value='pending';
   renderTasks();
@@ -4598,11 +4625,11 @@ function addScheduled(){
   const title=(g('schedTitle')||{}).value||'';if(!title.trim()){g('schedTitle').focus();return;}
   const wrap=g('schedPlatChips');
   const plats=wrap?[...wrap.querySelectorAll('input:checked')].map(c=>c.value):[];
-  if(!plats.length){if(wrap){wrap.style.outline='2px solid #ef4444';wrap.style.borderRadius='10px';setTimeout(()=>{wrap.style.outline='';},1500);}return;}
+  // Platforms are optional — a schedule entry with no platforms is treated as a task-only reminder
   const sid=Date.now();
   const sDate=(g('schedDate')||{}).value||'';
   const sTime=(g('schedTime')||{}).value||'';
-  scheduled.push({id:sid,title:title.trim(),plats,plat:plats[0],date:sDate,time:sTime,done:false});
+  scheduled.push({id:sid,title:title.trim(),plats,plat:plats[0]||'',date:sDate,time:sTime,done:false});
   localStorage.setItem('atyaf_scheduled',JSON.stringify(scheduled));
   // Create linked task
   try{
@@ -4673,44 +4700,44 @@ function renderScheduled(){
   // Dashboard widget — show next 5 upcoming (posts + undone tasks merged)
   const dEmpty=document.getElementById('dashSchedEmpty');const dList=document.getElementById('dashSchedList');
   if(dEmpty&&dList){
-    /* hide posts whose linked task is done (or the post itself is marked done) */
-    const _tkDone=s=>{if(s.done)return true;try{const tl=(typeof tasks!=='undefined'&&Array.isArray(tasks))?tasks:[];const t=tl.find(x=>x.linkedSchedId===s.id)||tl.find(x=>!x.linkedSchedId&&String(x.title||'').replace(/^📅\s*نشر:\s*/,'').trim()===String(s.title||'').trim());return !!(t&&t.status==='done');}catch(e){return false;}};
+    /* hide a scheduled entry when its linked task (by linkedTaskId or legacy linkedSchedId) is done */
+    const _tkDone=s=>{if(s.done)return true;try{
+      const tl=(typeof tasks!=='undefined'&&Array.isArray(tasks))?tasks:[];
+      let t=null;
+      if(s.linkedTaskId)t=tl.find(x=>x.id===s.linkedTaskId);
+      if(!t)t=tl.find(x=>x.linkedSchedId===s.id);
+      if(!t)t=tl.find(x=>!x.linkedSchedId&&String(x.title||'').replace(/^📅\s*نشر:\s*/,'').trim()===String(s.title||'').trim());
+      return !!(t&&t.status==='done');
+    }catch(e){return false;}};
     const todayStr=new Date().toISOString().slice(0,10);
-    // Posts: keep only ones not blocked by done-status
-    const postItems=sorted.filter(s=>!_tkDone(s)).map(s=>({
-      kind:'post',
-      title:s.title,
-      date:s.date||'',
-      time:s.time||'',
-      meta:_platsHTML(s),
-      icon:'fa-regular fa-paper-plane',
-      iconColor:'#6ea8ff',
-      sortKey:(s.date||'9999-12-31')+' '+(s.time||'00:00')
-    }));
-    // Tasks: not done, dated today or later
-    let taskItems=[];
-    try{
-      const tl=(typeof tasks!=='undefined'&&Array.isArray(tasks))?tasks:JSON.parse(localStorage.getItem('atyaf_tasks')||'[]');
-      taskItems=tl.filter(t=>t&&t.status!=='done'&&t.day&&t.day>=todayStr).map(t=>{
-        const statusLbl=t.status==='partial'?'جزئي':(t.status==='pending'?'معلّق':'لم تُنفَّذ');
+    // Scheduled entries: posts (plats present) AND task-only (plats empty with linkedTaskId)
+    const items=sorted.filter(s=>!_tkDone(s)).map(s=>{
+      const isTask=(s.kind==='task')||(!!s.linkedTaskId)||(!(s.plats&&s.plats.length)&&!s.plat);
+      if(isTask){
+        const seq=(function(){try{const tl=(typeof tasks!=='undefined'&&Array.isArray(tasks))?tasks:[];const t=tl.find(x=>x.id===s.linkedTaskId);return (t&&t.sequence)?('#'+t.sequence):'';}catch(e){return '';}})();
         return {
           kind:'task',
-          id:t.id,
-          title:t.title||'(بدون عنوان)',
-          date:t.day||'',
-          time:t.time||'',
-          meta:'<i class="fa-solid fa-list-check" style="opacity:.6"></i> مهمّة · '+statusLbl,
-          icon:'fa-solid fa-list-check',
-          iconColor:'#e8c9a0',
-          sortKey:(t.day||'9999-12-31')+' '+(t.time||'00:00')
+          id:s.linkedTaskId||s.id,
+          title:s.title,
+          date:s.date||'',time:s.time||'',
+          meta:'<i class="fa-solid fa-list-check" style="opacity:.6"></i> مهمّة '+seq,
+          icon:'fa-solid fa-list-check',iconColor:'#e8c9a0',
+          sortKey:(s.date||'9999-12-31')+' '+(s.time||'00:00')
         };
-      });
-    }catch(e){}
-    const upcoming=postItems.concat(taskItems).sort((a,b)=>a.sortKey<b.sortKey?-1:1);
+      }
+      return {
+        kind:'post',
+        title:s.title,date:s.date||'',time:s.time||'',
+        meta:_platsHTML(s),
+        icon:'fa-regular fa-paper-plane',iconColor:'#6ea8ff',
+        sortKey:(s.date||'9999-12-31')+' '+(s.time||'00:00')
+      };
+    });
+    const upcoming=items.sort((a,b)=>a.sortKey<b.sortKey?-1:1);
     if(!upcoming.length){dEmpty.style.display='';dList.style.display='none';}
     else{dEmpty.style.display='none';dList.style.display='';
       dList.innerHTML=upcoming.slice(0,8).map(it=>{
-        const click=it.kind==='task'?` onclick="qCycleTaskStatus(${it.id})" style="cursor:pointer" title="اضغط لتغيير حالة المهمّة"`:' ';
+        const click=it.kind==='task'?` onclick="qJumpToTask(${it.id})" style="cursor:pointer" title="الذهاب للمهمّة لتغيير حالتها"`:' ';
         return `<div${click} data-kind="${it.kind}" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:linear-gradient(145deg,#1a1a1a,#0d0d0d);border:1px solid rgba(255,255,255,.06);border-radius:10px;cursor:${it.kind==='task'?'pointer':'default'}">
           <i class="${it.icon}" style="color:${it.iconColor};font-size:14px;width:18px;text-align:center"></i>
           <div style="flex:1;min-width:0"><div style="font-weight:600;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${it.title}</div><div style="font-size:11px;color:var(--text-mute);margin-top:2px">${it.meta} · ${it.date||'—'}${it.time?' · '+it.time:''}</div></div>
@@ -4719,6 +4746,23 @@ function renderScheduled(){
     }
   }
 }
+
+/* Jump from the upcoming widget to the Tasks view, scroll to and flash the task row */
+window.qJumpToTask=function(id){
+  try{
+    if(typeof switchView==='function')switchView('tasks');
+    setTimeout(function(){
+      const row=document.querySelector('[data-task-id="'+id+'"]')||document.getElementById('taskRow-'+id);
+      if(row){
+        row.scrollIntoView({behavior:'smooth',block:'center'});
+        const orig=row.style.boxShadow;
+        row.style.transition='box-shadow .4s';
+        row.style.boxShadow='0 0 0 2px #e8c9a0, 0 0 20px rgba(232,201,160,.6)';
+        setTimeout(function(){row.style.boxShadow=orig||'';},1800);
+      }
+    },250);
+  }catch(e){}
+};
 
 /* Cycle a task through: none → done (asks for status via prompt) */
 window.qCycleTaskStatus=function(id){
