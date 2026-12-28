@@ -95,13 +95,12 @@ function triggerInstall(){
   font-display:swap;
 }
 :root{
-  /* Dark surfaces carrying a visible الزمرد (emerald) presence */
-  --bg-0:#07201a;
-  --bg-1:#0b2b23;
-  --bg-2:#10352b;
-  --surface:#10352b;
-  --surface-raised:#164538;
-  --surface-field:#1b5445;
+  --bg-0:#060606;
+  --bg-1:#0c0c0c;
+  --bg-2:#111111;
+  --surface:#111111;
+  --surface-raised:#1a1a1a;
+  --surface-field:#1f1f1f;
   --accent:#38bdf8;
   --accent-2:#0369a1;
   --accent-deep:#075985;
@@ -164,7 +163,7 @@ input,textarea,select,button{font-family:inherit}
 /* ambient background */
 body::before{
   content:"";position:fixed;inset:0;z-index:-2;
-  background:radial-gradient(ellipse at 50% 20%,#164538 0%,#07201a 65%,#051712 100%);
+  background:#060606;
 }
 body::after{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -174,19 +173,19 @@ body::after{
   filter:brightness(1.15) drop-shadow(0 20px 60px rgba(0,0,0,.6));
 }
 
-/* Glass primitive — matte raised card in الزمرد (emerald) */
+/* Glass primitive — now a matte raised card */
 .glass{
-  background:linear-gradient(145deg,#164538 0%,#0a2a22 100%);
-  border:1px solid rgba(62,207,163,.12);
+  background:linear-gradient(145deg,#161616 0%,#0b0b0b 100%);
+  border:1px solid var(--glass-brd);
   border-radius:20px;
   box-shadow:
-    inset 0 1px 0 rgba(62,207,163,.08),
+    inset 0 1px 0 rgba(255,255,255,.04),
     0 20px 50px rgba(0,0,0,.6),
     0 4px 12px rgba(0,0,0,.4);
 }
 .glass-strong{
-  background:linear-gradient(145deg,#1b5445 0%,#0f3329 100%);
-  border:1px solid rgba(62,207,163,.18);
+  background:linear-gradient(145deg,#1c1c1c 0%,#0f0f0f 100%);
+  border:1px solid var(--glass-brd-strong);
 }
 /* Raised input/select/textarea everywhere — matte-black + brand-mark watermark 50% + deep shadow */
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="submit"]):not([type="button"]),
@@ -474,7 +473,7 @@ select option{background:#fff;color:#000}
 .tk-head-row{background:linear-gradient(145deg,#0f1a26,#0a1420) !important;padding:10px 14px !important;font-size:11px;color:var(--text-mute);font-weight:700;box-shadow:none !important;border-color:var(--glass-brd) !important;text-align:center}
 .tk-head-row > *{text-align:center}
 .tk-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
-.tk-card{display:grid;grid-template-columns:28px 1fr 80px 30px 30px 30px 28px 28px;gap:7px;align-items:center;padding:12px 14px;background:linear-gradient(145deg,#1b5445,#0f3329);border:1px solid rgba(62,207,163,.18);border-radius:12px;box-shadow:inset 0 1px 0 rgba(62,207,163,.06),0 6px 14px rgba(0,0,0,.35)}
+.tk-card{display:grid;grid-template-columns:28px 1fr 80px 30px 30px 30px 28px 28px;gap:7px;align-items:center;padding:12px 14px;background:linear-gradient(145deg,#141414,#0d0d0d);border:1px solid var(--glass-brd);border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 6px 14px rgba(0,0,0,.35)}
 .tk-card.done{background:linear-gradient(145deg,rgba(94,230,168,.12),rgba(46,204,113,.03));border-color:rgba(94,230,168,.22)}
 .tk-card .tk-seq{font-size:11px;font-weight:700;color:var(--text-mute);text-align:center}
 .tk-card .tk-title{font-weight:600;font-size:13px;color:var(--text);min-width:0}
@@ -486,7 +485,7 @@ select option{background:#fff;color:#000}
 .tk-table th{font-size:12px;color:var(--text-dim);text-align:center;padding:10px;font-weight:700;background:linear-gradient(145deg,#0f1a26,#0a1420);border-top:1px solid var(--glass-brd);border-bottom:1px solid var(--glass-brd)}
 .tk-table th:first-child{border-right:1px solid var(--glass-brd);border-radius:0 10px 10px 0}
 .tk-table th:last-child{border-left:1px solid var(--glass-brd);border-radius:10px 0 0 10px}
-.tk-table td{padding:10px;font-size:13px;text-align:center;background:linear-gradient(145deg,#1b5445,#0f3329);border-top:1px solid rgba(62,207,163,.15);border-bottom:1px solid rgba(62,207,163,.15);color:var(--text)}
+.tk-table td{padding:10px;font-size:13px;text-align:center;background:linear-gradient(145deg,#141414,#0d0d0d);border-top:1px solid var(--glass-brd);border-bottom:1px solid var(--glass-brd);color:var(--text)}
 .tk-table td:first-child{border-right:1px solid var(--glass-brd);border-radius:0 10px 10px 0}
 .tk-table td:last-child{border-left:1px solid var(--glass-brd);border-radius:10px 0 0 10px}
 .tk-table tr.done td{background:linear-gradient(145deg,rgba(94,230,168,.14),rgba(46,204,113,.04));border-color:rgba(94,230,168,.18)}
@@ -4378,7 +4377,7 @@ function renderDashDone(){
     if(!done.length){list.innerHTML='<div style="padding:30px 20px;text-align:center;color:var(--text-mute);font-size:13px">لم تُنفذ أي مهمة بعد</div>';}
     else{
       const latest=[...done].sort((a,b)=>new Date(b.completedDay||b.day)-new Date(a.completedDay||a.day)).slice(0,5);
-      list.innerHTML='<div style="font-size:12px;color:var(--text-mute);margin:4px 0 8px;font-weight:600">آخر ما أنجزته</div>'+latest.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:6px;background:linear-gradient(145deg,#1b5445,#0f3329);border:1px solid rgba(62,207,163,.25);border-radius:10px"><div style="flex:1;min-width:0;font-weight:600;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">✓ ${t.title}</div><div style="font-size:11px;color:var(--text-mute);margin-right:10px">${t.completedDay||t.day||''}</div></div>`).join('');
+      list.innerHTML='<div style="font-size:12px;color:var(--text-mute);margin:4px 0 8px;font-weight:600">آخر ما أنجزته</div>'+latest.map(t=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;margin-bottom:6px;background:linear-gradient(145deg,#141414,#0d0d0d);border:1px solid rgba(94,230,168,.12);border-radius:10px"><div style="flex:1;min-width:0;font-weight:600;color:var(--text);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">✓ ${t.title}</div><div style="font-size:11px;color:var(--text-mute);margin-right:10px">${t.completedDay||t.day||''}</div></div>`).join('');
     }
   }
 }
@@ -5152,21 +5151,11 @@ body{background:var(--bg-0);font-family:'Thmanyah Sans','IBM Plex Sans Arabic',s
 body::before{background:#0b0b0b var(--q-lattice-faint)}
 body::after{opacity:.1;filter:none}
 
-/* matte cards: flat, solid الزمرد (no gradient) */
-.glass{background:#164538 !important;border:1px solid #ffffff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.glass-strong{background:#1b5445 !important;border:1px solid #ffffff}
-.head-chip,.plat-chip{background:#164538;box-shadow:none}
+/* matte cards: flat, no gloss */
+.glass{background:#141414;border:1px solid #ffffff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.glass-strong{background:#1a1a1a;border:1px solid #ffffff}
+.head-chip,.plat-chip{background:#181818;box-shadow:none}
 .plat-chip.on{background:rgba(74,120,168,.18);border-color:rgba(74,120,168,.6);box-shadow:none}
-
-/* ===== Emerald sweep: every inner surface takes the same solid emerald ===== */
-.kpi,.card-head,.view-empty,.search-field,.ved-box,.tk-head-row,
-.pend-row,.compose-win,.dash-schd-row,.dash-done-row,.dash-pend-row,
-#dashSchedList>div,#dashPendList>div,#dashDoneList>div,
-.tk-card,.tk-table td{
-  background:#164538 !important;
-}
-.kpi,.ved-box,.compose-win{border:1px solid rgba(62,207,163,.18) !important}
-#composeWin{background:#1b5445 !important}
 
 /* sidebar — dark green with Qatif lattice + gold */
 .sidebar{
