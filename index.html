@@ -1315,15 +1315,38 @@ select option{background:#fff;color:#000}
         <div class="card-head">
           <div>
             <div class="card-title"><i class="fa-solid fa-chart-area"></i>نمو الأداء</div>
-            <div class="card-sub" id="qGrowSub">Views for each episode</div>
+            <div class="card-sub">مقسم إلى قسمين: «قناتي» و«الحسابات»</div>
           </div>
         </div>
+        <!-- Section 1: My Channel (episodes) -->
+        <div style="padding:4px 0 8px;display:flex;align-items:center;gap:8px">
+          <i class="fa-brands fa-youtube" style="color:#ff4040"></i>
+          <div style="font-weight:700;font-size:13px;color:var(--text)">قناتي</div>
+          <div class="card-sub" id="qGrowSub" style="margin-right:auto;margin-left:0;font-size:11px">Views for each episode</div>
+          <button type="button" class="tab-pill" style="padding:4px 10px;font-size:11px" onclick="switchView('channel')">فتح قناتي →</button>
+        </div>
         <div class="q-grow">
-          <div class="chart-wrap" style="height:280px"><canvas id="mainChart"></canvas></div>
+          <div class="chart-wrap" style="height:220px"><canvas id="mainChart"></canvas></div>
           <div class="q-grow-btns" role="group" aria-label="Chart metric">
             <button type="button" class="tab-pill active" data-m="views" aria-pressed="true">Views</button>
             <button type="button" class="tab-pill" data-m="eng" aria-pressed="false">Engagement</button>
             <button type="button" class="tab-pill" data-m="reach" aria-pressed="false">Reach</button>
+          </div>
+        </div>
+        <!-- Divider -->
+        <div style="margin:14px 0 8px;height:1px;background:linear-gradient(90deg,transparent,rgba(194,162,103,.3),transparent)"></div>
+        <!-- Section 2: Accounts (followers) -->
+        <div style="padding:4px 0 8px;display:flex;align-items:center;gap:8px">
+          <i class="fa-solid fa-users" style="color:#c2a267"></i>
+          <div style="font-weight:700;font-size:13px;color:var(--text)">الحسابات</div>
+          <div class="card-sub" style="margin-right:auto;margin-left:0;font-size:11px">متابعو كل حساب</div>
+          <button type="button" class="tab-pill" style="padding:4px 10px;font-size:11px" onclick="switchView('accounts')">فتح الحسابات →</button>
+        </div>
+        <div class="q-grow">
+          <div class="chart-wrap" style="height:220px"><canvas id="accChart"></canvas></div>
+          <div class="q-grow-btns" role="group" aria-label="Accounts metric">
+            <button type="button" class="tab-pill active" data-am="total" aria-pressed="true">المتابعون</button>
+            <button type="button" class="tab-pill" data-am="growth" aria-pressed="false">النمو الصافي</button>
           </div>
         </div>
       </div>
@@ -6023,7 +6046,7 @@ select option,.add-form select option{background:#141414;color:#ffffff}
    Only what is shown changes; saved data is never touched. */
 (function(){
 var AR=/[\u0600-\u06FF]/;
-var D={"القادم القريب":"Upcoming","العدّاد":"Counter","العداد":"Counter","يتحدّث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","يتحدث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","مرتبط بقسم «المهام» — اضغط على البند للانتقال إليه وتغيير حالته":"Linked to Tasks — click a row to jump to it and change its status","مرتبط بقسم «المهام»":"Linked to Tasks","النطاق الزمني":"Period","الشهر":"Month","السنة":"Year","يوم":"Day","شهر":"Month","سنة":"Year","قناتي":"My channel","المهمات":"Tasks","الكل":"All","مهمات":"tasks","حلقات":"episodes","سنة":"Year","لا يوجد قادم":"Nothing upcoming","سيظهر هنا ما تضيفه في «جدولة المنشورات» والمهام القادمة من قسم «المهام».":"Scheduled posts and upcoming tasks from the Tasks section will appear here.","مهمّة":"Task","الذهاب للمهمّة لتغيير حالتها":"Go to the task to change its status","الذهاب للمهمّة المرتبطة لتغيير حالتها":"Go to the linked task to change its status","اذهب إلى هذه المهمّة في قسم المهام لتغيير حالتها":"Go to this task in the Tasks section to change its status","تبديل الحساب":"Switch account","نسخة احتياطية (تصدير)":"Backup (export)","استيراد نسخة":"Import backup","تثبيت كبرنامج":"Install as app","تثبيت البرنامج":"Install the app","تم التثبيت":"Installed",
+var D={"القادم القريب":"Upcoming","العدّاد":"Counter","العداد":"Counter","مقسم إلى قسمين: «قناتي» و«الحسابات»":"Split in two: My Channel and Accounts","قناتي":"My channel","الحسابات":"Accounts","متابعو كل حساب":"Followers per account","فتح قناتي →":"Open channel →","فتح الحسابات →":"Open accounts →","المتابعون":"Followers","النمو الصافي":"Net growth","يتحدّث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","يتحدث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","مرتبط بقسم «المهام» — اضغط على البند للانتقال إليه وتغيير حالته":"Linked to Tasks — click a row to jump to it and change its status","مرتبط بقسم «المهام»":"Linked to Tasks","النطاق الزمني":"Period","الشهر":"Month","السنة":"Year","يوم":"Day","شهر":"Month","سنة":"Year","قناتي":"My channel","المهمات":"Tasks","الكل":"All","مهمات":"tasks","حلقات":"episodes","سنة":"Year","لا يوجد قادم":"Nothing upcoming","سيظهر هنا ما تضيفه في «جدولة المنشورات» والمهام القادمة من قسم «المهام».":"Scheduled posts and upcoming tasks from the Tasks section will appear here.","مهمّة":"Task","الذهاب للمهمّة لتغيير حالتها":"Go to the task to change its status","الذهاب للمهمّة المرتبطة لتغيير حالتها":"Go to the linked task to change its status","اذهب إلى هذه المهمّة في قسم المهام لتغيير حالتها":"Go to this task in the Tasks section to change its status","تبديل الحساب":"Switch account","نسخة احتياطية (تصدير)":"Backup (export)","استيراد نسخة":"Import backup","تثبيت كبرنامج":"Install as app","تثبيت البرنامج":"Install the app","تم التثبيت":"Installed",
 "لوحة التحكم":"Dashboard","الحسابات":"Accounts","متابعة قناتي":"My Channel","تخطيط الأفكار":"Idea Planning","حلقات البودكاست":"Podcast Episodes","جدولة المنشورات":"Post Scheduling","المهام":"Tasks","التحليلات":"Analytics","الإعدادات":"Settings","الجمهور":"Audience","المحتوى":"Content","الملف الشخصي":"Profile",
 "منصة عبدالله":"Abdullah Platform","منصة عبدالله التقنية — إدارة صناع المحتوى":"Abdullah Platform — Creator Management","عبدالله البحارنة":"Abdullah Al-Baharnah","مرحباً عبدالله 👋":"Welcome, Abdullah","مرحباً عبدالله":"Welcome, Abdullah",
 "ابحث عن منشور، مشروع، مهمة، أو حساب…":"Search posts, projects, tasks or accounts…","ابحث في كل شيء":"Search everything","فكرة سريعة":"Quick idea","فكرة جديدة":"New idea","تحديث":"Update","تحديث المنصة":"Update platform","فتح البرنامج":"Open the app",
@@ -7513,6 +7536,65 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(b){cur=b.dataset.m;draw();}
   });
   draw();
+})();
+
+/* ==== Accounts chart (followers / net growth per account) ==== */
+(function(){
+  var PLATC={ig:'#e1306c',tt:'#000000',yt:'#ff0000',sn:'#fffc00',fb:'#1877f2',tw:'#1da1f2',li:'#0a66c2',th:'#888888'};
+  var PLATN={ig:'Instagram',tt:'TikTok',yt:'YouTube',sn:'Snapchat',fb:'Facebook',tw:'X',li:'LinkedIn',th:'Threads'};
+  var mode='total';
+  var chart=null;
+  function build(){
+    try{
+      var el=document.getElementById('accChart');if(!el||typeof Chart==='undefined')return;
+      var ctx=el.getContext('2d');
+      chart=new Chart(ctx,{
+        type:'bar',
+        data:{labels:[],datasets:[{label:'المتابعون',data:[],backgroundColor:[],borderRadius:{topLeft:6,topRight:6},borderSkipped:'bottom',maxBarThickness:40,categoryPercentage:.8,barPercentage:.85}]},
+        options:{
+          maintainAspectRatio:false,
+          plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(20,20,20,.95)',borderColor:'rgba(255,255,255,.2)',borderWidth:1,padding:10,cornerRadius:10,displayColors:false,callbacks:{
+            title:function(it){var a=(window._accRows||[])[it[0].dataIndex];return a?((PLATN[a.plat]||a.plat)+' · @'+a.handle):'';},
+            label:function(it){return Number(it.raw).toLocaleString('en-US')+' '+(mode==='growth'?'صافي جديد':'متابع');}
+          }}},
+          scales:{
+            x:{grid:{display:false},ticks:{font:{size:10},maxRotation:0,autoSkip:false}},
+            y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.04)',drawBorder:false},ticks:{font:{size:10},precision:0,callback:function(v){return Number(v).toLocaleString('en-US');}}}
+          }
+        }
+      });
+    }catch(e){}
+  }
+  function draw(){
+    if(!chart)build();if(!chart)return;
+    var list=[];try{list=(typeof accounts!=='undefined'&&Array.isArray(accounts))?accounts:JSON.parse(localStorage.getItem('atyaf_accounts')||'[]');}catch(e){}
+    list=(list||[]).slice().sort(function(a,b){return (+b.count||0)-(+a.count||0);});
+    window._accRows=list;
+    var labels=list.map(function(a){return '@'+(a.handle||'').slice(0,14);});
+    var vals=list.map(function(a){
+      if(mode==='growth')return Math.max(0,(+a.count||0)-(+a.prev||0));
+      return +a.count||0;
+    });
+    var colors=list.map(function(a){return (PLATC[a.plat]||'#c2a267')+'cc';});
+    chart.data.labels=labels;
+    chart.data.datasets[0].data=vals;
+    chart.data.datasets[0].backgroundColor=colors;
+    chart.data.datasets[0].hoverBackgroundColor=list.map(function(a){return PLATC[a.plat]||'#c2a267';});
+    chart.data.datasets[0].label=mode==='growth'?'النمو الصافي':'المتابعون';
+    chart.update();
+    document.querySelectorAll('.q-grow-btns [data-am]').forEach(function(b){
+      var on=b.dataset.am===mode;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);
+    });
+  }
+  window.qAccChart=draw;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.q-grow-btns [data-am]');
+    if(b){mode=b.dataset.am;draw();}
+  });
+  setTimeout(draw,350);
+  // Refresh whenever accounts change
+  (function(){var oSet=localStorage.setItem.bind(localStorage);var prev=localStorage.setItem;localStorage.setItem=function(k,v){var r=oSet(k,v);if(k==='atyaf_accounts')setTimeout(draw,0);return r;};})();
+  window.addEventListener('storage',function(e){if(e.key==='atyaf_accounts')draw();});
 })();
 </script>
 <style id="q-dash-layout">
