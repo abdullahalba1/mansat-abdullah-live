@@ -3427,9 +3427,9 @@ function composeSave(){
   } else {
     const wrap=g('cmpPostPlats');
     const plats=[...wrap.querySelectorAll('input:checked')].map(c=>c.value);
-    if(!plats.length){_cmpMsg('اختر منصة واحدة على الأقل','#ef4444');return;}
+    // Platforms are optional — a schedule entry with no platforms is treated as a task-only reminder
     const sid=Date.now();const sDate=g('cmpPostDate').value||'';const sTime=g('cmpPostTime').value||'';
-    scheduled.push({id:sid,title,plats,plat:plats[0],date:sDate,time:sTime,done:false,source:source||null,note:note||null});
+    scheduled.push({id:sid,title,plats,plat:plats[0]||'',date:sDate,time:sTime,done:false,source:source||null,note:note||null});
     localStorage.setItem('atyaf_scheduled',JSON.stringify(scheduled));
     try{const platNames={instagram:'إنستغرام',youtube:'يوتيوب',tiktok:'تيكتوك',snapchat:'سناب'};const platsTxt=plats.map(p=>platNames[p]||p).join(' · ');tasks.push({id:sid+1,day:sDate||today,title:'📅 نشر: '+title,status:'pending',note:platsTxt+(sTime?' · '+sTime:'')+srcSuffix,sequence:tasks.length+1,sortOrder:1,createdDay:today,completedDay:null,linkedSchedId:sid});SS('atyaf_tasks',tasks);renderTasks();}catch(e){}
     renderScheduled();
@@ -4672,8 +4672,8 @@ function saveScheduled(id){
   const title=(g('es-title-'+id)||{}).value||'';if(!title.trim())return;
   const wrap=g('es-plats-'+id);
   const plats=wrap?[...wrap.querySelectorAll('input:checked')].map(c=>c.value):[];
-  if(!plats.length){if(wrap){wrap.style.outline='2px solid #ef4444';setTimeout(()=>{wrap.style.outline='';},1500);}return;}
-  s.title=title.trim();s.date=(g('es-date-'+id)||{}).value||'';s.time=(g('es-time-'+id)||{}).value||'';s.plats=plats;s.plat=plats[0];
+  // Platforms are optional
+  s.title=title.trim();s.date=(g('es-date-'+id)||{}).value||'';s.time=(g('es-time-'+id)||{}).value||'';s.plats=plats;s.plat=plats[0]||'';
   localStorage.setItem('atyaf_scheduled',JSON.stringify(scheduled));
   renderScheduled();
 }
@@ -5094,7 +5094,7 @@ const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.t
         <input id="cmpPostDate" type="date" title="التاريخ">
         <input id="cmpPostTime" type="time" title="الوقت">
       </div>
-      <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px;font-weight:600">المنصات</div>
+      <div style="font-size:11px;color:var(--text-mute);margin-bottom:6px;font-weight:600">المنصات (اختياري)</div>
       <div id="cmpPostPlats" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
         <label class="plat-chip" data-plat="instagram" style="padding:6px 10px;font-size:12px"><input type="checkbox" value="instagram" style="display:none"><i class="fa-brands fa-instagram"></i> إنستغرام</label>
         <label class="plat-chip" data-plat="youtube" style="padding:6px 10px;font-size:12px"><input type="checkbox" value="youtube" style="display:none"><i class="fa-brands fa-youtube"></i> يوتيوب</label>
