@@ -164,7 +164,7 @@ input,textarea,select,button{font-family:inherit}
 /* ambient background */
 body::before{
   content:"";position:fixed;inset:0;z-index:-2;
-  background:#060606;
+  background:radial-gradient(ellipse at 50% 20%,#0e1613 0%,#050a08 70%);
 }
 body::after{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
@@ -174,9 +174,9 @@ body::after{
   filter:brightness(1.15) drop-shadow(0 20px 60px rgba(0,0,0,.6));
 }
 
-/* Glass primitive — now a matte raised card */
+/* Glass primitive — now a matte raised card tinted with الزمرد (emerald) */
 .glass{
-  background:linear-gradient(145deg,#161616 0%,#0b0b0b 100%);
+  background:linear-gradient(145deg,#152521 0%,#0a110e 100%);
   border:1px solid var(--glass-brd);
   border-radius:20px;
   box-shadow:
@@ -185,7 +185,7 @@ body::after{
     0 4px 12px rgba(0,0,0,.4);
 }
 .glass-strong{
-  background:linear-gradient(145deg,#1c1c1c 0%,#0f0f0f 100%);
+  background:linear-gradient(145deg,#1a2e29 0%,#0e1613 100%);
   border:1px solid var(--glass-brd-strong);
 }
 /* Raised input/select/textarea everywhere — matte-black + brand-mark watermark 50% + deep shadow */
@@ -5153,8 +5153,8 @@ body::before{background:#0b0b0b var(--q-lattice-faint)}
 body::after{opacity:.1;filter:none}
 
 /* matte cards: flat, no gloss */
-.glass{background:#141414;border:1px solid #ffffff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.glass-strong{background:#1a1a1a;border:1px solid #ffffff}
+.glass{background:linear-gradient(145deg,#152521 0%,#0a110e 100%);border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.glass-strong{background:linear-gradient(145deg,#1a2e29 0%,#0e1613 100%);border:1px solid rgba(255,255,255,.12)}
 .head-chip,.plat-chip{background:#181818;box-shadow:none}
 .plat-chip.on{background:rgba(74,120,168,.18);border-color:rgba(74,120,168,.6);box-shadow:none}
 
