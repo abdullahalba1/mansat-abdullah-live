@@ -1247,7 +1247,7 @@ select option{background:#fff;color:#000}
       </div>
 
       <!-- Grand total across all platforms (moved here from Accounts tab) -->
-      <div class="card glass" style="margin-bottom:18px">
+      <div class="card glass q-d-total" style="margin-bottom:18px">
         <div class="card-head">
           <div><div class="card-title"><i class="fa-solid fa-globe" style="color:#6ea8ff"></i>الإجمالي عبر كل المنصات</div><div class="card-sub">مجموع المتابعين والحسابات حسب المنصة</div></div>
           <div class="kpi-icon" onclick="switchView('accounts')" title="فتح قسم الحسابات" style="color:#fff;background:linear-gradient(145deg,#1e293b,#0b1220);width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.5);cursor:pointer;transition:transform .15s,box-shadow .15s" onmouseover="this.style.transform='scale(1.08)';this.style.boxShadow='inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.4),0 10px 22px rgba(0,0,0,.6)'" onmouseout="this.style.transform='';this.style.boxShadow='inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.5)'"><i class="fa-solid fa-users"></i></div>
@@ -1262,23 +1262,25 @@ select option{background:#fff;color:#000}
       <div class="kpi-grid" id="dashAccounts"></div>
 
       <!-- CHART -->
-      <div class="card glass" style="margin-bottom:18px">
+      <div class="card glass q-d-chart" style="margin-bottom:18px">
         <div class="card-head">
           <div>
             <div class="card-title"><i class="fa-solid fa-chart-area"></i>نمو الأداء</div>
-            <div class="card-sub">تطور المشاهدات والتفاعل عبر المنصات</div>
-          </div>
-          <div class="card-actions">
-            <button class="tab-pill active">المشاهدات</button>
-            <button class="tab-pill">التفاعل</button>
-            <button class="tab-pill">الوصول</button>
+            <div class="card-sub" id="qGrowSub">Views for each episode</div>
           </div>
         </div>
-        <div class="chart-wrap" style="height:280px"><canvas id="mainChart"></canvas></div>
+        <div class="q-grow">
+          <div class="chart-wrap" style="height:280px"><canvas id="mainChart"></canvas></div>
+          <div class="q-grow-btns" role="group" aria-label="Chart metric">
+            <button type="button" class="tab-pill active" data-m="views" aria-pressed="true">Views</button>
+            <button type="button" class="tab-pill" data-m="eng" aria-pressed="false">Engagement</button>
+            <button type="button" class="tab-pill" data-m="reach" aria-pressed="false">Reach</button>
+          </div>
+        </div>
       </div>
 
       <!-- UPCOMING posts (full width) -->
-      <div class="card glass" style="margin-bottom:18px">
+      <div class="card glass q-d-up" style="margin-bottom:18px">
           <div class="card-head">
             <div>
               <div class="card-title"><i class="fa-regular fa-paper-plane"></i>المنشورات القادمة</div>
@@ -1931,27 +1933,17 @@ try{if(typeof Chart==='undefined')throw new Error('no Chart');
 
 // Main chart
 const mainCtx=document.getElementById('mainChart').getContext('2d');
-const grd=mainCtx.createLinearGradient(0,0,0,280);
-grd.addColorStop(0,'rgba(56,189,248,.45)');
-grd.addColorStop(1,'rgba(56,189,248,0)');
-const grd2=mainCtx.createLinearGradient(0,0,0,280);
-grd2.addColorStop(0,'rgba(230,200,122,.3)');
-grd2.addColorStop(1,'rgba(230,200,122,0)');
-new Chart(mainCtx,{
-  type:'line',
-  data:{
-    labels:['1','5','10','15','20','25','30'],
-    datasets:[
-      {label:'المشاهدات',data:[42,58,52,78,92,88,124],borderColor:'#38bdf8',backgroundColor:grd,fill:true,tension:.4,borderWidth:2.5,pointRadius:0,pointHoverRadius:5,pointBackgroundColor:'#38bdf8'},
-      {label:'التفاعل',data:[28,34,42,38,52,65,72],borderColor:'#e6c87a',backgroundColor:grd2,fill:true,tension:.4,borderWidth:2.5,pointRadius:0,pointHoverRadius:5,pointBackgroundColor:'#e6c87a'}
-    ]
-  },
+/* real episode data is filled in by q-growth */
+window.__growChart=new Chart(mainCtx,{
+  type:'bar',
+  data:{labels:[],datasets:[{label:'Views',data:[],borderRadius:{topLeft:6,topRight:6},borderSkipped:'bottom',maxBarThickness:34,categoryPercentage:.8,barPercentage:.85}]},
   options:{
     maintainAspectRatio:false,
-    plugins:{legend:{position:'bottom',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,padding:16}},tooltip:{backgroundColor:'rgba(20,10,40,.95)',borderColor:'rgba(56,189,248,.3)',borderWidth:1,padding:12,titleFont:{size:12},bodyFont:{size:12},cornerRadius:10}},
+    interaction:{mode:'index',intersect:false},
+    plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(20,20,20,.95)',borderColor:'rgba(255,255,255,.2)',borderWidth:1,padding:12,titleFont:{size:13},bodyFont:{size:12},cornerRadius:10,displayColors:false}},
     scales:{
-      x:{grid:{display:false},ticks:{font:{size:11}}},
-      y:{grid:{color:'rgba(255,255,255,.04)',drawBorder:false},ticks:{font:{size:11},callback:v=>v+'K'}}
+      x:{grid:{display:false},ticks:{font:{size:11},maxRotation:0,autoSkip:true,autoSkipPadding:14}},
+      y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.04)',drawBorder:false},ticks:{font:{size:11},precision:0,callback:v=>Number(v).toLocaleString('en-US')}}
     }
   }
 });
@@ -2945,6 +2937,7 @@ function renderChannel(){
       </div>`;
     }).join('');
   }
+  const today=new Date();
   const _tbody=document.getElementById('vTbody');
   const nn=v=>(v===null||v===undefined||v===''||Number.isNaN(+v))?'—':(typeof v==='number'?(+v).toLocaleString('en-US'):v);
   if(_tbody)_tbody.innerHTML=sorted.map((v,i)=>{
@@ -2993,7 +2986,7 @@ function renderChannel(){
       <div class="goal-bar"><i style="width:${gp}%"></i></div>
       <div class="goal-meta"><span>${fmt(channel.subs)} من ${fmt(channel.goal)}</span><span>باقي: ${fmt(Math.max(0,channel.goal-channel.subs))}</span></div>`;
   }
-  SS('atyaf_videos',videos);SS('atyaf_channel',channel);
+  SS('atyaf_videos',videos);SS('atyaf_channel',channel);try{window.qGrowth&&window.qGrowth();}catch(e){}
   try{renderDashRibbon();}catch(e){}
 }
 function saveChannel(){
@@ -4246,7 +4239,7 @@ function renderAnalytics(){
       gtEl.innerHTML=`<div style="background:linear-gradient(135deg,rgba(110,168,255,.14),rgba(94,230,168,.06));border:1px solid rgba(110,168,255,.35);border-radius:14px;padding:18px;text-align:center">
         <div style="font-size:12px;color:#6ea8ff;font-weight:700;margin-bottom:6px">إجمالي المتابعين عبر كل المنصات</div>
         <div style="font-size:42px;font-weight:900;background:linear-gradient(135deg,#6ea8ff,#5ee6a8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1">${fmtN(gTot)}</div>
-        <div style="font-size:12px;color:var(--text-mute);margin-top:6px">${(accounts||[]).length} حساب · ${keys.length} ${keys.length===1?'منصة':'منصات'} ${gD?`· <span style="color:${gD>=0?'#5ee6a8':'#ef4444'};font-weight:700">${gD>=0?'+':''}${fmtN(gD)} (${gPct.toFixed(1)}%)</span>`:''}</div>
+        <div style="font-size:12px;color:var(--text-mute);margin-top:6px">${(accounts||[]).length} حساب · ${keys.length} ${keys.length===1?'منصة':'منصات'} ${gD?`· <span dir="ltr" style="display:inline-block;unicode-bidi:isolate;color:${gD>=0?'#5ee6a8':'#ef4444'};font-weight:700">${gD>=0?'+':''}${fmtN(gD)} (${gPct.toFixed(1)}%)</span>`:''}</div>
       </div>`;
     }
     if(psEl){
@@ -4748,16 +4741,16 @@ function renderDashAccounts(){
   multiD.sort((x,y)=>y.reduce((s,a)=>s+a.count,0)-x.reduce((s,a)=>s+a.count,0));
   const multiHTML=multiD.map((grp,gi)=>{
     const p=platMap[grp[0].plat]||{name:grp[0].plat,i:'fa-solid fa-at',c:'#38bdf8'};
-    return `<div style="margin-bottom:16px">
-      <div style="font-size:12px;color:var(--text-mute);margin-bottom:8px;display:flex;align-items:center;gap:6px"><i class="${p.i}" style="color:${p.c}"></i>${p.name} · ${grp.length} حسابات</div>
-      <div style="display:grid;grid-template-columns:repeat(${grp.length},minmax(0,1fr));gap:16px">${grp.map((a,i)=>accCard(a,gi*10+i)).join('')}</div>
+    return `<div class="q-d-grp" style="margin-bottom:16px">
+      <div class="q-d-lbl" style="font-size:12px;color:var(--text-mute);margin-bottom:8px;display:flex;align-items:center;gap:6px"><i class="${p.i}" style="color:${p.c}"></i>${p.name} · ${grp.length} حسابات</div>
+      <div class="q-d-cards" style="display:grid;grid-template-columns:repeat(${grp.length},minmax(0,1fr));gap:16px">${grp.map((a,i)=>accCard(a,gi*10+i)).join('')}</div>
     </div>`;
   }).join('');
-  const singleHTML=singleD.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px">${singleD.map((a,i)=>accCard(a,100+i)).join('')}</div>`:'';
+  const singleHTML=singleD.length?`<div class="q-d-grp"><div class="q-d-cards" style="display:grid;gap:16px">${singleD.map((a,i)=>accCard(a,100+i)).join('')}</div></div>`:'';
   el.className='';
   el.style.display='block';
   el.innerHTML=`
-    <h3 style="font-size:13px;color:var(--text-dim);margin:0 0 10px;font-weight:600"><i class="fa-solid fa-at" style="color:var(--accent);margin-left:6px"></i>كل الحسابات على حدة</h3>
+    <h3 class="q-d-h" style="font-size:13px;color:var(--text-dim);margin:0 0 10px;font-weight:600"><i class="fa-solid fa-at" style="color:var(--accent);margin-left:6px"></i>كل الحسابات على حدة</h3>
     ${multiHTML}${singleHTML}
   `;
 }
@@ -4827,7 +4820,7 @@ const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.t
 
 <style id="qatifLoginStyles">
 @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Rakkas&family=Reem+Kufi:wght@500;700&family=Playfair+Display:wght@700;900&display=swap');
-@font-face{font-family:'Thmanyah Sans';src:url('fonts/thmanyah-sans-bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:'Thmanyah Sans';src:url('thmanyah-sans-bold.otf') format('opentype');font-weight:700;font-style:normal;font-display:swap}
 #lockOverlay{--q-gold:#c2a267;--q-gold-l:#e5c88a;--q-green:#1d3a5a;--q-mud:#c9a876;--q-mud-d:#9e8358;--q-mud-l:#e2c89b;--q-brown:#4a3425;font-family:'Thmanyah Sans','Tajawal',sans-serif}
 #lockOverlay *{font-family:'Thmanyah Sans','Tajawal',sans-serif!important}
 /* Wall backdrop */
@@ -6970,5 +6963,113 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<style>
+.q-grow{display:flex;gap:16px;align-items:center}
+.q-grow .chart-wrap{flex:1 1 0;min-width:0;position:relative}
+.q-grow .chart-wrap canvas{position:absolute;inset:0;max-width:100%}
+.q-grow-btns{display:flex;flex-direction:column;gap:10px;flex:0 0 auto}
+.q-grow-btns .tab-pill{width:100%;min-width:112px;padding:11px 14px;text-align:center}
+@media(max-width:640px){.q-grow{gap:8px}.q-grow-btns .tab-pill{min-width:0;padding:9px 8px;font-size:11px}}
+</style>
+<script id="q-growth">
+(function(){
+  var M={
+    views:{label:'Views',sub:'Views for each episode',c:'56,189,248',unit:'views'},
+    eng:{label:'Engagement',sub:'Likes and comments for each episode',c:'230,200,122',unit:'likes + comments'},
+    reach:{label:'Reach',sub:'Total views so far, episode after episode',c:'94,230,168',unit:'total views'}
+  };
+  var cur='views';
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function rows(){
+    var list=(typeof videos!=='undefined'&&Array.isArray(videos)?videos:[]).filter(function(v){return v&&(!v.status||v.status==='pub');});
+    /* an episode without a date keeps its place after the episode numbered before it */
+    var last='';
+    return list.slice().sort(function(a,b){return (+a.id||0)-(+b.id||0);}).map(function(v,i){
+      var d=/^\d{4}-\d\d-\d\d/.test(v.date||'')?v.date.slice(0,10):'';
+      if(d)last=d;
+      return {v:v,d:d,k:d||last,i:i};
+    }).sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:a.i-b.i;});
+  }
+  function draw(){
+    var ch=window.__growChart;if(!ch)return;
+    var m=M[cur],r=rows(),sum=0;
+    var vals=r.map(function(x){
+      var w=+x.v.views||0;sum+=w;
+      return cur==='views'?w:cur==='eng'?(+x.v.likes||0)+(+x.v.comments||0):sum;
+    });
+    ch.data.labels=r.map(function(x){return x.d?(+x.d.slice(8))+' '+MON[+x.d.slice(5,7)-1]:'No date';});
+    var ds=ch.data.datasets[0],ctx=ch.ctx,g=ctx.createLinearGradient(0,0,0,280);
+    g.addColorStop(0,'rgba('+m.c+',.95)');g.addColorStop(1,'rgba('+m.c+',.55)');
+    ds.label=m.label;ds.data=vals;ds.backgroundColor=g;ds.hoverBackgroundColor='rgb('+m.c+')';
+    ch.options.plugins.tooltip.callbacks={
+      title:function(it){var x=r[it[0].dataIndex];return x?String(x.v.title||''):'';},
+      label:function(it){return Number(it.raw).toLocaleString('en-US')+' '+m.unit;},
+      afterLabel:function(it){var x=r[it.dataIndex];return x&&x.d?x.d:'No date';}
+    };
+    ch.update();
+    var s=document.getElementById('qGrowSub');if(s)s.textContent=m.sub;
+    document.querySelectorAll('.q-grow-btns [data-m]').forEach(function(b){
+      var on=b.dataset.m===cur;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);
+    });
+  }
+  window.qGrowth=draw;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.q-grow-btns [data-m]');
+    if(b){cur=b.dataset.m;draw();}
+  });
+  draw();
+})();
+</script>
+<style id="q-dash-layout">
+/* Dashboard only: one 12-column grid, order: alerts, date, hadith, total + chart, accounts, posts, pending + done */
+#view-dashboard.active{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:stretch}
+#view-dashboard>*{grid-column:1/-1;margin:0!important;min-width:0}
+#view-dashboard #dashAccounts{display:contents!important}
+#dashAlerts{order:1}
+#view-dashboard>.page-head{order:2;align-items:center;gap:14px;padding:0 4px}
+#hadithRibbon{order:3}
+#view-dashboard>.q-d-total{order:4;grid-column:span 5}
+#view-dashboard>.q-d-chart{order:4;grid-column:span 7;display:flex;flex-direction:column}
+#view-dashboard>.q-d-chart .q-grow{flex:1;align-items:stretch}
+#view-dashboard>.q-d-chart .q-grow .chart-wrap{height:auto!important;min-height:280px}
+#view-dashboard>.q-d-chart .q-grow-btns{justify-content:center}
+#view-dashboard #anPlatSummary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#view-dashboard>.q-d-total>div:last-child{padding:6px 0 0!important}
+#view-dashboard #anPlatSummary>div{padding-top:28px!important;min-width:0}
+#view-dashboard #anPlatSummary *{white-space:normal!important;overflow-wrap:anywhere}
+#dashAccounts>.q-d-h{order:5;grid-column:1/-1;margin:4px 0 -6px!important}
+#view-dashboard #dashAccounts>.q-d-grp,#view-dashboard #dashAccounts>.q-d-grp>.q-d-cards{display:contents!important}
+#dashAccounts .q-d-lbl{display:none!important}
+#view-dashboard #dashAccounts .q-d-cards>*{order:6;grid-column:span 4;min-width:0!important;box-sizing:border-box}
+#dashAccounts .q-d-cards>* svg{height:160px!important;width:80px!important}
+#view-dashboard>.q-d-up{order:7}
+#view-dashboard>.grid-main{order:8;grid-template-columns:repeat(2,minmax(0,1fr))}
+/* reminders side by side */
+#dashAlerts:not([style*="none"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+#dashAlerts>div{margin:0!important;min-width:0}
+#dashAlerts>div:last-child:nth-child(odd){grid-column:1/-1}
+/* white platforms (TikTok, X, Threads): their 3-digit colour made the card frame invalid */
+#dashAccounts .q-d-cards>[style*="#fff2e"]{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 70%,#0a0a0a)!important;border:1px solid rgba(255,255,255,.33)!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important}
+#dashSchedList,#dashIdeasList{padding:0!important}
+#dashIdeasList>div:only-child{padding:0!important}
+/* date, period and occasion on one line */
+@media(min-width:1101px){
+#view-dashboard>.page-head>div:last-child{flex:1 1 auto!important;flex-direction:row-reverse!important;align-items:center!important;min-width:0}
+#view-dashboard #hijriOccasion{flex:1 1 0;width:auto!important;min-width:0!important}
+}
+@media(min-width:1101px) and (max-width:1300px){#view-dashboard>.q-d-total,#view-dashboard>.q-d-chart{grid-column:span 6}}
+@media(max-width:1100px){
+#view-dashboard>.q-d-total,#view-dashboard>.q-d-chart{grid-column:1/-1}
+#view-dashboard #dashAccounts .q-d-cards>*{grid-column:span 6}
+#view-dashboard>.page-head{flex-wrap:wrap}
+#view-dashboard>.page-head>div:last-child{flex:1 1 100%!important;min-width:0;max-width:100%}
+#view-dashboard .dash-head-row{max-width:100%;flex-wrap:wrap!important}
+}
+@media(max-width:760px){
+#view-dashboard.active{gap:14px}
+#view-dashboard>.grid-main,#dashAlerts:not([style*="none"]){grid-template-columns:minmax(0,1fr)}
+#view-dashboard .grid-main .card{min-width:0}
+}
+</style>
 </body>
 </html>
