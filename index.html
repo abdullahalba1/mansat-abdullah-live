@@ -7103,8 +7103,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     });
     ch.data.labels=r.map(function(x){return x.d?(+x.d.slice(8))+' '+MON[+x.d.slice(5,7)-1]:'No date';});
     var ds=ch.data.datasets[0],ctx=ch.ctx,g=ctx.createLinearGradient(0,0,0,280);
-    g.addColorStop(0,'rgba('+m.c+',.95)');g.addColorStop(1,'rgba('+m.c+',.55)');
-    ds.label=m.label;ds.data=vals;ds.backgroundColor=g;ds.hoverBackgroundColor='rgb('+m.c+')';
+    g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(1,'rgba(255,255,255,.65)');
+    ds.label=m.label;ds.data=vals;ds.backgroundColor=g;ds.hoverBackgroundColor='#ffffff';
     ch.options.plugins.tooltip.callbacks={
       title:function(it){var x=r[it[0].dataIndex];return x?String(x.v.title||''):'';},
       label:function(it){return Number(it.raw).toLocaleString('en-US')+' '+m.unit;},
