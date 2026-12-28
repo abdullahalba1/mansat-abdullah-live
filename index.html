@@ -1328,7 +1328,7 @@ select option{background:#fff;color:#000}
 
       <!-- Pending + Completed tasks side by side -->
       <div class="grid-main">
-        <div class="card glass">
+        <div class="card glass q-d-pend">
           <div class="card-head">
             <div>
               <div class="card-title"><i class="fa-solid fa-hourglass-half"></i>Pending tasks</div>
@@ -1344,7 +1344,7 @@ select option{background:#fff;color:#000}
           <div id="dashIdeasList" style="display:none"></div>
         </div>
 
-        <div class="card glass">
+        <div class="card glass q-d-done">
           <div class="card-head">
             <div>
               <div class="card-title"><i class="fa-solid fa-circle-check"></i>المهام المنفذة</div>
@@ -5156,6 +5156,20 @@ body::after{opacity:.1;filter:none}
 .glass-strong{background:#1a1a1a;border:1px solid #ffffff}
 .head-chip,.plat-chip{background:#181818;box-shadow:none}
 .plat-chip.on{background:rgba(74,120,168,.18);border-color:rgba(74,120,168,.6);box-shadow:none}
+
+/* ===== 💎 Shia Ring-Stones distributed across dashboard cards ===== */
+/* ❤️ الياقوت — Total followers hero (نُبل وهيبة) */
+.q-d-total{background:#3a0f12 !important;border:1px solid rgba(193,39,45,.4) !important}
+/* 🩵 الفيروزج — Growth chart (نصرة ومعالم النموّ) */
+.q-d-chart{background:#0f3a3c !important;border:1px solid rgba(64,196,200,.4) !important}
+/* 🩶 الحديد الصيني — Upcoming posts (قوّة البنية) */
+.q-d-up{background:#24272b !important;border:1px solid rgba(110,114,120,.45) !important}
+/* 🔴 العقيق — Hadith ribbon (حرز وحماية روحيّة) */
+#hadithRibbon{background:#2d0a0a !important;border:1px solid rgba(139,30,30,.45) !important}
+/* 🤍 الدرّ الأبيض — Pending tasks (أفكار نقيّة في انتظار الإنجاز) */
+.q-d-pend{background:#2a2820 !important;border:1px solid rgba(245,241,232,.35) !important}
+/* 🟢 الزمرد — Completed tasks (يُسر وإنجاز) */
+.q-d-done{background:#164538 !important;border:1px solid rgba(62,207,163,.4) !important}
 
 /* sidebar — dark green with Qatif lattice + gold */
 .sidebar{
