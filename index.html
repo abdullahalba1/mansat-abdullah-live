@@ -5157,49 +5157,61 @@ body::after{opacity:.1;filter:none}
 .head-chip,.plat-chip{background:#181818;box-shadow:none}
 .plat-chip.on{background:rgba(74,120,168,.18);border-color:rgba(74,120,168,.6);box-shadow:none}
 
-/* ===== 💎 Shia Ring-Stones + distinct Qatif plaster motifs per card ===== */
-/* shared decoration rules — each card chooses its own motif below */
+/* ===== 💎 Shia Ring-Stones + distinct Qatif plaster FRIEZES on top & bottom of each card ===== */
+/* shared decoration rules — frieze band at top edge and bottom edge, each card picks its own motif */
 .q-d-total,.q-d-chart,.q-d-up,#hadithRibbon,.q-d-pend,.q-d-done{
-  background-repeat:no-repeat !important;
-  background-position:center !important;
-  background-size:min(60%, 460px) auto !important;
-  background-blend-mode:soft-light !important;
+  background-repeat:repeat-x, repeat-x !important;
+  background-position:top center, bottom center !important;
+  background-size:auto 28px, auto 28px !important;
+  background-blend-mode:soft-light, soft-light !important;
+  position:relative;
 }
-/* ❤️ الياقوت — Total followers (motif: 8-petal rosette) */
+/* ❤️ الياقوت — Total card (frieze: scalloped mijabat arches) */
 .q-d-total{
   background-color:#3a0f12 !important;
-  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23e8c9a0' stroke-opacity='.55' stroke-width='2.4'%3E%3Ccircle cx='100' cy='100' r='88'/%3E%3Cg transform='translate(100 100)'%3E%3Cg id='p'%3E%3Cpath d='M0 -70 C 22 -40 22 -10 0 10 C -22 -10 -22 -40 0 -70 Z'/%3E%3C/g%3E%3Cuse href='%23p' transform='rotate(45)'/%3E%3Cuse href='%23p' transform='rotate(90)'/%3E%3Cuse href='%23p' transform='rotate(135)'/%3E%3Cuse href='%23p' transform='rotate(180)'/%3E%3Cuse href='%23p' transform='rotate(225)'/%3E%3Cuse href='%23p' transform='rotate(270)'/%3E%3Cuse href='%23p' transform='rotate(315)'/%3E%3Ccircle r='6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='28' viewBox='0 0 60 28'%3E%3Cg fill='none' stroke='%23e8c9a0' stroke-opacity='.75' stroke-width='1.6'%3E%3Cpath d='M0 26 Q 15 2 30 26 Q 45 2 60 26'/%3E%3Cline x1='0' y1='6' x2='60' y2='6'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='28' viewBox='0 0 60 28'%3E%3Cg fill='none' stroke='%23e8c9a0' stroke-opacity='.75' stroke-width='1.6'%3E%3Cpath d='M0 2 Q 15 26 30 2 Q 45 26 60 2'/%3E%3Cline x1='0' y1='22' x2='60' y2='22'/%3E%3C/g%3E%3C/svg%3E") !important;
   border:1px solid rgba(193,39,45,.4) !important;
 }
-/* 🩵 الفيروزج — Growth chart (motif: 12-spoke wheel) */
+/* 🩵 الفيروزج — Growth chart (frieze: zigzag triangles over line) */
 .q-d-chart{
   background-color:#0f3a3c !important;
-  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23b6e9ec' stroke-opacity='.5' stroke-width='2.4'%3E%3Ccircle cx='100' cy='100' r='88'/%3E%3Ccircle cx='100' cy='100' r='22'/%3E%3Ccircle cx='100' cy='100' r='6'/%3E%3Cg transform='translate(100 100)'%3E%3Cg id='sp'%3E%3Cline x1='0' y1='-88' x2='0' y2='-22'/%3E%3C/g%3E%3Cuse href='%23sp' transform='rotate(30)'/%3E%3Cuse href='%23sp' transform='rotate(60)'/%3E%3Cuse href='%23sp' transform='rotate(90)'/%3E%3Cuse href='%23sp' transform='rotate(120)'/%3E%3Cuse href='%23sp' transform='rotate(150)'/%3E%3Cuse href='%23sp' transform='rotate(180)'/%3E%3Cuse href='%23sp' transform='rotate(210)'/%3E%3Cuse href='%23sp' transform='rotate(240)'/%3E%3Cuse href='%23sp' transform='rotate(270)'/%3E%3Cuse href='%23sp' transform='rotate(300)'/%3E%3Cuse href='%23sp' transform='rotate(330)'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='28' viewBox='0 0 40 28'%3E%3Cg fill='none' stroke='%23b6e9ec' stroke-opacity='.75' stroke-width='1.6'%3E%3Cpolyline points='0,22 10,6 20,22 30,6 40,22'/%3E%3Cline x1='0' y1='26' x2='40' y2='26'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='28' viewBox='0 0 40 28'%3E%3Cg fill='none' stroke='%23b6e9ec' stroke-opacity='.75' stroke-width='1.6'%3E%3Cpolyline points='0,6 10,22 20,6 30,22 40,6'/%3E%3Cline x1='0' y1='2' x2='40' y2='2'/%3E%3C/g%3E%3C/svg%3E") !important;
   border:1px solid rgba(64,196,200,.4) !important;
 }
-/* 🩶 الحديد الصيني — Upcoming posts (motif: interlaced square lattice) */
+/* 🩶 الحديد الصيني — Upcoming posts (frieze: square-cross chain) */
 .q-d-up{
   background-color:#24272b !important;
-  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23c8ccd1' stroke-opacity='.4' stroke-width='2.4'%3E%3Crect x='24' y='24' width='152' height='152'/%3E%3Crect x='44' y='44' width='112' height='112' transform='rotate(45 100 100)'/%3E%3Crect x='60' y='60' width='80' height='80'/%3E%3Crect x='76' y='76' width='48' height='48' transform='rotate(45 100 100)'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28' viewBox='0 0 32 28'%3E%3Cg fill='none' stroke='%23c8ccd1' stroke-opacity='.6' stroke-width='1.6'%3E%3Crect x='6' y='8' width='12' height='12'/%3E%3Crect x='22' y='8' width='12' height='12'/%3E%3Cline x1='12' y1='4' x2='12' y2='24'/%3E%3Cline x1='28' y1='4' x2='28' y2='24'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='28' viewBox='0 0 32 28'%3E%3Cg fill='none' stroke='%23c8ccd1' stroke-opacity='.6' stroke-width='1.6'%3E%3Crect x='6' y='8' width='12' height='12'/%3E%3Crect x='22' y='8' width='12' height='12'/%3E%3Cline x1='12' y1='4' x2='12' y2='24'/%3E%3Cline x1='28' y1='4' x2='28' y2='24'/%3E%3C/g%3E%3C/svg%3E") !important;
   border:1px solid rgba(110,114,120,.45) !important;
 }
-/* 🔴 العقيق — Hadith ribbon (motif: 8-point star) */
+/* 🔴 العقيق — Hadith ribbon (frieze: diamond beads) */
 #hadithRibbon{
   background-color:#2d0a0a !important;
-  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23e8c9a0' stroke-opacity='.45' stroke-width='2.4'%3E%3Ccircle cx='100' cy='100' r='88'/%3E%3Cpolygon points='100,18 118,82 182,100 118,118 100,182 82,118 18,100 82,82'/%3E%3Cpolygon points='100,18 118,82 182,100 118,118 100,182 82,118 18,100 82,82' transform='rotate(22.5 100 100)'/%3E%3C/g%3E%3C/svg%3E") !important;
-  background-size:min(32%, 260px) auto !important;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23e8c9a0' stroke-opacity='.7' stroke-width='1.6'%3E%3Cpolygon points='14,6 22,14 14,22 6,14'/%3E%3Cline x1='0' y1='14' x2='6' y2='14'/%3E%3Cline x1='22' y1='14' x2='28' y2='14'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23e8c9a0' stroke-opacity='.7' stroke-width='1.6'%3E%3Cpolygon points='14,6 22,14 14,22 6,14'/%3E%3Cline x1='0' y1='14' x2='6' y2='14'/%3E%3Cline x1='22' y1='14' x2='28' y2='14'/%3E%3C/g%3E%3C/svg%3E") !important;
   border:1px solid rgba(139,30,30,.45) !important;
 }
-/* 🤍 الدرّ الأبيض — Pending tasks (motif: spiral pinwheel) */
+/* 🤍 الدرّ الأبيض — Pending tasks (frieze: interlocking circles chain) */
 .q-d-pend{
   background-color:#2a2820 !important;
-  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23f5f1e8' stroke-opacity='.35' stroke-width='2.4'%3E%3Ccircle cx='100' cy='100' r='88'/%3E%3Cg transform='translate(100 100)'%3E%3Cg id='sw'%3E%3Cpath d='M0 0 C 20 -30 50 -45 80 -40'/%3E%3C/g%3E%3Cuse href='%23sw' transform='rotate(45)'/%3E%3Cuse href='%23sw' transform='rotate(90)'/%3E%3Cuse href='%23sw' transform='rotate(135)'/%3E%3Cuse href='%23sw' transform='rotate(180)'/%3E%3Cuse href='%23sw' transform='rotate(225)'/%3E%3Cuse href='%23sw' transform='rotate(270)'/%3E%3Cuse href='%23sw' transform='rotate(315)'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") !important;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23f5f1e8' stroke-opacity='.55' stroke-width='1.6'%3E%3Ccircle cx='7' cy='14' r='8'/%3E%3Ccircle cx='21' cy='14' r='8'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23f5f1e8' stroke-opacity='.55' stroke-width='1.6'%3E%3Ccircle cx='7' cy='14' r='8'/%3E%3Ccircle cx='21' cy='14' r='8'/%3E%3C/g%3E%3C/svg%3E") !important;
   border:1px solid rgba(245,241,232,.35) !important;
 }
-/* 🟢 الزمرد — Completed tasks (motif: interlocking circles / flower-of-life) */
+/* 🟢 الزمرد — Completed tasks (frieze: palm-leaf fan) */
 .q-d-done{
   background-color:#164538 !important;
-  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cg fill='none' stroke='%23b8e8d8' stroke-opacity='.4' stroke-width='2.4'%3E%3Ccircle cx='100' cy='100' r='40'/%3E%3Cg transform='translate(100 100)'%3E%3Cg id='c'%3E%3Ccircle cx='0' cy='-40' r='40'/%3E%3C/g%3E%3Cuse href='%23c' transform='rotate(60)'/%3E%3Cuse href='%23c' transform='rotate(120)'/%3E%3Cuse href='%23c' transform='rotate(180)'/%3E%3Cuse href='%23c' transform='rotate(240)'/%3E%3Cuse href='%23c' transform='rotate(300)'/%3E%3C/g%3E%3Ccircle cx='100' cy='100' r='88'/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='28' viewBox='0 0 36 28'%3E%3Cg fill='none' stroke='%23b8e8d8' stroke-opacity='.6' stroke-width='1.6'%3E%3Cpath d='M18 26 L 6 10 M18 26 L 12 8 M18 26 L 18 6 M18 26 L 24 8 M18 26 L 30 10'/%3E%3Cpath d='M4 26 Q 18 2 32 26'/%3E%3C/g%3E%3C/svg%3E"),
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='28' viewBox='0 0 36 28'%3E%3Cg fill='none' stroke='%23b8e8d8' stroke-opacity='.6' stroke-width='1.6'%3E%3Cpath d='M18 2 L 6 18 M18 2 L 12 20 M18 2 L 18 22 M18 2 L 24 20 M18 2 L 30 18'/%3E%3Cpath d='M4 2 Q 18 26 32 2'/%3E%3C/g%3E%3C/svg%3E") !important;
   border:1px solid rgba(62,207,163,.4) !important;
 }
 
