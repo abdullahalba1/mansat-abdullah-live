@@ -1317,9 +1317,10 @@ select option{background:#fff;color:#000}
             <div class="card-title"><i class="fa-solid fa-chart-area"></i>نمو الأداء</div>
             <div class="card-sub" id="qGrowCardSub">قناتي — Views for each episode</div>
           </div>
-          <div class="chart-tabs" role="tablist" style="display:flex;gap:6px">
+          <div class="chart-tabs" role="tablist" style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="tab-pill active" data-chtab="channel" aria-pressed="true"><i class="fa-brands fa-youtube" style="color:#ff4040;margin-left:6px"></i>قناتي</button>
             <button type="button" class="tab-pill" data-chtab="accounts" aria-pressed="false"><i class="fa-solid fa-users" style="color:#c2a267;margin-left:6px"></i>الحسابات</button>
+            <button type="button" class="tab-pill" data-chtab="timeline" aria-pressed="false"><i class="fa-solid fa-chart-line" style="color:#5ee6a8;margin-left:6px"></i>نمو بالوقت</button>
           </div>
         </div>
         <!-- Page 1: My Channel -->
@@ -1333,6 +1334,12 @@ select option{background:#fff;color:#000}
             </div>
           </div>
           <div style="padding:8px 0 0;text-align:left"><button type="button" class="tab-pill" style="padding:4px 10px;font-size:11px" onclick="switchView('channel')">فتح قناتي →</button></div>
+        </div>
+        <!-- Page 3: Timeline (per-account growth over time) -->
+        <div class="chart-page" data-page="timeline" style="display:none">
+          <div id="tlAccChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px"></div>
+          <div class="chart-wrap" style="height:260px"><canvas id="tlChart"></canvas></div>
+          <div id="tlSummary" style="padding:8px 0 0;font-size:12px;color:var(--text-mute);text-align:center"></div>
         </div>
         <!-- Page 2: Accounts -->
         <div class="chart-page" data-page="accounts" style="display:none">
@@ -1359,12 +1366,30 @@ select option{background:#fff;color:#000}
             p.style.display=(p.dataset.page===pick)?'':'none';
           });
           var s=document.getElementById('qGrowCardSub');
-          if(s)s.textContent=pick==='channel'?'قناتي — Views for each episode':'الحسابات — متابعو كل حساب';
+          if(s)s.textContent=pick==='channel'?'قناتي — Views for each episode':(pick==='accounts'?'الحسابات — متابعو كل حساب':'نمو حساب محدّد بمرور الوقت');
           try{if(pick==='accounts'&&typeof window.qAccChart==='function')window.qAccChart();}catch(e){}
           try{if(pick==='channel'&&typeof window.qGrowth==='function')window.qGrowth();}catch(e){}
+          try{if(pick==='timeline'&&typeof window.qTlChart==='function')window.qTlChart();}catch(e){}
         });
       })();
       </script>
+
+      <!-- Top-growing platform (period-based meters) -->
+      <div class="card glass q-d-top" style="margin-bottom:18px">
+        <div class="card-head">
+          <div>
+            <div class="card-title"><i class="fa-solid fa-ranking-star" style="color:#c2a267"></i>الأكثر نمواً</div>
+            <div class="card-sub">مقارنة نمو المنصّات حسب الفترة</div>
+          </div>
+          <div class="qt-chips" style="display:flex;gap:6px" role="tablist">
+            <button type="button" class="cnt-chip on" data-tp="1">آخر تحديث</button>
+            <button type="button" class="cnt-chip" data-tp="7">آخر 7</button>
+            <button type="button" class="cnt-chip" data-tp="30">آخر 30</button>
+            <button type="button" class="cnt-chip" data-tp="all">كل الفترة</button>
+          </div>
+        </div>
+        <div id="qtTopList" style="padding:4px 16px 16px"></div>
+      </div>
 
       <!-- UPCOMING posts (full width) -->
       <div class="card glass q-d-up" style="margin-bottom:18px">
@@ -3898,6 +3923,27 @@ function editYearStart(accId){
     .cap-shine{animation:cap-shine 3s ease-in-out infinite}
   `;document.head.appendChild(st);
 })();
+/* Auto-goal: if the account has no explicit goal, snap to the next milestone */
+window.qAutoGoal=function(a){
+  const g=+a.goal||0;if(g>0)return {v:g,auto:false};
+  const M=[100,500,1000,2500,5000,10000,25000,50000,100000,250000,500000,1000000,2500000,5000000,10000000];
+  const c=+a.count||0;
+  for(let i=0;i<M.length;i++){if(M[i]>c)return {v:M[i],auto:true};}
+  return {v:Math.ceil(c*1.5),auto:true};
+};
+/* Build a short log of the last N changes in a.history[] (undated deltas). */
+window.qAccountLog=function(a,limit){
+  limit=limit||5;
+  const h=Array.isArray(a.history)?a.history:[];
+  if(h.length<2)return [];
+  const out=[];
+  for(let i=h.length-1;i>0&&out.length<limit;i--){
+    const after=+h[i]||0,before=+h[i-1]||0,add=after-before;
+    const pct=before>0?(add/before*100):(after>0?100:0);
+    out.push({add,before,after,pct});
+  }
+  return out;
+};
 window.capsuleCard=function(a,idx,opts){
   opts=opts||{};
   const PLAT={ig:{name:'Instagram',i:'fa-brands fa-instagram',c:'#e1306c'},tt:{name:'TikTok',i:'fa-brands fa-tiktok',c:'#fff'},yt:{name:'YouTube',i:'fa-brands fa-youtube',c:'#ff0000'},sn:{name:'Snapchat',i:'fa-brands fa-snapchat',c:'#fffc00'},tw:{name:'X',i:'fa-brands fa-x-twitter',c:'#fff'},fb:{name:'Facebook',i:'fa-brands fa-facebook-f',c:'#1877f2'},li:{name:'LinkedIn',i:'fa-brands fa-linkedin-in',c:'#0a66c2'},th:{name:'Threads',i:'fa-brands fa-threads',c:'#fff'}};Object.assign(PLAT,qPlatExtra('i'));
@@ -3975,6 +4021,24 @@ window.capsuleCard=function(a,idx,opts){
         <div style="position:absolute;top:0;bottom:0;inset-inline-end:0;width:${Math.max(3,Math.min(100,Math.abs(pct)))}%;background:${up?`linear-gradient(90deg,${p.c}aa,${p.c})`:'linear-gradient(90deg,#ef4444,#f87171)'};border-radius:999px;box-shadow:0 0 12px ${up?p.c:'#ef4444'}66"></div>
       </div>
     </div>
+    ${(function(){
+      const gg=window.qAutoGoal(a);const pctG=Math.max(0,Math.min(100,now/gg.v*100));const rem=Math.max(0,gg.v-now);
+      return `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.12)">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:10.5px;margin-bottom:4px">
+          <span style="color:#fff;opacity:.9;font-weight:600">${gg.auto?'الهدف التلقائي':'الهدف'}: ${fmt(gg.v)}</span>
+          <span style="color:${now>=gg.v?'#5ee6a8':'#fff'};opacity:.95;font-weight:700">${now>=gg.v?'✓ تم الوصول':('باقي '+fmt(rem))}</span>
+        </div>
+        <div style="position:relative;height:6px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden">
+          <div style="position:absolute;top:0;bottom:0;inset-inline-end:0;width:${pctG}%;background:linear-gradient(90deg,#5ee6a8aa,#5ee6a8);border-radius:999px"></div>
+        </div>
+      </div>`;
+    })()}
+    ${(function(){
+      const lg=window.qAccountLog(a,3);if(!lg.length)return '';
+      return `<ul style="list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px dashed rgba(255,255,255,.12);font-size:10.5px;color:#fff;opacity:.9;max-height:70px;overflow:hidden">
+        ${lg.map(l=>`<li style="display:flex;justify-content:space-between;padding:2px 0;font-variant-numeric:tabular-nums"><span style="color:${l.add>=0?'#5ee6a8':'#ef4444'};font-weight:700">${l.add>=0?'+':''}${fmt(l.add)}</span><span style="opacity:.75">${fmt(l.before)} → ${fmt(l.after)}</span><span style="color:${l.pct>=0?'#5ee6a8':'#ef4444'};font-weight:700">${l.pct>=0?'+':''}${l.pct.toFixed(1)}%</span></li>`).join('')}
+      </ul>`;
+    })()}
   `+closeTag;
 };
 function renderYearGrowth(){
@@ -6061,7 +6125,7 @@ select option,.add-form select option{background:#141414;color:#ffffff}
    Only what is shown changes; saved data is never touched. */
 (function(){
 var AR=/[\u0600-\u06FF]/;
-var D={"القادم القريب":"Upcoming","العدّاد":"Counter","العداد":"Counter","مقسم إلى قسمين: «قناتي» و«الحسابات»":"Split in two: My Channel and Accounts","قناتي — Views for each episode":"My Channel — Views for each episode","الحسابات — متابعو كل حساب":"Accounts — Followers per account","قناتي":"My channel","الحسابات":"Accounts","متابعو كل حساب":"Followers per account","فتح قناتي →":"Open channel →","فتح الحسابات →":"Open accounts →","المتابعون":"Followers","النمو الصافي":"Net growth","يتحدّث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","يتحدث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","مرتبط بقسم «المهام» — اضغط على البند للانتقال إليه وتغيير حالته":"Linked to Tasks — click a row to jump to it and change its status","مرتبط بقسم «المهام»":"Linked to Tasks","النطاق الزمني":"Period","الشهر":"Month","السنة":"Year","يوم":"Day","شهر":"Month","سنة":"Year","قناتي":"My channel","المهمات":"Tasks","الكل":"All","مهمات":"tasks","حلقات":"episodes","سنة":"Year","لا يوجد قادم":"Nothing upcoming","سيظهر هنا ما تضيفه في «جدولة المنشورات» والمهام القادمة من قسم «المهام».":"Scheduled posts and upcoming tasks from the Tasks section will appear here.","مهمّة":"Task","الذهاب للمهمّة لتغيير حالتها":"Go to the task to change its status","الذهاب للمهمّة المرتبطة لتغيير حالتها":"Go to the linked task to change its status","اذهب إلى هذه المهمّة في قسم المهام لتغيير حالتها":"Go to this task in the Tasks section to change its status","تبديل الحساب":"Switch account","نسخة احتياطية (تصدير)":"Backup (export)","استيراد نسخة":"Import backup","تثبيت كبرنامج":"Install as app","تثبيت البرنامج":"Install the app","تم التثبيت":"Installed",
+var D={"القادم القريب":"Upcoming","العدّاد":"Counter","العداد":"Counter","مقسم إلى قسمين: «قناتي» و«الحسابات»":"Split in two: My Channel and Accounts","قناتي — Views for each episode":"My Channel — Views for each episode","الحسابات — متابعو كل حساب":"Accounts — Followers per account","نمو بالوقت":"Over time","نمو حساب محدّد بمرور الوقت":"Selected account's growth over time","الأكثر نمواً":"Top growing","مقارنة نمو المنصّات حسب الفترة":"Platform growth comparison by period","آخر تحديث":"Last update","آخر 7":"Last 7","آخر 30":"Last 30","كل الفترة":"All time","🏆 الأكثر نموّاً":"🏆 Top growing","لا توجد تحديثات مسجّلة في هذه الفترة بعد":"No updates recorded in this period yet","لا توجد حسابات بعد":"No accounts yet","الهدف التلقائي":"Auto goal","الهدف":"Goal","باقي":"Left","✓ تم الوصول":"✓ Reached","نقطة":"points","قناتي":"My channel","الحسابات":"Accounts","متابعو كل حساب":"Followers per account","فتح قناتي →":"Open channel →","فتح الحسابات →":"Open accounts →","المتابعون":"Followers","النمو الصافي":"Net growth","يتحدّث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","يتحدث تلقائياً — اختر النطاق والمحتوى يدوياً":"Updates automatically — pick the period and content manually","مرتبط بقسم «المهام» — اضغط على البند للانتقال إليه وتغيير حالته":"Linked to Tasks — click a row to jump to it and change its status","مرتبط بقسم «المهام»":"Linked to Tasks","النطاق الزمني":"Period","الشهر":"Month","السنة":"Year","يوم":"Day","شهر":"Month","سنة":"Year","قناتي":"My channel","المهمات":"Tasks","الكل":"All","مهمات":"tasks","حلقات":"episodes","سنة":"Year","لا يوجد قادم":"Nothing upcoming","سيظهر هنا ما تضيفه في «جدولة المنشورات» والمهام القادمة من قسم «المهام».":"Scheduled posts and upcoming tasks from the Tasks section will appear here.","مهمّة":"Task","الذهاب للمهمّة لتغيير حالتها":"Go to the task to change its status","الذهاب للمهمّة المرتبطة لتغيير حالتها":"Go to the linked task to change its status","اذهب إلى هذه المهمّة في قسم المهام لتغيير حالتها":"Go to this task in the Tasks section to change its status","تبديل الحساب":"Switch account","نسخة احتياطية (تصدير)":"Backup (export)","استيراد نسخة":"Import backup","تثبيت كبرنامج":"Install as app","تثبيت البرنامج":"Install the app","تم التثبيت":"Installed",
 "لوحة التحكم":"Dashboard","الحسابات":"Accounts","متابعة قناتي":"My Channel","تخطيط الأفكار":"Idea Planning","حلقات البودكاست":"Podcast Episodes","جدولة المنشورات":"Post Scheduling","المهام":"Tasks","التحليلات":"Analytics","الإعدادات":"Settings","الجمهور":"Audience","المحتوى":"Content","الملف الشخصي":"Profile",
 "منصة عبدالله":"Abdullah Platform","منصة عبدالله التقنية — إدارة صناع المحتوى":"Abdullah Platform — Creator Management","عبدالله البحارنة":"Abdullah Al-Baharnah","مرحباً عبدالله 👋":"Welcome, Abdullah","مرحباً عبدالله":"Welcome, Abdullah",
 "ابحث عن منشور، مشروع، مهمة، أو حساب…":"Search posts, projects, tasks or accounts…","ابحث في كل شيء":"Search everything","فكرة سريعة":"Quick idea","فكرة جديدة":"New idea","تحديث":"Update","تحديث المنصة":"Update platform","فتح البرنامج":"Open the app",
@@ -7611,6 +7675,108 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   (function(){var oSet=localStorage.setItem.bind(localStorage);var prev=localStorage.setItem;localStorage.setItem=function(k,v){var r=oSet(k,v);if(k==='atyaf_accounts')setTimeout(draw,0);return r;};})();
   window.addEventListener('storage',function(e){if(e.key==='atyaf_accounts')draw();});
 })();
+
+/* ==== Timeline chart: per-account history line ==== */
+(function(){
+  var PLATC={ig:'#e1306c',tt:'#ffffff',yt:'#ff0000',sn:'#fffc00',fb:'#1877f2',tw:'#ffffff',li:'#0a66c2',th:'#ffffff'};
+  var PLATN={ig:'Instagram',tt:'TikTok',yt:'YouTube',sn:'Snapchat',fb:'Facebook',tw:'X',li:'LinkedIn',th:'Threads'};
+  var pickedId=null,chart=null;
+  function build(){
+    try{
+      var el=document.getElementById('tlChart');if(!el||typeof Chart==='undefined')return;
+      chart=new Chart(el.getContext('2d'),{
+        type:'line',
+        data:{labels:[],datasets:[{label:'',data:[],borderColor:'#5ee6a8',backgroundColor:'rgba(94,230,168,.15)',fill:true,tension:.35,pointRadius:4,pointHoverRadius:6,borderWidth:2}]},
+        options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(20,20,20,.95)',borderColor:'rgba(255,255,255,.2)',borderWidth:1,padding:10,cornerRadius:10,displayColors:false}},
+          scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.04)',drawBorder:false},ticks:{font:{size:10},callback:function(v){return Number(v).toLocaleString('en-US');}}}}
+        }
+      });
+    }catch(e){}
+  }
+  function draw(){
+    var list=[];try{list=(typeof accounts!=='undefined'&&Array.isArray(accounts))?accounts:JSON.parse(localStorage.getItem('atyaf_accounts')||'[]');}catch(e){}
+    var chips=document.getElementById('tlAccChips');
+    if(!list.length){if(chips)chips.innerHTML='<div style="color:var(--text-mute);font-size:12px;padding:10px">لا توجد حسابات بعد</div>';return;}
+    if(!pickedId||!list.find(function(a){return a.id===pickedId;}))pickedId=list[0].id;
+    if(chips){chips.innerHTML=list.map(function(a){var on=a.id===pickedId;var c=PLATC[a.plat]||'#c2a267';return '<button type="button" class="tab-pill'+(on?' active':'')+'" data-tlid="'+a.id+'" style="padding:4px 10px;font-size:11px;'+(on?'border-color:'+c+';box-shadow:0 0 8px '+c+'66':'')+'"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:'+c+';margin-left:4px"></i>@'+(a.handle||'')+'</button>';}).join('');}
+    if(!chart)build();if(!chart)return;
+    var a=list.find(function(x){return x.id===pickedId;});
+    var h=Array.isArray(a.history)?a.history.slice():[];
+    if(!h.length)h=[+a.prev||0,+a.count||0];
+    else if(h[h.length-1]!==(+a.count||0))h.push(+a.count||0);
+    var labels=h.map(function(_,i){return '#'+(i+1);});
+    var c=PLATC[a.plat]||'#c2a267';
+    chart.data.labels=labels;chart.data.datasets[0].data=h;
+    chart.data.datasets[0].borderColor=c;chart.data.datasets[0].backgroundColor=c+'22';
+    chart.data.datasets[0].pointBackgroundColor=c;
+    chart.data.datasets[0].label=(PLATN[a.plat]||a.plat)+' @'+(a.handle||'');
+    chart.update();
+    var sum=document.getElementById('tlSummary');
+    if(sum){var first=h[0]||0,last=h[h.length-1]||0,diff=last-first,pct=first>0?(diff/first*100):(last>0?100:0);
+      sum.textContent=(PLATN[a.plat]||a.plat)+' @'+(a.handle||'')+' · '+h.length+' نقطة · من '+Number(first).toLocaleString('en-US')+' إلى '+Number(last).toLocaleString('en-US')+' · '+(pct>=0?'+':'')+pct.toFixed(1)+'%';
+    }
+  }
+  window.qTlChart=draw;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-tlid]');
+    if(!b)return;pickedId=+b.dataset.tlid;draw();
+  });
+  setTimeout(draw,450);
+  (function(){var oSet=localStorage.setItem.bind(localStorage);localStorage.setItem=function(k,v){var r=oSet(k,v);if(k==='atyaf_accounts')setTimeout(draw,0);return r;};})();
+  window.addEventListener('storage',function(e){if(e.key==='atyaf_accounts')draw();});
+})();
+
+/* ==== Dashboard: "الأكثر نموّاً" — per-platform growth ranking with period tabs ==== */
+(function(){
+  var PLATN={ig:'Instagram',tt:'TikTok',yt:'YouTube',sn:'Snapchat',fb:'Facebook',tw:'X',li:'LinkedIn',th:'Threads'};
+  var PLATC={ig:'#e1306c',tt:'#ffffff',yt:'#ff0000',sn:'#fffc00',fb:'#1877f2',tw:'#ffffff',li:'#0a66c2',th:'#ffffff'};
+  var per='1';
+  function fmt(n){return Number(n).toLocaleString('en-US');}
+  function growthForAccount(a,win){
+    var h=Array.isArray(a.history)?a.history:[];
+    if(!h.length){var d=(+a.count||0)-(+a.prev||0);return {add:d,base:+a.prev||0};}
+    if(win==='all'){var first=+h[0]||0,last=+h[h.length-1]||(+a.count||first);return {add:last-first,base:first};}
+    var n=parseInt(win,10);if(!n||n<1)n=1;
+    var startIdx=Math.max(0,h.length-1-n);
+    var before=+h[startIdx]||0,after=+h[h.length-1]||(+a.count||before);
+    return {add:after-before,base:before};
+  }
+  function draw(){
+    var el=document.getElementById('qtTopList');if(!el)return;
+    var list=[];try{list=(typeof accounts!=='undefined'&&Array.isArray(accounts))?accounts:JSON.parse(localStorage.getItem('atyaf_accounts')||'[]');}catch(e){}
+    var groups={};
+    (list||[]).forEach(function(a){
+      var g=growthForAccount(a,per);
+      var k=a.plat;if(!groups[k])groups[k]={add:0,base:0,any:false};
+      groups[k].add+=g.add;groups[k].base+=g.base;if(g.add!==0||g.base!==0)groups[k].any=true;
+    });
+    var rows=Object.keys(groups).map(function(k){var g=groups[k];var pct=g.base>0?(g.add/g.base*100):(g.add>0?100:0);return {k:k,add:g.add,base:g.base,pct:pct,any:g.any};});
+    rows.sort(function(a,b){if(a.any!==b.any)return a.any?-1:1;return b.pct-a.pct;});
+    var mx=0.0001,hasAny=false;rows.forEach(function(r){if(r.any){hasAny=true;if(Math.abs(r.pct)>mx)mx=Math.abs(r.pct);}});
+    document.querySelectorAll('.qt-chips [data-tp]').forEach(function(b){b.classList.toggle('on',b.dataset.tp===per);});
+    if(!rows.length){el.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-mute);font-size:13px">لا توجد حسابات بعد</div>';return;}
+    el.innerHTML=(hasAny?'':'<div style="font-size:11px;color:var(--text-mute);margin:6px 0 10px">لا توجد تحديثات مسجّلة في هذه الفترة بعد</div>')+
+      rows.map(function(r,i){
+        var w=r.any&&r.pct>0?Math.max(4,r.pct/mx*100):(r.any&&r.pct<0?Math.max(4,Math.abs(r.pct)/mx*100):0);
+        var c=PLATC[r.k]||'#c2a267';var up=r.pct>=0;
+        var topBadge=(i===0&&r.any&&r.pct>0)?' <span style="background:#c2a267;color:#0a0a0a;border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;margin-right:6px">🏆 الأكثر نموّاً</span>':'';
+        var pctTxt=r.any?((r.pct>=0?'+':'')+r.pct.toFixed(1)+'% ('+(r.add>=0?'+':'')+fmt(r.add)+')'):'—';
+        return '<div style="display:grid;grid-template-columns:120px 1fr 160px;gap:10px;align-items:center;padding:8px 0;font-size:13px;font-weight:700;border-bottom:1px dashed rgba(255,255,255,.06)">'+
+          '<div style="color:#fff;display:flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:50%;background:'+c+';display:inline-block;box-shadow:0 0 8px '+c+'88"></i>'+(PLATN[r.k]||r.k)+topBadge+'</div>'+
+          '<div style="position:relative;height:10px;background:rgba(255,255,255,.05);border-radius:999px;overflow:hidden"><div style="position:absolute;top:0;bottom:0;inset-inline-end:0;width:'+w+'%;background:linear-gradient(90deg,'+c+'aa,'+c+');border-radius:999px"></div></div>'+
+          '<div style="text-align:left;color:'+(up?'#5ee6a8':'#ef4444')+';font-variant-numeric:tabular-nums;font-size:12px">'+pctTxt+'</div>'+
+        '</div>';
+      }).join('');
+  }
+  window.qTopGrowth=draw;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('.qt-chips [data-tp]');
+    if(!b)return;per=b.dataset.tp;draw();
+  });
+  setTimeout(draw,400);
+  (function(){var oSet=localStorage.setItem.bind(localStorage);localStorage.setItem=function(k,v){var r=oSet(k,v);if(k==='atyaf_accounts')setTimeout(draw,0);return r;};})();
+  window.addEventListener('storage',function(e){if(e.key==='atyaf_accounts')draw();});
+})();
 </script>
 <style id="q-dash-layout">
 /* Dashboard only: one 12-column grid, order: alerts, date, hadith, total + chart, accounts, posts, pending + done */
@@ -7635,6 +7801,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #view-dashboard #dashAccounts .q-d-cards>*{order:6;grid-column:span 4;min-width:0!important;box-sizing:border-box}
 #dashAccounts .q-d-cards>* svg{height:160px!important;width:80px!important}
 #view-dashboard>.q-d-up{order:7}
+#view-dashboard>.q-d-top{order:6}
 #view-dashboard>.grid-main{order:8;grid-template-columns:repeat(2,minmax(0,1fr))}
 /* reminders side by side */
 #dashAlerts:not([style*="none"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
