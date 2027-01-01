@@ -7517,7 +7517,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     var url=URL.createObjectURL(blob);
     var a=document.createElement('a');
     var ts=new Date().toISOString().slice(0,10);
-    a.href=url;a.download='atyaf-backup-'+ts+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+    a.href=url;a.download='mansat-backup-'+ts+'.json';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
     try{localStorage.setItem('atyaf_last_backup',new Date().toISOString());}catch(e){}
     qShowUndo('✓ تمّ تصدير النسخة الاحتياطية',null);
     qUpdateBackupUI();
