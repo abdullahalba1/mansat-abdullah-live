@@ -106,6 +106,7 @@ function triggerInstall(){
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Rakkas&family=Monoton&display=swap" rel="stylesheet">
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <style>
 @font-face{
   font-family:'Thmanyah Serif Text';
@@ -1408,6 +1409,7 @@ select option{background:#fff;color:#000}
               <button type="button" class="cnt-chip" data-yt="peaks">قمم السنة</button>
               <button type="button" class="cnt-chip" data-yt="heroes">أبطال السنة</button>
             </div>
+            <button type="button" id="yirDownloadBtn" class="cnt-chip" title="تحميل كصورة" style="display:flex;align-items:center;gap:5px"><i class="fa-solid fa-download"></i> تحميل كصورة</button>
           </div>
         </div>
         <div id="qyrBody" style="padding:4px 16px 18px"></div>
@@ -8031,5 +8033,223 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #view-dashboard .grid-main .card{min-width:0}
 }
 </style>
+
+<!-- ═══ YIR Export Modal + Render Container ═══ -->
+<style>
+@font-face{font-family:'ThmanyahYIR';src:url('fonts/thmanyah-sans-bold.otf') format('opentype');font-weight:400 900;font-display:block}
+#yirModal{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(6px);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px}
+#yirModal.on{display:flex}
+#yirModal .box{background:#0f1116;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#yirModal h3{color:#fff;font-size:17px;font-weight:800;margin:0 0 4px}
+#yirModal .sub{color:rgba(255,255,255,.55);font-size:12.5px;margin-bottom:16px}
+#yirModal .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+#yirModal .opt{background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:16px 10px;text-align:center;cursor:pointer;color:#fff;font:inherit;transition:all .2s}
+#yirModal .opt:hover{border-color:#c2a267;background:linear-gradient(135deg,rgba(194,162,103,.15),rgba(194,162,103,.04))}
+#yirModal .opt i{font-size:22px;color:#c2a267;margin-bottom:6px;display:block}
+#yirModal .opt .nm{font-size:13px;font-weight:700;margin-bottom:2px}
+#yirModal .opt .dim{font-size:10.5px;color:rgba(255,255,255,.5)}
+#yirModal .close{background:transparent;border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.7);border-radius:10px;padding:8px 14px;font:inherit;font-size:12px;width:100%;cursor:pointer}
+#yirModal .close:hover{background:rgba(255,255,255,.05)}
+#yirBusy{position:absolute;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;border-radius:16px;color:#fff;font-size:13px;z-index:2}
+#yirBusy.on{display:flex}
+#yirBusy .sp{width:26px;height:26px;border:3px solid rgba(194,162,103,.2);border-top-color:#c2a267;border-radius:50%;animation:yirSpin 0.8s linear infinite;margin-left:10px}
+@keyframes yirSpin{to{transform:rotate(360deg)}}
+
+/* Off-screen render container */
+#yirRender{position:fixed;left:-9999px;top:0;z-index:-1;pointer-events:none}
+.yir-tpl{font-family:'ThmanyahYIR','Inter',sans-serif;color:#e8e8e8;background:linear-gradient(160deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.02) 40%,transparent 70%),linear-gradient(135deg,#0d2d4f 0%,#174a82 55%,#0d2d4f 100%);background-color:#0d2d4f;position:relative;overflow:hidden}
+.yir-tpl *{font-family:'ThmanyahYIR','Inter',sans-serif !important;box-sizing:border-box}
+.yir-tpl .bg-logo{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:url('brand-mark.png') center/contain no-repeat;opacity:.55;z-index:0;pointer-events:none;filter:brightness(0) invert(.72) drop-shadow(8px 10px 10px rgba(0,0,0,.55)) drop-shadow(3px 5px 4px rgba(0,0,0,.4))}
+.yir-tpl .pd{padding:5%;height:100%;display:flex;flex-direction:column;position:relative;z-index:1}
+.yir-tpl .lg{background:url('brand-mark.png') center/contain no-repeat;margin:0 auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.yir-tpl .lgt{font-weight:700;text-align:center;opacity:.92}
+.yir-tpl .hero{border-radius:14px;text-align:center;display:flex;flex-direction:column;background:linear-gradient(135deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.2) 50%,rgba(0,0,0,.12) 100%);border:2px solid rgba(255,255,255,.55);box-shadow:0 16px 48px rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.3)}
+.yir-tpl .hero .yr{font-weight:700;letter-spacing:5px;color:#e8e8e8;opacity:.9}
+.yir-tpl .hero .ht{font-weight:600;opacity:.85}
+.yir-tpl .hero .hn{font-weight:800;line-height:.95;letter-spacing:-3px;font-variant-numeric:tabular-nums;color:#e8e8e8}
+.yir-tpl .hero .hm{opacity:.78;font-weight:500}
+.yir-tpl .hero .hm b{font-weight:700;color:#e8e8e8}
+.yir-tpl .grd{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1}
+.yir-tpl .cd{border-radius:12px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(135deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.2) 55%,rgba(0,0,0,.12) 100%);border:2px solid rgba(255,255,255,.55);box-shadow:0 12px 36px rgba(0,0,0,.35),inset 0 3px 0 rgba(255,255,255,.1),inset 0 -2px 0 rgba(0,0,0,.25)}
+.yir-tpl .cd .pn{font-weight:700;opacity:.9;display:flex;align-items:center;justify-content:center;gap:6px;color:#e8e8e8}
+.yir-tpl .cd .nm{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1.5px;line-height:1;color:#e8e8e8}
+.yir-tpl .cd .sub{line-height:1.3;opacity:.78;color:#e8e8e8}
+.yir-tpl .cd .sub b{color:#e8e8e8;font-weight:700}
+.yir-tpl .tb{display:flex;align-items:center;justify-content:center;border-top:1px solid rgba(194,162,103,.45);text-align:center;color:#e8e8e8}
+.yir-tpl .tb .tt{font-weight:800;letter-spacing:-0.5px;color:#e8e8e8}
+.yir-tpl .tb .ts{opacity:.6;font-weight:500}
+
+/* Story 1080×1920 */
+.yir-story{width:1080px;height:1920px}
+.yir-story .bg-logo{width:980px;height:980px}
+.yir-story .pd{gap:50px}
+.yir-story .lg{width:200px;height:200px}
+.yir-story .lgt{font-size:30px;letter-spacing:6px;margin-top:10px;margin-bottom:8px}
+.yir-story .hero{padding:60px 40px;gap:14px}
+.yir-story .hero .yr{font-size:26px}
+.yir-story .hero .ht{font-size:34px}
+.yir-story .hero .hn{font-size:190px;margin:8px 0}
+.yir-story .hero .hm{font-size:28px}
+.yir-story .cd{padding:40px 30px;gap:10px}
+.yir-story .cd .pn{font-size:30px}
+.yir-story .cd .nm{font-size:88px;margin-top:8px}
+.yir-story .cd .sub{font-size:22px;margin-top:8px}
+.yir-story .tb{padding-top:30px;margin-top:30px;gap:18px}
+.yir-story .tb .tt{font-size:40px}
+.yir-story .tb .ts{font-size:22px;margin-top:2px}
+
+/* Post 1080×1440 */
+.yir-post{width:1080px;height:1440px}
+.yir-post .bg-logo{width:800px;height:800px}
+.yir-post .pd{gap:35px}
+.yir-post .lg{width:160px;height:160px}
+.yir-post .lgt{font-size:24px;letter-spacing:5px;margin-top:8px}
+.yir-post .hero{padding:44px 32px;gap:10px}
+.yir-post .hero .yr{font-size:22px}
+.yir-post .hero .ht{font-size:28px}
+.yir-post .hero .hn{font-size:150px;margin:6px 0}
+.yir-post .hero .hm{font-size:24px}
+.yir-post .cd{padding:28px 22px;gap:8px}
+.yir-post .cd .pn{font-size:24px}
+.yir-post .cd .nm{font-size:70px;margin-top:6px}
+.yir-post .cd .sub{font-size:18px;margin-top:6px}
+.yir-post .tb{padding-top:22px;margin-top:22px;gap:14px}
+.yir-post .tb .tt{font-size:32px}
+.yir-post .tb .ts{font-size:18px;margin-top:2px}
+</style>
+
+<div id="yirModal">
+  <div class="box" style="position:relative">
+    <h3>تحميل حصيلة السنة كصورة</h3>
+    <div class="sub">اختر حجم الصورة المناسب للنشر:</div>
+    <div class="opts">
+      <button type="button" class="opt" data-size="story"><i class="fa-solid fa-mobile-screen"></i><div class="nm">Story</div><div class="dim">1080 × 1920</div></button>
+      <button type="button" class="opt" data-size="post"><i class="fa-solid fa-image"></i><div class="nm">Post</div><div class="dim">1080 × 1440</div></button>
+    </div>
+    <button type="button" class="close">إلغاء</button>
+    <div id="yirBusy"><div class="sp"></div>جاري إنشاء الصورة…</div>
+  </div>
+</div>
+
+<div id="yirRender"></div>
+
+<script>
+(function(){
+  var YIR_PLATN={ig:'Instagram',tt:'TikTok',yt:'YouTube',sn:'Snapchat',fb:'Facebook',tw:'X',li:'LinkedIn',th:'Threads'};
+  var YIR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function yirFmt(n){try{return (+n||0).toLocaleString('en-US');}catch(e){return String(n||0);}}
+  function yirYearNow(){var s=document.getElementById('qyrYear');return s&&+s.value?+s.value:new Date().getFullYear();}
+  function yirCompute(year){
+    var acc=[],tk=[],vid=[];
+    try{acc=JSON.parse(localStorage.getItem('atyaf_accounts')||'[]');}catch(e){}
+    try{tk=JSON.parse(localStorage.getItem('atyaf_tasks')||'[]');}catch(e){}
+    try{vid=JSON.parse(localStorage.getItem('atyaf_videos')||'[]');}catch(e){}
+
+    var totalNow=0,totalGain=0,platStats={};
+    acc.forEach(function(a){
+      var h=Array.isArray(a.history)?a.history:[];
+      var gain,end;
+      if(!h.length){gain=(+a.count||0)-(+a.prev||0);end=+a.count||0;}
+      else{var f=+h[0]||0,l=+h[h.length-1]||(+a.count||f);gain=l-f;end=l;}
+      totalNow+=end;totalGain+=gain;
+      var s=platStats[a.plat]=platStats[a.plat]||{gain:0,base:0};
+      s.gain+=gain;s.base+=(end-gain);
+    });
+    var topPlat='—',topPct=0;
+    Object.keys(platStats).forEach(function(k){
+      var p=platStats[k];var pct=p.base>0?(p.gain/p.base*100):(p.gain>0?100:0);
+      if(pct>topPct){topPct=pct;topPlat=YIR_PLATN[k]||k;}
+    });
+
+    var doneTotal=0,months=new Array(12).fill(0);
+    tk.forEach(function(t){
+      if(!t||t.status!=='done')return;
+      var day=t.completedDay||t.day;if(!day)return;
+      var dt=new Date(day);if(isNaN(dt))return;
+      if(dt.getFullYear()!==year)return;
+      doneTotal++;months[dt.getMonth()]++;
+    });
+    var topMonthIdx=-1,topMonthCount=0;
+    months.forEach(function(c,i){if(c>topMonthCount){topMonthCount=c;topMonthIdx=i;}});
+    var topMonth=topMonthIdx>=0?YIR_MONTHS[topMonthIdx]:'—';
+
+    var pubVid=vid.filter(function(v){return v&&v.status!=='draft';});
+    var longCnt=pubVid.filter(function(v){return v.type!=='short';}).length;
+    var shortCnt=pubVid.filter(function(v){return v.type==='short';}).length;
+    var epsTotal=longCnt+shortCnt;
+
+    return {year:year,totalNow:totalNow,totalGain:totalGain,platCount:Object.keys(platStats).length,
+      tasks:doneTotal,epsTotal:epsTotal,epsLong:longCnt,epsShort:shortCnt,
+      topPlat:topPlat,topMonth:topMonth,topMonthCount:topMonthCount};
+  }
+
+  function yirBuildHTML(d,size){
+    var cls=size==='story'?'yir-story':'yir-post';
+    return '<div class="yir-tpl '+cls+'">'+
+      '<div class="bg-logo"></div>'+
+      '<div class="pd">'+
+        '<div><div class="lg"></div><div class="lgt">منصّة عبدالله</div></div>'+
+        '<div class="hero">'+
+          '<div class="yr">عام '+d.year+'</div>'+
+          '<div class="ht">إجمالي المتابعين لكل المنصّات</div>'+
+          '<div class="hn">'+yirFmt(d.totalNow)+'</div>'+
+          '<div class="hm">'+d.platCount+' منصّات · <b>'+(d.totalGain>=0?'+':'')+yirFmt(d.totalGain)+' هذه السنة</b></div>'+
+        '</div>'+
+        '<div class="grd">'+
+          '<div class="cd"><div class="pn">✅ المهام المنجزة</div><div class="nm">'+d.tasks+'</div><div class="sub">مهمّة خلال السنة</div></div>'+
+          '<div class="cd"><div class="pn">🎬 الحلقات المنشورة</div><div class="nm">'+d.epsTotal+'</div><div class="sub"><b>'+d.epsLong+'</b> طويلة · <b>'+d.epsShort+'</b> شورت</div></div>'+
+          '<div class="cd"><div class="pn">📈 الأكثر نمواً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topPlat+'</div><div class="sub">خلال '+d.year+'</div></div>'+
+          '<div class="cd"><div class="pn">📅 أكثر شهر نشاطاً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topMonth+'</div><div class="sub">'+d.topMonthCount+' مهمّة منجزة</div></div>'+
+        '</div>'+
+        '<div class="tb"><div>🏆<div class="tt" style="display:inline-block;margin-right:8px">حصيلة السنة</div><div class="ts">أبرز إنجازات '+d.year+'</div></div></div>'+
+      '</div>'+
+    '</div>';
+  }
+
+  function yirWaitFonts(){return document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();}
+  function yirWaitImg(el){
+    var imgs=[]; // bg-image url()s are resolved by the browser when the element mounts; give a brief tick.
+    return new Promise(function(r){setTimeout(r,250);});
+  }
+
+  function yirExport(size){
+    var busy=document.getElementById('yirBusy');busy&&busy.classList.add('on');
+    var year=yirYearNow();
+    var d=yirCompute(year);
+    var host=document.getElementById('yirRender');
+    host.innerHTML=yirBuildHTML(d,size);
+    var node=host.firstElementChild;
+    yirWaitFonts().then(function(){return yirWaitImg(node);}).then(function(){
+      if(typeof html2canvas==='undefined'){alert('مكتبة html2canvas لم تُحمّل بعد — جرّب مرة ثانية بعد لحظات.');busy&&busy.classList.remove('on');return;}
+      return html2canvas(node,{backgroundColor:'#0d2d4f',scale:1,useCORS:true,allowTaint:true,logging:false,width:node.offsetWidth,height:node.offsetHeight}).then(function(canvas){
+        canvas.toBlob(function(blob){
+          var url=URL.createObjectURL(blob);
+          var a=document.createElement('a');a.href=url;
+          a.download='hasilat-'+year+'-'+size+'.png';
+          document.body.appendChild(a);a.click();document.body.removeChild(a);
+          setTimeout(function(){URL.revokeObjectURL(url);},2000);
+          host.innerHTML='';
+          busy&&busy.classList.remove('on');
+          var m=document.getElementById('yirModal');m&&m.classList.remove('on');
+        },'image/png');
+      });
+    }).catch(function(e){
+      console.error('[YIR export]',e);
+      alert('تعذّر إنشاء الصورة: '+(e&&e.message||e));
+      host.innerHTML='';busy&&busy.classList.remove('on');
+    });
+  }
+
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest&&e.target.closest('#yirDownloadBtn');
+    if(btn){e.preventDefault();var m=document.getElementById('yirModal');m&&m.classList.add('on');return;}
+    var opt=e.target.closest&&e.target.closest('#yirModal .opt');
+    if(opt){yirExport(opt.dataset.size);return;}
+    var cls=e.target.closest&&e.target.closest('#yirModal .close');
+    if(cls){var m2=document.getElementById('yirModal');m2&&m2.classList.remove('on');return;}
+    if(e.target&&e.target.id==='yirModal'){e.target.classList.remove('on');return;}
+  });
+})();
+</script>
 </body>
 </html>
