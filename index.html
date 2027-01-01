@@ -7815,7 +7815,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* ==== Dashboard: "حصيلة السنة" — 3 tabs: Numbers, Peaks, Heroes ==== */
 (function(){
   var PLATN={ig:'Instagram',tt:'TikTok',yt:'YouTube',sn:'Snapchat',fb:'Facebook',tw:'X',li:'LinkedIn',th:'Threads'};
-  var PLATC={ig:'#e1306c',tt:'#ffffff',yt:'#ff0000',sn:'#fffc00',fb:'#1877f2',tw:'#ffffff',li:'#0a66c2',th:'#ffffff'};
+  var PLATC={ig:'#e1306c',tt:'#000000',yt:'#ff0000',sn:'#fffc00',fb:'#1877f2',tw:'#000000',li:'#0a66c2',th:'#000000'};
   var MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
   var activeTab='nums',activeYear=new Date().getFullYear(),platFilter='all';
   var fmt=function(n){return Number(n||0).toLocaleString('en-US');};
@@ -8009,10 +8009,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* dark text inside YIR pearl card for readability */
 .q-d-year{--text-mute:#333;--text-dim:#222;color:#111}
 .q-d-year *{color:#111 !important}
-.q-d-year [style*="#5ee6a8"]{color:#065f46 !important}
-.q-d-year [style*="#c2a267"]{color:#5a3a0a !important}
-.q-d-year [style*="#6ea8ff"]{color:#1e40af !important}
-.q-d-year [style*="#ef4444"]{color:#991b1b !important}
 .q-d-year .cnt-chip.on{color:#fff !important;background:#8a6a2a !important}
 .q-d-year select,.q-d-year select option{color:#fff !important;background:#0a0a0a !important}
 #view-dashboard>.grid-main{order:8;grid-template-columns:repeat(2,minmax(0,1fr))}
