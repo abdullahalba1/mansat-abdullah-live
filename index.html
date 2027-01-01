@@ -8191,17 +8191,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         '<div><div class="lg"></div><div class="lgt">منصّة عبدالله</div></div>'+
         '<div class="hero">'+
           '<div class="yr">عام '+d.year+'</div>'+
-          '<div class="ht">إجمالي المتابعين لكل المنصّات</div>'+
+          '<div class="ht">إجماليّ المتابعين في جميع المنصّات</div>'+
           '<div class="hn">'+yirFmt(d.totalNow)+'</div>'+
-          '<div class="hm">'+d.platCount+' منصّات · <b>'+(d.totalGain>=0?'+':'')+yirFmt(d.totalGain)+' هذه السنة</b></div>'+
+          '<div class="hm">'+d.platCount+' منصّات · <b>'+(d.totalGain>=0?'+':'')+yirFmt(d.totalGain)+' خلال هذه السنة</b></div>'+
         '</div>'+
         '<div class="grd">'+
-          '<div class="cd"><div class="pn">✅ المهام المنجزة</div><div class="nm">'+d.tasks+'</div><div class="sub">مهمّة خلال السنة</div></div>'+
-          '<div class="cd"><div class="pn">🎬 الحلقات المنشورة</div><div class="nm">'+d.epsTotal+'</div><div class="sub"><b>'+d.epsLong+'</b> طويلة · <b>'+d.epsShort+'</b> شورت</div></div>'+
-          '<div class="cd"><div class="pn">📈 الأكثر نمواً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topPlat+'</div><div class="sub">خلال '+d.year+'</div></div>'+
-          '<div class="cd"><div class="pn">📅 أكثر شهر نشاطاً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topMonth+'</div><div class="sub">'+d.topMonthCount+' مهمّة منجزة</div></div>'+
+          '<div class="cd"><div class="pn">✅ المهامّ المُنجزة</div><div class="nm">'+d.tasks+'</div><div class="sub">مهمّة خلال السنة</div></div>'+
+          '<div class="cd"><div class="pn">🎬 الحلقات المنشورة</div><div class="nm">'+d.epsTotal+'</div><div class="sub"><b>'+d.epsLong+'</b> طويلة · <b>'+d.epsShort+'</b> قصيرة</div></div>'+
+          '<div class="cd"><div class="pn">📈 المنصّة الأكثر نموّاً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topPlat+'</div><div class="sub">خلال عام '+d.year+'</div></div>'+
+          '<div class="cd"><div class="pn">📅 أكثر الشهور نشاطاً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topMonth+'</div><div class="sub">'+d.topMonthCount+' مهمّة مُنجزة</div></div>'+
         '</div>'+
-        '<div class="tb"><div>🏆<div class="tt" style="display:inline-block;margin-right:8px">حصيلة السنة</div><div class="ts">أبرز إنجازات '+d.year+'</div></div></div>'+
+        '<div class="tb"><div>🏆<div class="tt" style="display:inline-block;margin-right:8px">حصيلة السنة</div><div class="ts">أبرز إنجازات عام '+d.year+'</div></div></div>'+
       '</div>'+
     '</div>';
   }
