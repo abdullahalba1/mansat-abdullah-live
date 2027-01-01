@@ -6731,7 +6731,50 @@ function fmt(ts){return ts?new Date(ts).toLocaleString('ar'):'لم يتم بعد
 function backupFile(){var b=new Blob([JSON.stringify(readAll(),null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;var d=new Date(),p=function(n){return String(n).padStart(2,'0')};a.download='mansat-abdullah-backup-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},1000);var c=cfg();c.last_file=Date.now();scfg(c);}
 async function backupGH(){var c=cfg();if(!c.gh_token)throw new Error('لا يوجد GitHub Token');var payload={description:'Mansat Abdullah Backup — '+new Date().toISOString(),public:false,files:{'mansat-abdullah-backup.json':{content:JSON.stringify(readAll(),null,2)}}};var m=c.gist_id?'PATCH':'POST',u=c.gist_id?'https://api.github.com/gists/'+c.gist_id:'https://api.github.com/gists';var r=await fetch(u,{method:m,headers:{'Authorization':'token '+c.gh_token,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(payload)});if(!r.ok)throw new Error('GitHub '+r.status+' — تحقق من الـ Token');var j=await r.json();c.gist_id=j.id;c.last_github=Date.now();c.gist_url=j.html_url;scfg(c);return j;}
 async function restoreGH(){var c=cfg();if(!c.gh_token||!c.gist_id)throw new Error('لا يوجد نسخة على GitHub');var r=await fetch('https://api.github.com/gists/'+c.gist_id,{headers:{'Authorization':'token '+c.gh_token,'Accept':'application/vnd.github+json'}});if(!r.ok)throw new Error('GitHub '+r.status);var j=await r.json(),con=j.files['mansat-abdullah-backup.json'].content,p=JSON.parse(con);for(var k in p.data)localStorage.setItem(k,p.data[k]);location.reload();}
-function restoreFile(f){var rd=new FileReader();rd.onload=function(){try{var p=JSON.parse(rd.result);if(!p.data)throw new Error('ملف غير صالح');for(var k in p.data)localStorage.setItem(k,p.data[k]);alert('✅ تم الاسترجاع — جارٍ إعادة التحميل');location.reload();}catch(e){alert('❌ '+e.message);}};rd.readAsText(f);}
+/* Smart restore: merges a backup with the current data instead of overwriting it.
+   - For collections (tasks, scheduled, accounts, videos, ideas, pod): union by id;
+     when the same id is in both, the one with the newer updatedAt (or completedDay) wins,
+     so recent status changes are never lost.
+   - For non-collection keys: keep whichever side has the newer per-key __t timestamp.
+   - User can still choose "استبدال كامل" to get the old behaviour.
+*/
+window.qMergeRestore=function(parsed,mode){
+  var data=(parsed&&parsed.data)?parsed.data:parsed;
+  if(!data||typeof data!=='object')throw new Error('ملفّ غير صالح');
+  var COLLECTIONS=['atyaf_tasks','atyaf_scheduled','atyaf_accounts','atyaf_videos','atyaf_ideas','atyaf_pod','atyaf_achievements'];
+  var parse=function(v){try{return typeof v==='string'?JSON.parse(v):v;}catch(e){return null;}};
+  var age=function(x){return +(x&&(x.updatedAt||x.completedAt||Date.parse(x.completedDay||'')||Date.parse(x.createdDay||'')))||0;};
+  var count=0,collisions=0;
+  Object.keys(data).forEach(function(k){
+    if(!k||k.indexOf('atyaf_')!==0)return;
+    var incomingRaw=data[k];var incoming=parse(incomingRaw);var existingRaw=localStorage.getItem(k);var existing=parse(existingRaw);
+    if(mode==='replace'){try{localStorage.setItem(k,typeof incomingRaw==='string'?incomingRaw:JSON.stringify(incomingRaw));count++;}catch(e){}return;}
+    if(COLLECTIONS.indexOf(k)>=0&&Array.isArray(incoming)){
+      var curArr=Array.isArray(existing)?existing:[];var map=new Map();
+      curArr.forEach(function(it){if(it&&it.id!=null)map.set(it.id,it);});
+      incoming.forEach(function(it){if(!it||it.id==null)return;
+        var prev=map.get(it.id);
+        if(!prev){map.set(it.id,it);return;}
+        /* Same id in both — keep the newer one. Ties prefer current (local). */
+        if(age(it)>age(prev)){map.set(it.id,it);collisions++;}
+      });
+      try{localStorage.setItem(k,JSON.stringify(Array.from(map.values())));count++;}catch(e){}
+    }else{
+      /* Non-collection key — compare per-key timestamps */
+      var incT=+(data[k+'__t']||0),locT=+(localStorage.getItem(k+'__t')||0);
+      if(incT>locT||!existingRaw){
+        try{localStorage.setItem(k,typeof incomingRaw==='string'?incomingRaw:JSON.stringify(incomingRaw));count++;}catch(e){}
+      }
+    }
+  });
+  return {count:count,collisions:collisions};
+};
+function restoreFile(f){var rd=new FileReader();rd.onload=function(){try{var p=JSON.parse(rd.result);if(!p.data&&!Object.keys(p).some(function(k){return k.indexOf('atyaf_')===0;}))throw new Error('ملف غير صالح');
+  var mode=confirm('اضغط "موافق" لدمج الملفّ مع بياناتك الحاليّة (بدون تكرار، ومع حفظ أحدث حالة للمهام).\n\nاضغط "إلغاء" للاستبدال الكامل بالملفّ.')?'merge':'replace';
+  var res=window.qMergeRestore(p,mode);
+  alert('✅ تم '+(mode==='merge'?'دمج':'استبدال')+' '+res.count+' عنصر'+(res.collisions?(' (اختير أحدث لـ '+res.collisions+' عنصر)'):'')+' — جارٍ إعادة التحميل');
+  location.reload();
+}catch(e){alert('❌ '+e.message);}};rd.readAsText(f);}
 async function autoRun(){var c=cfg(),now=Date.now();if(c.enable_file!==false&&(!c.last_file||now-c.last_file>DAY)){try{backupFile();}catch(e){}}if(c.enable_github&&c.gh_token&&(!c.last_github||now-c.last_github>DAY)){try{await backupGH();}catch(e){}}}
 setTimeout(autoRun,30000);setInterval(autoRun,3600000);
 window.atyafBackup={backupFile:backupFile,backupGH:backupGH,restoreGH:restoreGH,restoreFile:restoreFile,readAll:readAll,cfg:cfg,scfg:scfg};
@@ -7468,16 +7511,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         try{
           var data=JSON.parse(r.result);
           if(!data||typeof data!=='object'){alert('ملفّ غير صالح.');return;}
-          if(!confirm('سيتمّ استبدال كلّ البيانات الحاليّة بمحتوى الملفّ.\n\nهل أنت متأكّد؟')){return;}
-          // Clear existing atyaf_ keys
-          var toDelete=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(ATYAF_KEYS_PREFIX)===0)toDelete.push(k);}
-          toDelete.forEach(function(k){localStorage.removeItem(k);});
-          // Restore
-          var count=0;Object.keys(data).forEach(function(k){
-            if(k.indexOf('_')===0)return;
-            try{localStorage.setItem(k,typeof data[k]==='string'?data[k]:JSON.stringify(data[k]));count++;}catch(e){}
-          });
-          alert('✓ تمّت الاستعادة بنجاح ('+count+' عنصر).\n\nسيتمّ إعادة تحميل الصفحة الآن.');
+          var mode=confirm('اضغط "موافق" لدمج الملفّ مع بياناتك الحاليّة (بدون تكرار، مع حفظ أحدث حالة).\n\nاضغط "إلغاء" للاستبدال الكامل بمحتوى الملفّ.')?'merge':'replace';
+          if(mode==='replace'){
+            var toDelete=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(ATYAF_KEYS_PREFIX)===0)toDelete.push(k);}
+            toDelete.forEach(function(k){localStorage.removeItem(k);});
+          }
+          var res=window.qMergeRestore(data,mode);
+          alert('✓ تمّ '+(mode==='merge'?'دمج':'استبدال')+' '+res.count+' عنصر'+(res.collisions?(' (أحدث اختير لـ '+res.collisions+' عنصر)'):'')+'.\n\nسيتمّ إعادة تحميل الصفحة الآن.');
           location.reload();
         }catch(e){alert('خطأ في قراءة الملفّ: '+e.message);}
       };
