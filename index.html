@@ -4057,7 +4057,7 @@ window.capsuleCard=function(a,idx,opts){
       <div style="font-size:14px;color:${up?'#5ee6a8':'#ef4444'};font-weight:800;padding:0 6px">${up?'+':''}${fmt(diff)}</div>
       <div style="text-align:center;flex:1"><div style="font-size:10px;color:#fff;opacity:.85;margin-bottom:2px;font-weight:600">الآن</div><div style="font-size:16px;color:#fff;font-weight:800">${fmt(now)}</div></div>
     </div>
-    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.12)">
+    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.55)">
       <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-bottom:6px">
         <span style="color:#fff;font-weight:700">${up?'+':''}${pct.toFixed(1)}%</span>
         <span style="color:#fff;opacity:.85;font-size:10px;font-weight:600">${p.name}</span>
@@ -4068,7 +4068,7 @@ window.capsuleCard=function(a,idx,opts){
     </div>
     ${(function(){
       const gg=window.qAutoGoal(a);const pctG=Math.max(0,Math.min(100,now/gg.v*100));const rem=Math.max(0,gg.v-now);
-      return `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.12)">
+      return `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.55)">
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:10.5px;margin-bottom:4px">
           <span style="color:#fff;opacity:.9;font-weight:600">${gg.auto?'الهدف التلقائي':'الهدف'}: ${fmt(gg.v)}</span>
           <span style="color:${now>=gg.v?'#5ee6a8':'#fff'};opacity:.95;font-weight:700">${now>=gg.v?'✓ تم الوصول':('باقي '+fmt(rem))}</span>
@@ -4080,7 +4080,7 @@ window.capsuleCard=function(a,idx,opts){
     })()}
     ${(function(){
       const lg=window.qAccountLog(a,3);if(!lg.length)return '';
-      return `<ul style="list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px dashed rgba(255,255,255,.12);font-size:10.5px;color:#fff;opacity:.9;max-height:70px;overflow:hidden">
+      return `<ul style="list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px dashed rgba(0,0,0,.55);font-size:10.5px;color:#fff;opacity:.9;max-height:70px;overflow:hidden">
         ${lg.map(l=>`<li style="display:flex;justify-content:space-between;padding:2px 0;font-variant-numeric:tabular-nums"><span style="color:${l.add>=0?'#5ee6a8':'#ef4444'};font-weight:700">${l.add>=0?'+':''}${fmt(l.add)}</span><span style="opacity:.75">${fmt(l.before)} → ${fmt(l.after)}</span><span style="color:${l.pct>=0?'#5ee6a8':'#ef4444'};font-weight:700">${l.pct>=0?'+':''}${l.pct.toFixed(1)}%</span></li>`).join('')}
       </ul>`;
     })()}
@@ -5625,7 +5625,7 @@ body::before{background:#0b0b0b var(--q-lattice-faint)}
 body::after{opacity:.1;filter:none}
 
 /* matte cards: flat, no gloss */
-.glass{background:#141414;border:1px solid #ffffff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.glass{background:#E8E2EC;border:1px solid #ffffff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .glass-strong{background:#1a1a1a;border:1px solid #ffffff}
 .head-chip,.plat-chip{background:#181818;box-shadow:none}
 .plat-chip.on{background:rgba(74,120,168,.18);border-color:rgba(74,120,168,.6);box-shadow:none}
@@ -8005,7 +8005,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #view-dashboard>.q-d-up{order:7}
 #view-dashboard>.q-d-top{order:6}
 #view-dashboard>.q-d-year{order:5}
-.q-d-year.glass{background:linear-gradient(145deg,rgba(232,226,245,.55) 0%,rgba(215,208,232,.45) 50%,rgba(198,190,218,.4) 100%) !important;border:1px solid rgba(255,255,255,.55) !important;backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15)}
+/* dark text inside YIR pearl card for readability */
+.q-d-year{--text-mute:#555;--text-dim:#333;color:#1a1a1a}
+.q-d-year .card-title,.q-d-year .card-sub,.q-d-year .q-d-h,.q-d-year h1,.q-d-year h2,.q-d-year h3,.q-d-year h4{color:#1a1a1a !important}
+.q-d-year [style*="color:#fff"]{color:#1a1a1a !important}
+.q-d-year .cnt-chip{color:#1a1a1a}
+.q-d-year .cnt-chip.on{color:#fff}
 #view-dashboard>.grid-main{order:8;grid-template-columns:repeat(2,minmax(0,1fr))}
 /* reminders side by side */
 #dashAlerts:not([style*="none"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
