@@ -4057,7 +4057,7 @@ window.capsuleCard=function(a,idx,opts){
       <div style="font-size:14px;color:${up?'#5ee6a8':'#ef4444'};font-weight:800;padding:0 6px">${up?'+':''}${fmt(diff)}</div>
       <div style="text-align:center;flex:1"><div style="font-size:10px;color:#fff;opacity:.85;margin-bottom:2px;font-weight:600">الآن</div><div style="font-size:16px;color:#fff;font-weight:800">${fmt(now)}</div></div>
     </div>
-    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.12)">
+    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.55)">
       <div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;margin-bottom:6px">
         <span style="color:#fff;font-weight:700">${up?'+':''}${pct.toFixed(1)}%</span>
         <span style="color:#fff;opacity:.85;font-size:10px;font-weight:600">${p.name}</span>
@@ -4068,7 +4068,7 @@ window.capsuleCard=function(a,idx,opts){
     </div>
     ${(function(){
       const gg=window.qAutoGoal(a);const pctG=Math.max(0,Math.min(100,now/gg.v*100));const rem=Math.max(0,gg.v-now);
-      return `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.12)">
+      return `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed rgba(0,0,0,.55)">
         <div style="display:flex;align-items:center;justify-content:space-between;font-size:10.5px;margin-bottom:4px">
           <span style="color:#fff;opacity:.9;font-weight:600">${gg.auto?'الهدف التلقائي':'الهدف'}: ${fmt(gg.v)}</span>
           <span style="color:${now>=gg.v?'#5ee6a8':'#fff'};opacity:.95;font-weight:700">${now>=gg.v?'✓ تم الوصول':('باقي '+fmt(rem))}</span>
@@ -4080,7 +4080,7 @@ window.capsuleCard=function(a,idx,opts){
     })()}
     ${(function(){
       const lg=window.qAccountLog(a,3);if(!lg.length)return '';
-      return `<ul style="list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px dashed rgba(255,255,255,.12);font-size:10.5px;color:#fff;opacity:.9;max-height:70px;overflow:hidden">
+      return `<ul style="list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px dashed rgba(0,0,0,.55);font-size:10.5px;color:#fff;opacity:.9;max-height:70px;overflow:hidden">
         ${lg.map(l=>`<li style="display:flex;justify-content:space-between;padding:2px 0;font-variant-numeric:tabular-nums"><span style="color:${l.add>=0?'#5ee6a8':'#ef4444'};font-weight:700">${l.add>=0?'+':''}${fmt(l.add)}</span><span style="opacity:.75">${fmt(l.before)} → ${fmt(l.after)}</span><span style="color:${l.pct>=0?'#5ee6a8':'#ef4444'};font-weight:700">${l.pct>=0?'+':''}${l.pct.toFixed(1)}%</span></li>`).join('')}
       </ul>`;
     })()}
