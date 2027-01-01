@@ -8064,7 +8064,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .yir-tpl .lg{background:url('brand-mark.png') center/contain no-repeat;margin:0 auto;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 .yir-tpl .lgt{font-weight:700;text-align:center;opacity:.92}
 .yir-tpl .hero{border-radius:14px;text-align:center;display:flex;flex-direction:column;background:linear-gradient(135deg,rgba(0,0,0,.35) 0%,rgba(0,0,0,.2) 50%,rgba(0,0,0,.12) 100%);border:2px solid rgba(255,255,255,.55);box-shadow:0 16px 48px rgba(0,0,0,.4),inset 0 3px 0 rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.3)}
-.yir-tpl .hero .yr{font-weight:700;letter-spacing:5px;color:#e8e8e8;opacity:.9}
+.yir-tpl .hero .yr{font-weight:700;color:#e8e8e8;opacity:.9}
 .yir-tpl .hero .ht{font-weight:600;opacity:.85}
 .yir-tpl .hero .hn{font-weight:800;line-height:.95;letter-spacing:-3px;font-variant-numeric:tabular-nums;color:#e8e8e8}
 .yir-tpl .hero .hm{opacity:.78;font-weight:500}
@@ -8084,7 +8084,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .yir-story .bg-logo{width:980px;height:980px}
 .yir-story .pd{gap:50px}
 .yir-story .lg{width:200px;height:200px}
-.yir-story .lgt{font-size:30px;letter-spacing:6px;margin-top:10px;margin-bottom:8px}
+.yir-story .lgt{font-size:30px;margin-top:10px;margin-bottom:8px}
 .yir-story .hero{padding:60px 40px;gap:14px}
 .yir-story .hero .yr{font-size:26px}
 .yir-story .hero .ht{font-size:34px}
@@ -8103,7 +8103,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .yir-post .bg-logo{width:800px;height:800px}
 .yir-post .pd{gap:35px}
 .yir-post .lg{width:160px;height:160px}
-.yir-post .lgt{font-size:24px;letter-spacing:5px;margin-top:8px}
+.yir-post .lgt{font-size:24px;margin-top:8px}
 .yir-post .hero{padding:44px 32px;gap:10px}
 .yir-post .hero .yr{font-size:22px}
 .yir-post .hero .ht{font-size:28px}
@@ -8191,17 +8191,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         '<div><div class="lg"></div><div class="lgt">منصّة عبدالله</div></div>'+
         '<div class="hero">'+
           '<div class="yr">عام '+d.year+'</div>'+
-          '<div class="ht">إجمالي المتابعين لكل المنصّات</div>'+
+          '<div class="ht">إجماليّ المتابعين في جميع المنصّات</div>'+
           '<div class="hn">'+yirFmt(d.totalNow)+'</div>'+
-          '<div class="hm">'+d.platCount+' منصّات · <b>'+(d.totalGain>=0?'+':'')+yirFmt(d.totalGain)+' هذه السنة</b></div>'+
+          '<div class="hm">'+d.platCount+' منصّات · <b>'+(d.totalGain>=0?'+':'')+yirFmt(d.totalGain)+' خلال هذه السنة</b></div>'+
         '</div>'+
         '<div class="grd">'+
-          '<div class="cd"><div class="pn">✅ المهام المنجزة</div><div class="nm">'+d.tasks+'</div><div class="sub">مهمّة خلال السنة</div></div>'+
-          '<div class="cd"><div class="pn">🎬 الحلقات المنشورة</div><div class="nm">'+d.epsTotal+'</div><div class="sub"><b>'+d.epsLong+'</b> طويلة · <b>'+d.epsShort+'</b> شورت</div></div>'+
-          '<div class="cd"><div class="pn">📈 الأكثر نمواً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topPlat+'</div><div class="sub">خلال '+d.year+'</div></div>'+
-          '<div class="cd"><div class="pn">📅 أكثر شهر نشاطاً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topMonth+'</div><div class="sub">'+d.topMonthCount+' مهمّة منجزة</div></div>'+
+          '<div class="cd"><div class="pn">✅ المهامّ المُنجزة</div><div class="nm">'+d.tasks+'</div><div class="sub">مهمّة خلال السنة</div></div>'+
+          '<div class="cd"><div class="pn">🎬 الحلقات المنشورة</div><div class="nm">'+d.epsTotal+'</div><div class="sub"><b>'+d.epsLong+'</b> طويلة · <b>'+d.epsShort+'</b> قصيرة</div></div>'+
+          '<div class="cd"><div class="pn">📈 المنصّة الأكثر نموّاً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topPlat+'</div><div class="sub">خلال عام '+d.year+'</div></div>'+
+          '<div class="cd"><div class="pn">📅 أكثر الشهور نشاطاً</div><div class="nm" style="font-size:'+(size==='story'?'64px':'52px')+'">'+d.topMonth+'</div><div class="sub">'+d.topMonthCount+' مهمّة مُنجزة</div></div>'+
         '</div>'+
-        '<div class="tb"><div>🏆<div class="tt" style="display:inline-block;margin-right:8px">حصيلة السنة</div><div class="ts">أبرز إنجازات '+d.year+'</div></div></div>'+
+        '<div class="tb"><div>🏆<div class="tt" style="display:inline-block;margin-right:8px">حصيلة السنة</div><div class="ts">أبرز إنجازات عام '+d.year+'</div></div></div>'+
       '</div>'+
     '</div>';
   }
