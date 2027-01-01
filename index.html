@@ -31,9 +31,12 @@
   function queue(k,v){if(!mine(k))return;pend[k]=v;if(ready&&db){clearTimeout(timer);timer=setTimeout(flush,700);}}
   function flush(){if(!db)return;var ks=Object.keys(pend);ks.forEach(function(k){var v=pend[k];delete pend[k];
     var ref=db.doc('state/'+k);(v===null?ref.delete():ref.set({v:v,t:Date.now()})).catch(function(e){console.warn('cloud save failed',k,e);pend[k]=v;});});}
-  ls.setItem=function(k,v){rawSet(k,v);queue(k,String(v));};
-  ls.removeItem=function(k){rawDel(k);queue(k,null);};
-  window.addEventListener('pagehide',function(){if(ready)flush();});
+  ls.setItem=function(k,v){rawSet(k,v);if(mine(k)){try{rawSet(k+'__t',String(Date.now()));}catch(e){}}queue(k,String(v));};
+  ls.removeItem=function(k){rawDel(k);if(mine(k)){try{rawSet(k+'__t',String(Date.now()));}catch(e){}}queue(k,null);};
+  /* Force-flush any pending task/video/account writes when the page is hidden
+     or the user closes the app — prevents loss on mobile tab-kill. */
+  window.addEventListener('pagehide',function(){try{if(typeof tasks!=='undefined'&&Array.isArray(tasks))rawSet('atyaf_tasks',JSON.stringify(tasks));}catch(e){}try{if(typeof scheduled!=='undefined'&&Array.isArray(scheduled))rawSet('atyaf_scheduled',JSON.stringify(scheduled));}catch(e){}try{if(typeof accounts!=='undefined'&&Array.isArray(accounts))rawSet('atyaf_accounts',JSON.stringify(accounts));}catch(e){}if(ready)flush();});
+  window.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){try{if(typeof tasks!=='undefined'&&Array.isArray(tasks))rawSet('atyaf_tasks',JSON.stringify(tasks));}catch(e){}if(ready)flush();}});
   window.__qCloud={state:'local'};
   function note(t){try{var b=document.createElement('div');b.textContent=t;b.style.cssText='position:fixed;bottom:20px;right:20px;background:rgba(29,58,90,.96);color:#fff;padding:10px 16px;border-radius:10px;font:600 13px system-ui;z-index:99999;box-shadow:0 8px 24px rgba(0,0,0,.5)';document.body.appendChild(b);setTimeout(function(){b.remove();},3000);}catch(e){}}
   var go=function(){
@@ -45,7 +48,14 @@
         clearTimeout(to);
         if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length){window.__qCloud.state='cache';return;}
         var changed=false,have={};
-        snap.docs.forEach(function(s){var k=s.id,val=(s.data()||{}).v;have[k]=1;if(typeof val==='string'&&ls.getItem(k)!==val){rawSet(k,val);changed=true;}delete pend[k];});
+        snap.docs.forEach(function(s){var k=s.id,dat=s.data()||{},val=dat.v,cloudT=+dat.t||0;have[k]=1;
+          var localT=+(ls.getItem(k+'__t')||0);
+          /* Only pull cloud value when it is STRICTLY newer than the local one.
+             Prevents stale cloud snapshots from clobbering a fresh local change. */
+          if(typeof val==='string'&&ls.getItem(k)!==val&&cloudT>localT){rawSet(k,val);rawSet(k+'__t',String(cloudT));changed=true;}
+          else if(typeof val==='string'&&ls.getItem(k)!==val&&cloudT<=localT){pend[k]=ls.getItem(k);}
+          else{delete pend[k];}
+        });
         if(!snap.docs.length){
           /* أول مرة: نرفع الموجود محلياً */
           for(var i=0;i<ls.length;i++){var k=ls.key(i);if(mine(k))pend[k]=ls.getItem(k);}
@@ -3462,7 +3472,11 @@ function goToTask(id){
   setTimeout(()=>{const card=document.querySelector('[data-tk-id="'+id+'"]');if(card){card.scrollIntoView({behavior:'smooth',block:'center'});const prev=card.style.boxShadow;card.style.transition='box-shadow .4s';card.style.boxShadow='0 0 0 2px #6ea8ff,0 0 20px rgba(110,168,255,.5)';setTimeout(()=>{card.style.boxShadow=prev||'';},2000);}},180);
 }
 function _cycle(s){return s==='done'?'no':s==='no'?'partial':s==='partial'?'pending':'done';}
-function setTaskStatus(id,st){const t=tasks.find(x=>x.id===id);if(!t)return;t.status=st;t.completedDay=st==='done'?new Date().toISOString().slice(0,10):null;SS('atyaf_tasks',tasks);
+function setTaskStatus(id,st){const t=tasks.find(x=>x.id===id);if(!t)return;t.status=st;t.completedDay=st==='done'?new Date().toISOString().slice(0,10):null;t.updatedAt=Date.now();
+  /* Double-write: SS wrapper + direct write, then verify the value actually landed. */
+  SS('atyaf_tasks',tasks);
+  try{localStorage.setItem('atyaf_tasks',JSON.stringify(tasks));}catch(e){}
+  try{const check=JSON.parse(localStorage.getItem('atyaf_tasks')||'[]').find(x=>x.id===id);if(!check||check.status!==st)console.warn('task status not persisted',id,st,check&&check.status);}catch(e){}
   if(t.linkedSchedId){try{const sp=scheduled.find(s=>s.id===t.linkedSchedId);if(sp){sp.done=(st==='done');localStorage.setItem('atyaf_scheduled',JSON.stringify(scheduled));if(typeof renderScheduled==='function')renderScheduled();}}catch(e){}}
   renderTasks();}
 function editTaskTitle(id){
