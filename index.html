@@ -8006,11 +8006,13 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #view-dashboard>.q-d-top{order:6}
 #view-dashboard>.q-d-year{order:5}
 /* dark text inside YIR pearl card for readability */
-.q-d-year{--text-mute:#555;--text-dim:#333;color:#1a1a1a}
-.q-d-year .card-title,.q-d-year .card-sub,.q-d-year .q-d-h,.q-d-year h1,.q-d-year h2,.q-d-year h3,.q-d-year h4{color:#1a1a1a !important}
-.q-d-year [style*="color:#fff"]{color:#1a1a1a !important}
-.q-d-year .cnt-chip{color:#1a1a1a}
-.q-d-year .cnt-chip.on{color:#fff}
+.q-d-year{--text-mute:#333;--text-dim:#222;color:#111}
+.q-d-year *{color:#111 !important}
+.q-d-year [style*="#5ee6a8"]{color:#1b8a58 !important}
+.q-d-year [style*="#c2a267"]{color:#6a4f1c !important}
+.q-d-year [style*="#6ea8ff"]{color:#1f4fb8 !important}
+.q-d-year [style*="#ef4444"]{color:#b91c1c !important}
+.q-d-year .cnt-chip.on{color:#fff !important;background:#8a6a2a !important}
 #view-dashboard>.grid-main{order:8;grid-template-columns:repeat(2,minmax(0,1fr))}
 /* reminders side by side */
 #dashAlerts:not([style*="none"]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
