@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* Silence noise from Chrome extensions (Adobe Acrobat, etc.) — no effect on our own logs */
+(function(){
+  var NOISE=[/AdobeClean/i,/chrome-extension:\/\//i,/A listener indicated an asynchronous response/i,/message channel closed before a response/i,/\[Intervention\].*font.*will be used while loading/i];
+  var isNoise=function(args){try{for(var i=0;i<args.length;i++){var s=String(args[i]||'');for(var j=0;j<NOISE.length;j++)if(NOISE[j].test(s))return true;}}catch(e){}return false;};
+  ['warn','error','log','info'].forEach(function(m){var o=console[m];if(!o)return;console[m]=function(){if(isNoise(arguments))return;return o.apply(console,arguments);};});
+  window.addEventListener('unhandledrejection',function(e){try{var s=String((e.reason&&(e.reason.message||e.reason))||'');if(/listener indicated an asynchronous response|message channel closed/i.test(s))e.preventDefault();}catch(_){}});
+  window.addEventListener('error',function(e){try{var s=String((e&&(e.message||e))||'');var src=String((e&&e.filename)||'');if(src.indexOf('chrome-extension://')===0||/AdobeClean|listener indicated an asynchronous response|message channel closed/i.test(s)){e.preventDefault();return false;}}catch(_){}},true);
+})();
+</script>
 <meta charset="UTF-8">
 <script id="q-cloud-sync">
 /* حفظ بيانات المنصة في مساحة خاصة بصاحب الحساب على Claude (db: state/<key>)
