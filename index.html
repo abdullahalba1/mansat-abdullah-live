@@ -1112,8 +1112,6 @@ select option{background:#fff;color:#000}
           <button onclick="userMenuAction('profile')" class="umi"><i class="fa-solid fa-user"></i><span>الملف الشخصي</span></button>
           <button onclick="userMenuAction('switch')" class="umi"><i class="fa-solid fa-right-left"></i><span>تبديل الحساب</span></button>
           <button onclick="userMenuAction('settings')" class="umi"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></button>
-          <button onclick="userMenuAction('export')" class="umi"><i class="fa-solid fa-download"></i><span>نسخة احتياطية (تصدير)</span></button>
-          <button onclick="userMenuAction('import')" class="umi"><i class="fa-solid fa-upload"></i><span>استيراد نسخة</span></button>
           <button id="umInstall" onclick="userMenuAction('install')" class="umi" style="display:none"><i class="fa-solid fa-desktop"></i><span>تثبيت كبرنامج</span></button>
         </div>
         <div style="border-top:1px solid rgba(255,255,255,.06);padding:4px 0">
@@ -2094,7 +2092,24 @@ select option{background:#fff;color:#000}
         </div>
       </div>
 
+      <!-- Backup: single entry for export + import -->
+      <div class="card glass" style="max-width:640px;padding:20px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:16px">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(194,162,103,.15);display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-database" style="color:#c2a267;font-size:18px"></i></div>
+          <div style="flex:1"><div style="color:#fff;font-weight:600;font-size:14px">النسخة الاحتياطية</div><div style="color:var(--text-mute);font-size:12px;margin-top:2px">تصدير جميع بياناتك أو استيرادها من ملف</div></div>
+        </div>
+        <button id="backupMainBtn" class="primary-btn" onclick="openBackupMenu()" style="width:100%;justify-content:center"><i class="fa-solid fa-database"></i><span>إدارة النسخة الاحتياطية</span></button>
+        <div id="backupMenu" style="display:none;margin-top:12px;display:none;gap:10px;flex-direction:column">
+          <button class="secondary-btn" onclick="_mansatExport();closeBackupMenu()" style="width:100%;justify-content:flex-start;gap:10px"><i class="fa-solid fa-download"></i><span>تصدير نسخة احتياطية (تنزيل ملف)</span></button>
+          <button class="secondary-btn" onclick="_mansatImport();closeBackupMenu()" style="width:100%;justify-content:flex-start;gap:10px"><i class="fa-solid fa-upload"></i><span>استيراد نسخة احتياطية (رفع ملف)</span></button>
+        </div>
+      </div>
+
     </div>
+    <script>
+      function openBackupMenu(){var m=document.getElementById('backupMenu');var b=document.getElementById('backupMainBtn');if(!m)return;var open=m.style.display!=='none'&&m.style.display!=='';if(open){closeBackupMenu();return;}m.style.display='flex';if(b){b.style.opacity='.7';}}
+      function closeBackupMenu(){var m=document.getElementById('backupMenu');var b=document.getElementById('backupMainBtn');if(m)m.style.display='none';if(b)b.style.opacity='';}
+    </script>
 
     <div class="view" id="view-audience">
       <div class="page-head"><div class="page-title"><div class="breadcrumb"><span>الجمهور</span></div><h1>تحليل الجمهور</h1><div class="subtitle">اعرف جمهورك عن قرب.</div></div><button class="primary-btn" onclick="toggleSegForm()"><i class="fa-solid fa-plus"></i><span>شريحة جمهور</span></button></div>
