@@ -3526,7 +3526,7 @@ function tkBackGallery(){window._tkYear='all';window._tkYearTouched=false;const 
 function tkOpenYear(y){window._tkYear=y;window._tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value=y;_tkPage=0;tkUpdateLock();renderTasks();window.scrollTo({top:document.querySelector('.tk-card-head').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
 function tkRenderGallery(){
   const host=document.getElementById('tkYearGallery');if(!host)return;
-  const gems=['qc-emerald','qc-agate','qc-ruby','qc-iron','qc-turquoise'];
+  const gems=['qc-emerald','qc-ruby','qc-turquoise','qc-agate','qc-iron','qc-pearl'];
   const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
   if(!years.length){host.innerHTML='<div style="padding:60px 20px;text-align:center;opacity:.8">لا توجد مهام بعد — أضف أول مهمة من النموذج أعلاه.</div>';return;}
   host.innerHTML=years.map((y,i)=>{
