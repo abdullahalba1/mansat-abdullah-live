@@ -5913,7 +5913,8 @@ body::after{opacity:.1;filter:none}
 .tk-year-head-ic{font-size:11px;opacity:.6;color:#0E7A5F}
 .tk-year-head:first-child{margin-top:0}
 /* Year posters gallery (landing) */
-.tk-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;padding:12px 4px 4px}
+.tk-gallery{display:flex;flex-wrap:wrap;gap:20px;justify-content:center;align-items:center;padding:24px 4px}
+.tk-gallery .tk-poster{flex:0 1 300px;max-width:340px}
 .tk-poster{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:3/4;padding:26px 22px;border-radius:20px;cursor:pointer;text-align:center;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease;border:1px solid rgba(255,255,255,.22)}
 .tk-poster:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 20px 40px rgba(0,0,0,.4)}
 .tk-poster-year{font-size:clamp(52px,9vw,92px);font-weight:900;line-height:1;letter-spacing:1px;color:inherit;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;text-shadow:0 4px 18px rgba(0,0,0,.35);margin-top:16px;text-align:center;font-variant-numeric:tabular-nums}
