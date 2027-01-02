@@ -3529,13 +3529,53 @@ function exportCSV(){
     }catch(e){toast('فشل التصدير: '+(e?.message||e),false);}
   })();
 }
+function _mansatEpisodeToast(msg,bad){
+  const m=document.createElement('div');m.textContent=msg;
+  m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:'+(bad?'rgba(179,38,30,.95)':'rgba(5,105,133,.95)')+';color:#fff;padding:12px 24px;border-radius:12px;z-index:99999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:90vw;text-align:center';
+  document.body.appendChild(m);setTimeout(()=>m.remove(),3200);
+}
+async function _mansatAppendEpisodes(newEps){
+  if(!Array.isArray(newEps)||!newEps.length){_mansatEpisodeToast('لم يُقرأ أي صف من الملف',true);return 0;}
+  const existing=(Array.isArray(videos)?videos:[]).slice();
+  const baseId=Math.max(Date.now(), existing.reduce((m,v)=>Math.max(m, (v&&+v.id)||0), 0)+1);
+  const stamped=newEps.map((v,i)=>Object.assign({},v,{id:baseId+i+1}));
+  videos=existing.concat(stamped);
+  try{SS('atyaf_videos',videos);}catch(_){}
+  try{localStorage.setItem('atyaf_videos__t',String(Date.now()));}catch(_){}
+  // Push to cloud right away so a reload does not undo the change.
+  try{
+    if(window.claude&&window.claude.use){
+      const db=await window.claude.use('db');
+      if(db)await db.doc('state/atyaf_videos').set({v:JSON.stringify(videos),t:Date.now()});
+    }
+  }catch(_){}
+  try{renderChannel();}catch(_){}
+  _mansatEpisodeToast('تمت إضافة '+stamped.length+' حلقة');
+  return stamped.length;
+}
 function importCSV(e){
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
-  r.onload=ev=>{
+  r.onload=async ev=>{
     try{
-      const text=ev.target.result.replace(/^\uFEFF/,'');
+      const raw=ev.target.result;
+      // JSON branch — a platform backup file, or a plain array of episodes
+      const trimmed=raw.replace(/^\uFEFF/,'').trim();
+      if(trimmed.startsWith('{')||trimmed.startsWith('[')){
+        let parsed;try{parsed=JSON.parse(trimmed);}catch(err){_mansatEpisodeToast('ملف JSON غير صالح',true);e.target.value='';return;}
+        let eps=null;
+        if(Array.isArray(parsed)) eps=parsed;
+        else if(parsed && typeof parsed==='object'){
+          const cand=parsed.atyaf_videos||parsed.videos||parsed.episodes;
+          if(typeof cand==='string'){try{eps=JSON.parse(cand);}catch(_){eps=null;}}
+          else if(Array.isArray(cand)) eps=cand;
+        }
+        if(!Array.isArray(eps)||!eps.length){_mansatEpisodeToast('لم أجد حلقات في الملف',true);e.target.value='';return;}
+        await _mansatAppendEpisodes(eps);
+        e.target.value='';return;
+      }
+      const text=raw.replace(/^\uFEFF/,'');
       const lines=text.split(/\r?\n/).filter(l=>l.trim());
-      if(lines.length<2)return;
+      if(lines.length<2){_mansatEpisodeToast('الملف لا يحتوي على بيانات',true);e.target.value='';return;}
       const parse=line=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c==='"'&&line[i+1]==='"'){cur+='"';i++;}else if(c==='"'){q=false;}else cur+=c;}else{if(c===','){out.push(cur);cur='';}else if(c==='"')q=true;else cur+=c;}}out.push(cur);return out;};
       const num=s=>{if(s==null||s==='')return null;const n=parseFloat(String(s).replace(/,/g,''));return isNaN(n)?null:n;};
       // Map a header cell to one of the known episode fields. Accepts both the
@@ -3589,17 +3629,11 @@ function importCSV(e){
         if(filled && row.title)imported.push(row);
       }
       if(imported.length){
-        // Append to existing episodes rather than replacing, so a user who
-        // uploads a CSV does not lose the rows they already had.
-        videos=existing.concat(imported);
-        SS('atyaf_videos',videos);
-        try{localStorage.setItem('atyaf_videos__t',String(Date.now()));}catch(_){}
-        renderChannel();
-        const m=document.createElement('div');m.textContent=`تمت إضافة ${imported.length} حلقة`;m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(5,105,133,.95);color:#fff;padding:12px 24px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(m);setTimeout(()=>m.remove(),2500);
+        await _mansatAppendEpisodes(imported.map(v=>Object.assign({},v,{id:undefined})));
       } else {
-        const m=document.createElement('div');m.textContent='لم يُضف شيء — تحقق من أعمدة الملف';m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(179,38,30,.95);color:#fff;padding:12px 24px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(m);setTimeout(()=>m.remove(),3000);
+        _mansatEpisodeToast('لم يُضف شيء — تحقق من أعمدة الملف',true);
       }
-    }catch(err){console.error(err);}
+    }catch(err){console.error(err);_mansatEpisodeToast('تعذّر قراءة الملف: '+(err&&err.message||err),true);}
     e.target.value='';
   };r.readAsText(f,'utf-8');
 }
