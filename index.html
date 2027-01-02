@@ -3580,14 +3580,15 @@ function tkRenderTabs(){
   const gems=['qc-emerald','qc-ruby','qc-turquoise','qc-agate','qc-iron','qc-pearl'];
   const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
   if(!years.length){host.innerHTML='';return;}
+  // Show only the currently selected year — the other years are in the dropdown above
   host.innerHTML=years.map((y,i)=>{
+    if(y!==_tkYear)return '';
     const a=tasks.filter(t=>(t.day||'').slice(0,4)===y);
     const d=a.filter(t=>t.status==='done').length;
     const p=a.filter(t=>t.status==='partial').length;
     const n=a.filter(t=>t.status==='pending').length;
     const gem=gems[i%gems.length];
-    const active=(y===_tkYear)?' is-active':'';
-    return `<button type="button" class="tk-year-tab ${gem}${active}" onclick="tkSelectYear('${y}')">
+    return `<div class="tk-year-tab ${gem} is-active is-single">
       <div class="ty-head"><span class="ty-y">${y}</span></div>
       <div class="ty-stats">
         <span class="ty-st"><b>${a.length}</b><em>إجمالي</em></span>
@@ -3595,7 +3596,7 @@ function tkRenderTabs(){
         <span class="ty-st s-pen"><b>${n}</b><em>غير منجزة</em></span>
         <span class="ty-st s-par"><b>${p}</b><em>جزئية</em></span>
       </div>
-    </button>`;
+    </div>`;
   }).join('');
 }
 function goToTask(id){
@@ -5939,7 +5940,9 @@ body::after{opacity:.1;filter:none}
 .tk-poster-stats .s-pen .st-n{color:#C1272D}
 .tk-poster-stats .s-par .st-n{color:#B45309}
 /* Year tabs bar (merged with stats) */
-.tk-year-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:14px 4px 6px}
+.tk-year-tabs{display:flex;justify-content:center;gap:14px;padding:14px 4px 6px}
+.tk-year-tab.is-single{min-width:min(720px,100%);cursor:default}
+.tk-year-tab.is-single:hover{transform:none;filter:none}
 .tk-year-tab{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.35) !important;cursor:pointer;transition:all .18s ease;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;font-weight:800;opacity:1;filter:none;text-align:center}
 .tk-year-tab:not(.is-active){opacity:.6;filter:saturate(.8)}
 .tk-year-tab:hover{transform:translateY(-2px);filter:brightness(1.08)}
