@@ -1170,33 +1170,54 @@ select option{background:#fff;color:#000}
       function _mansatImport(){
         var inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';
         inp.onchange=function(ev){var f=ev.target.files[0];if(!f)return;var r=new FileReader();
-          r.onload=function(){try{
-            var d=JSON.parse(r.result),n=0;
+          r.onload=async function(){try{
+            var d=JSON.parse(r.result);
+            var imported={};
             // Walk up to two levels deep looking for keys that start with atyaf_
-            // (covers backups that nest data under a wrapper key like {data:{...}} or {backup:{...}})
             function take(src){
               if(!src||typeof src!=='object')return;
               Object.keys(src).forEach(function(k){
                 var v=src[k];
                 if(k.indexOf('atyaf_')===0&&v!=null&&k.slice(-3)!=='__t'){
-                  var str=(typeof v==='string')?v:JSON.stringify(v);
-                  try{localStorage.setItem(k,str);
-                    // Stamp with current time so the cloud sync treats the
-                    // imported value as the freshest copy and pushes it,
-                    // instead of overwriting it with an older cloud snapshot.
-                    localStorage.setItem(k+'__t',String(Date.now()));
-                    n++;}catch(e){}
+                  imported[k]=(typeof v==='string')?v:JSON.stringify(v);
                 }
               });
             }
             take(d);
-            if(!n)Object.keys(d).forEach(function(k){take(d[k]);});
+            if(!Object.keys(imported).length)Object.keys(d).forEach(function(k){take(d[k]);});
+            var n=Object.keys(imported).length;
             if(!n){
               var keys=Object.keys(d).slice(0,6).join(', ');
               _mansatNote('لم أجد بيانات منصّة داخل الملف. المفاتيح الموجودة: '+(keys||'لا شيء'),true);
               return;
             }
-            _mansatNote('تم استيراد '+n+' عنصر، جارِ إعادة التحميل…');setTimeout(function(){location.reload();},1200);
+            // Push to cloud FIRST so the next page load sees the imported
+            // values as the canonical state. Without this, the cloud sync
+            // that runs on reload would overwrite the just-imported local
+            // data with its older snapshot.
+            var pushedCloud=false;
+            try{
+              if(window.claude&&window.claude.use){
+                var db=await window.claude.use('db');
+                if(db){
+                  _mansatNote('جارِ رفع البيانات إلى السحابة…');
+                  var ts=Date.now();
+                  var ops=Object.keys(imported).map(function(k){
+                    return db.doc('state/'+k).set({v:imported[k],t:ts}).catch(function(e){console.warn('cloud push failed',k,e);});
+                  });
+                  await Promise.all(ops);
+                  pushedCloud=true;
+                }
+              }
+            }catch(e){console.warn('cloud push error',e);}
+            // Write locally with the same fresh timestamp
+            Object.keys(imported).forEach(function(k){
+              try{localStorage.setItem(k,imported[k]);
+                localStorage.setItem(k+'__t',String(Date.now()));
+              }catch(e){}
+            });
+            _mansatNote('تم استيراد '+n+' عنصر'+(pushedCloud?' (سحابة + محلي)':' (محلي)')+'، جارِ إعادة التحميل…');
+            setTimeout(function(){location.reload();},1400);
           }catch(e){_mansatNote('ملف غير صالح: '+(e.message||e),true);}};
           r.readAsText(f);};
         inp.click();
