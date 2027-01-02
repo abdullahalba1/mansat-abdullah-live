@@ -1608,7 +1608,8 @@ select option{background:#fff;color:#000}
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.85)">
             <i class="fa-regular fa-calendar"></i>
             <span>السنة</span>
-            <select id="tkYearFilter" onchange="_tkYear=this.value;renderTasks()" style="background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer"></select>
+            <select id="tkYearFilter" onchange="_tkYear=this.value;_tkYearTouched=true;tkUpdateLock();renderTasks()" style="background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer"></select>
+            <button type="button" id="tkYearLock" class="tk-year-lock" title="أحمر = السنة لم تُغيَّر يدويّاً · أخضر = غُيّرت يدويّاً"><i class="fa-solid fa-lock"></i></button>
           </label>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr) 200px;gap:20px;align-items:center">
@@ -3509,8 +3510,16 @@ function tkPage(dir){
   let idx=(window._tkYear&&window._tkYear!=='all')?years.indexOf(window._tkYear):-1;
   if(idx<0)idx=0; else idx=Math.max(0,Math.min(years.length-1,idx+(dir>0?-1:1)));
   window._tkYear=years[idx];
+  window._tkYearTouched=true;
   const sel=document.getElementById('tkYearFilter');if(sel)sel.value=years[idx];
+  try{tkUpdateLock();}catch(e){}
   renderTasks();
+}
+function tkUpdateLock(){
+  const b=document.getElementById('tkYearLock');if(!b)return;
+  const on=!!window._tkYearTouched;
+  b.classList.toggle('on',on);
+  const ic=b.querySelector('i');if(ic)ic.className=on?'fa-solid fa-lock-open':'fa-solid fa-lock';
 }
 function goToTask(id){
   const sorted=[...tasks].sort((a,b)=>(b.id||0)-(a.id||0));
@@ -4809,6 +4818,7 @@ function renderTasks(){
   });
   // Year comparison card
   try{renderYearCompare();}catch(e){}
+  try{tkUpdateLock();}catch(e){}
   // Banner
   const banner=g('tkBanner');
   if(banner){
@@ -4847,7 +4857,7 @@ function renderTasks(){
     if(showYearHeads){
       const y=(t.day||t.completedDay||'').slice(0,4);
       const yLbl=/^\d{4}$/.test(y)?y:'بدون تاريخ';
-      if(yLbl!==lastYr){lastYr=yLbl;const canClick=/^\d{4}$/.test(y);head=`<button type="button" class="tk-year-head" ${canClick?`onclick="_tkYear='${y}';const s=document.getElementById('tkYearFilter');if(s)s.value='${y}';_tkPage=0;renderTasks();"`:''} title="${canClick?'اعرض مهام هذه السنة فقط':''}"><span class="tk-year-head-lbl">${yLbl}</span><span class="tk-year-head-cnt">${(yearCounts[y]||0)} مهمة</span>${canClick?'<i class="fa-solid fa-filter tk-year-head-ic"></i>':''}</button>`;}
+      if(yLbl!==lastYr){lastYr=yLbl;const canClick=/^\d{4}$/.test(y);head=`<button type="button" class="tk-year-head" ${canClick?`onclick="_tkYear='${y}';_tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value='${y}';_tkPage=0;tkUpdateLock();renderTasks();"`:''} title="${canClick?'اعرض مهام هذه السنة فقط':''}"><span class="tk-year-head-lbl">${yLbl}</span><span class="tk-year-head-cnt">${(yearCounts[y]||0)} مهمة</span>${canClick?'<i class="fa-solid fa-filter tk-year-head-ic"></i>':''}</button>`;}
     }
     return head+`<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}" data-task-id="${t.id}" id="taskRow-${t.id}">
       <span class="tk-seq">${start+i+1}</span>
@@ -5813,6 +5823,10 @@ body::after{opacity:.1;filter:none}
 .tk-year-head-cnt{font-size:11px;opacity:.75;font-weight:600;margin-right:auto}
 .tk-year-head-ic{font-size:11px;opacity:.6;color:#0E7A5F}
 .tk-year-head:first-child{margin-top:0}
+/* Year filter lock button */
+.tk-year-lock{display:inline-flex !important;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:#dc2626 !important;color:#fff !important;border:1px solid rgba(255,255,255,.4) !important;cursor:pointer;font-size:14px;transition:all .18s ease;padding:0;font-family:inherit;box-shadow:0 0 0 2px rgba(220,38,38,.25)}
+.tk-year-lock:hover{filter:brightness(1.1)}
+.tk-year-lock.on{background:#16a34a !important;box-shadow:0 0 0 2px rgba(22,163,74,.3)}
 /* Centered year label — absolute, in card-head */
 .tk-card-head{position:relative}
 #tkPageLbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;font-family:'Rubik','Inter',sans-serif;pointer-events:none}
