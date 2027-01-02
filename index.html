@@ -1867,9 +1867,19 @@ select option{background:#fff;color:#000}
 
       <!-- Videos table -->
       <div class="card glass">
-        <div class="card-head">
-          <div><div class="card-title"><i class="fa-solid fa-table-list"></i>جميع الفيديوهات</div>
-            <div class="card-sub">قابل للتعديل مباشرة — انقر على أي خانة</div></div>
+        <div class="card-head tk-card-head">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="card-title"><i class="fa-solid fa-table-list"></i>جميع الفيديوهات</div>
+            <button type="button" id="vidBackToGallery" class="qc-btn" onclick="vidBackGallery()" style="display:none">
+              <i class="fa-solid fa-arrow-right"></i> عودة للمعرض
+            </button>
+          </div>
+          <div id="vidYearCenter" class="tk-year-center" style="display:none">
+            <span id="vidPageLbl"></span>
+          </div>
+          <div class="tk-pager">
+            <select id="vidPagerSel" class="tab-pill tk-pager-sel" onchange="vidPagerPick(this.value)"></select>
+          </div>
           <div class="v-toolbar">
             <div class="v-filters" id="vFilters">
               <button class="v-fbtn active" data-f="all" onclick="setVidFilter('all',this)"><i class="fa-solid fa-list"></i>الكل<span class="v-count" id="vCntAll">0</span></button>
@@ -1893,6 +1903,7 @@ select option{background:#fff;color:#000}
             </div>
           </div>
         </div>
+        <div id="vidYearGallery" class="tk-gallery"></div>
         <div class="v-cards" id="vCards"></div>
         <!-- hidden tbody kept so legacy JS doesn't crash -->
         <table style="display:none"><tbody id="vTbody"></tbody></table>
@@ -3244,6 +3255,39 @@ function setDashPeriod(p,btn){
 }
 setInterval(tickClock,1000);tickClock();
 setTimeout(renderHadith,50);
+window._vidYear=window._vidYear||'all';
+function vidSelectYear(y){window._vidYear=y;const p=document.getElementById('vidPagerSel');if(p)p.value=y;renderChannel();window.scrollTo({top:document.querySelector('#view-channel .card.glass .tk-card-head').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
+function vidBackGallery(){window._vidYear='all';const p=document.getElementById('vidPagerSel');if(p)p.value='all';renderChannel();}
+function vidPagerPick(v){if(v==='all')vidBackGallery();else vidSelectYear(v);}
+function vidRenderPagerSel(){
+  const sel=document.getElementById('vidPagerSel');if(!sel)return;
+  const years=[...new Set((videos||[]).map(v=>(v.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].map(Number).sort((a,b)=>b-a);
+  const now=new Date();const cy=now.getFullYear();const dec30=new Date(cy,11,30);
+  if(now>=dec30 && !years.includes(cy+1)) years.unshift(cy+1);
+  sel.innerHTML='<option value="all">الكل</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  sel.value=window._vidYear||'all';
+}
+function vidRenderGallery(){
+  const host=document.getElementById('vidYearGallery');if(!host)return;
+  const gems=['qc-emerald','qc-ruby','qc-turquoise','qc-agate','qc-iron','qc-pearl'];
+  const years=[...new Set((videos||[]).map(v=>(v.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
+  if(!years.length){host.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--text-mute)">لا توجد فيديوهات بعد</div>';return;}
+  const _esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  host.innerHTML=years.map((y,i)=>{
+    const a=videos.filter(v=>(v.date||'').slice(0,4)===y);
+    const top=a.slice().sort((x,z)=>(+z.views||0)-(+x.views||0))[0];
+    const topTitle=top?_esc(top.title||'(بدون عنوان)'):'لا يوجد';
+    const topViews=top?(+top.views||0).toLocaleString('en-US'):'0';
+    const gem=gems[i%gems.length];
+    return `<div class="tk-poster ${gem}" onclick="vidSelectYear('${y}')">
+      <div class="tk-poster-year">${y}</div>
+      <div class="tk-poster-stats">
+        <div class="st"><div class="st-n">${a.length}</div><div class="st-l">فيديو</div></div>
+        <div class="st s-done"><div class="st-n" style="font-size:16px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${topTitle}</div><div class="st-l">أكثر مشاهدة · ${topViews}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
 function renderChannel(){
   const total=videos.reduce((s,v)=>s+v.views,0);
   const avg=videos.length?Math.round(total/videos.length):0;
@@ -3262,12 +3306,38 @@ function renderChannel(){
   const el1=document.getElementById('chLong');if(el1)el1.textContent=longCount;
   const el2=document.getElementById('chShort');if(el2)el2.textContent=shortCount;
 
+  // Gallery (landing) vs year-detail toggle
+  try{vidRenderPagerSel();}catch(e){}
+  try{
+    const isAll=(window._vidYear==='all');
+    const gal=document.getElementById('vidYearGallery');
+    const cards=document.getElementById('vCards');
+    const back=document.getElementById('vidBackToGallery');
+    const toolbar=document.querySelector('#view-channel .v-toolbar');
+    const center=document.getElementById('vidYearCenter');
+    const lbl=document.getElementById('vidPageLbl');
+    if(isAll){
+      if(gal){vidRenderGallery();gal.style.display='';}
+      if(cards)cards.style.display='none';
+      if(back)back.style.display='none';
+      if(toolbar)toolbar.style.display='none';
+      if(center)center.style.display='none';
+      return;
+    } else {
+      if(gal)gal.style.display='none';
+      if(cards)cards.style.display='';
+      if(back)back.style.display='';
+      if(toolbar)toolbar.style.display='';
+      if(center){center.style.display='';if(lbl)lbl.textContent=window._vidYear;}
+    }
+  }catch(e){}
   // videos cards (1080x1440 layout)
   const _vq=(document.getElementById('vidSearch')?.value||'').trim().toLowerCase();
   const _vfilt=window.__vidFilter||'all';
   let _byType=videos;
   if(_vfilt==='long')_byType=videos.filter(v=>v.type!=='short');
   else if(_vfilt==='short')_byType=videos.filter(v=>v.type==='short');
+  if(window._vidYear&&window._vidYear!=='all')_byType=_byType.filter(v=>(v.date||'').slice(0,4)===window._vidYear);
   const _filtered=_vq?_byType.filter(v=>(v.title||'').toLowerCase().includes(_vq)):_byType;
   const sorted=[..._filtered].sort((a,b)=>sortKey==='date'?(((b.date?+new Date(b.date):0)-(a.date?+new Date(a.date):0))||(b.id-a.id)):b[sortKey]-a[sortKey]);
   const _maxViews=Math.max(1,...videos.map(v=>+v.views||0));
