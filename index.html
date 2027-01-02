@@ -4834,7 +4834,8 @@ function renderTasks(){
     const p=yrTasks.filter(t=>t.status==='partial').length;
     const n=yrTasks.filter(t=>t.status==='pending').length;
     const html=`<div id="tkYearStats" class="tk-year-stats"><div class="st s-tot"><span class="st-n">${yrTasks.length}</span><span class="st-l">الإجمالي</span></div><div class="st s-done"><span class="st-n">${d}</span><span class="st-l">المنجزة</span></div><div class="st s-pen"><span class="st-n">${n}</span><span class="st-l">غير المنجزة</span></div><div class="st s-par"><span class="st-n">${p}</span><span class="st-l">الجزئية</span></div></div>`;
-    if(strip)strip.outerHTML=html; else tbody.insertAdjacentHTML('beforebegin',html);
+    const gridHead=document.querySelector('.tk-grid-head');
+    if(strip)strip.outerHTML=html; else if(gridHead)gridHead.insertAdjacentHTML('beforebegin',html); else tbody.insertAdjacentHTML('beforebegin',html);
   } else if(strip){strip.remove();}
   const showYearHeads=(_tkYear==='all');
   // Count per year across the whole filtered set (for header labels)
