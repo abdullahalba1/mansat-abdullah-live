@@ -1112,8 +1112,6 @@ select option{background:#fff;color:#000}
           <button onclick="userMenuAction('profile')" class="umi"><i class="fa-solid fa-user"></i><span>الملف الشخصي</span></button>
           <button onclick="userMenuAction('switch')" class="umi"><i class="fa-solid fa-right-left"></i><span>تبديل الحساب</span></button>
           <button onclick="userMenuAction('settings')" class="umi"><i class="fa-solid fa-gear"></i><span>الإعدادات</span></button>
-          <button onclick="userMenuAction('export')" class="umi"><i class="fa-solid fa-download"></i><span>نسخة احتياطية (تصدير)</span></button>
-          <button onclick="userMenuAction('import')" class="umi"><i class="fa-solid fa-upload"></i><span>استيراد نسخة</span></button>
           <button id="umInstall" onclick="userMenuAction('install')" class="umi" style="display:none"><i class="fa-solid fa-desktop"></i><span>تثبيت كبرنامج</span></button>
         </div>
         <div style="border-top:1px solid rgba(255,255,255,.06);padding:4px 0">
@@ -1134,8 +1132,6 @@ select option{background:#fff;color:#000}
         _closeUM();
         if(k==='logout'){localStorage.removeItem('atyaf_sess');location.reload();return;}
         if(k==='switch'){localStorage.removeItem('atyaf_sess');location.reload();return;}
-        if(k==='export'){_mansatExport();return;}
-        if(k==='import'){_mansatImport();return;}
         if(k==='install'){_mansatInstall();return;}
         if(k==='profile'){var ni=document.querySelector('.nav-item[data-view="profile"]');if(ni){ni.click();}else{document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});var p=document.getElementById('view-profile');if(p)p.classList.add('active');renderProfile();window.scrollTo({top:0,behavior:'smooth'});}return;}
         if(k==='settings'){var ns=document.querySelector('.nav-item[data-view="settings"]');if(ns){ns.click();}return;}
@@ -1149,12 +1145,26 @@ select option{background:#fff;color:#000}
       }
       function _mansatCollect(){
         var data={_mansat:1,_date:new Date().toISOString()};
-        // Flush in-memory arrays into localStorage so the backup captures the
-        // latest edits the user made in this session before downloading.
-        try{if(typeof tasks!=='undefined'&&Array.isArray(tasks))localStorage.setItem('atyaf_tasks',JSON.stringify(tasks));}catch(e){}
-        try{if(typeof scheduled!=='undefined'&&Array.isArray(scheduled))localStorage.setItem('atyaf_scheduled',JSON.stringify(scheduled));}catch(e){}
-        try{if(typeof accounts!=='undefined'&&Array.isArray(accounts))localStorage.setItem('atyaf_accounts',JSON.stringify(accounts));}catch(e){}
-        try{if(typeof videos!=='undefined'&&Array.isArray(videos))localStorage.setItem('atyaf_videos',JSON.stringify(videos));}catch(e){}
+        // Flush every known in-memory state into localStorage so the backup
+        // captures the latest of every section (Tasks, Channel, Scheduled,
+        // Accounts, Schedule, Achievements, Segments, Channel goals, …) —
+        // not just what the current view happened to persist.
+        function flush(key,val,isArr){
+          try{
+            if(typeof val==='undefined')return;
+            if(isArr && !Array.isArray(val))return;
+            localStorage.setItem(key,JSON.stringify(val));
+          }catch(e){}
+        }
+        try{flush('atyaf_tasks',typeof tasks!=='undefined'?tasks:undefined,true);}catch(e){}
+        try{flush('atyaf_scheduled',typeof scheduled!=='undefined'?scheduled:undefined,true);}catch(e){}
+        try{flush('atyaf_accounts',typeof accounts!=='undefined'?accounts:undefined,true);}catch(e){}
+        try{flush('atyaf_videos',typeof videos!=='undefined'?videos:undefined,true);}catch(e){}
+        try{flush('atyaf_achievements',typeof achievements!=='undefined'?achievements:undefined,true);}catch(e){}
+        try{flush('atyaf_segments',typeof segments!=='undefined'?segments:undefined,true);}catch(e){}
+        try{flush('atyaf_channel',typeof channel!=='undefined'?channel:undefined,false);}catch(e){}
+        // Collect every stored atyaf_* key, skipping transient or session-only
+        // keys (auth secret, per-key timestamps).
         try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('atyaf_')===0&&k!=='atyaf_ai_key'&&k.slice(-3)!=='__t')data[k]=localStorage.getItem(k);}}catch(e){}
         return data;
       }
@@ -1216,8 +1226,20 @@ select option{background:#fff;color:#000}
                 localStorage.setItem(k+'__t',String(Date.now()));
               }catch(e){}
             });
+            // Refresh every section's cards in-place so the user sees the
+            // imported data in Tasks, Channel, Accounts, Schedule, Ideas,
+            // Analytics, Podcast, Profile, Audience and the Dashboard
+            // without waiting for the reload to finish.
+            ['tasks','videos','scheduled','accounts','channel'].forEach(function(k){
+              try{window.dispatchEvent(new StorageEvent('storage',{key:'atyaf_'+k,newValue:localStorage.getItem('atyaf_'+k)}));}catch(e){}
+            });
+            ['renderTasks','renderChannel','renderScheduled','renderAccountsGrid','renderAnalytics','renderAudience','renderProfile','renderPod','renderDashDone','renderDashIdeas','renderDashRibbon','renderYearCompare','renderSettings'].forEach(function(fn){
+              try{if(typeof window[fn]==='function')window[fn]();}catch(e){}
+            });
             _mansatNote('تم استيراد '+n+' عنصر'+(pushedCloud?' (سحابة + محلي)':' (محلي)')+'، جارِ إعادة التحميل…');
-            setTimeout(function(){location.reload();},1400);
+            // Force a network reload (not from bfcache) so every module
+            // re-reads localStorage from scratch.
+            setTimeout(function(){try{location.reload();}catch(e){location.href=location.href;}},1400);
           }catch(e){_mansatNote('ملف غير صالح: '+(e.message||e),true);}};
           r.readAsText(f);};
         inp.click();
@@ -2094,7 +2116,24 @@ select option{background:#fff;color:#000}
         </div>
       </div>
 
+      <!-- Backup: single entry for export + import -->
+      <div class="card glass" style="max-width:640px;padding:20px;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:16px">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(194,162,103,.15);display:flex;align-items:center;justify-content:center"><i class="fa-solid fa-database" style="color:#c2a267;font-size:18px"></i></div>
+          <div style="flex:1"><div style="color:#fff;font-weight:600;font-size:14px">النسخة الاحتياطية</div><div style="color:var(--text-mute);font-size:12px;margin-top:2px">تصدير جميع بياناتك أو استيرادها من ملف</div></div>
+        </div>
+        <button id="backupMainBtn" class="primary-btn" onclick="openBackupMenu()" style="width:100%;justify-content:center"><i class="fa-solid fa-database"></i><span>إدارة النسخة الاحتياطية</span></button>
+        <div id="backupMenu" style="display:none;margin-top:12px;display:none;gap:10px;flex-direction:column">
+          <button class="secondary-btn" onclick="_mansatExport();closeBackupMenu()" style="width:100%;justify-content:flex-start;gap:10px"><i class="fa-solid fa-download"></i><span>تصدير نسخة احتياطية (تنزيل ملف)</span></button>
+          <button class="secondary-btn" onclick="_mansatImport();closeBackupMenu()" style="width:100%;justify-content:flex-start;gap:10px"><i class="fa-solid fa-upload"></i><span>استيراد نسخة احتياطية (رفع ملف)</span></button>
+        </div>
+      </div>
+
     </div>
+    <script>
+      function openBackupMenu(){var m=document.getElementById('backupMenu');var b=document.getElementById('backupMainBtn');if(!m)return;var open=m.style.display!=='none'&&m.style.display!=='';if(open){closeBackupMenu();return;}m.style.display='flex';if(b){b.style.opacity='.7';}}
+      function closeBackupMenu(){var m=document.getElementById('backupMenu');var b=document.getElementById('backupMainBtn');if(m)m.style.display='none';if(b)b.style.opacity='';}
+    </script>
 
     <div class="view" id="view-audience">
       <div class="page-head"><div class="page-title"><div class="breadcrumb"><span>الجمهور</span></div><h1>تحليل الجمهور</h1><div class="subtitle">اعرف جمهورك عن قرب.</div></div><button class="primary-btn" onclick="toggleSegForm()"><i class="fa-solid fa-plus"></i><span>شريحة جمهور</span></button></div>
@@ -6323,7 +6362,7 @@ select option,.add-form select option{background:#141414;color:#ffffff}
 :root{--gw:linear-gradient(90deg,rgba(194,162,103,.1) 0%,rgba(194,162,103,1) 50%,rgba(194,162,103,.1) 100%)}
 .sidebar{position:relative}
 .sidebar::before{content:"" !important;position:absolute !important;top:0 !important;left:8% !important;right:8% !important;height:2.5px !important;background:var(--gw) !important;z-index:50 !important;pointer-events:none !important;box-shadow:0 0 12px rgba(194,162,103,.5) !important;display:block !important}
-.sidebar .brand-logo{box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 8px 30px rgba(194,162,103,.35),0 0 0 1px rgba(194,162,103,.4) !important}
+.sidebar .brand-logo{box-shadow:none !important;border:0 !important;background:transparent !important;outline:none !important}
 .sidebar .nav-item.active{box-shadow:inset -4px 0 0 var(--q-gold),0 0 20px rgba(194,162,103,.25) !important;background:linear-gradient(90deg,rgba(194,162,103,.15),rgba(194,162,103,.05)) !important}
 .sidebar .nav-item.active i,.sidebar .nav-item.active .nav-logo{filter:drop-shadow(0 0 6px rgba(194,162,103,.6))}
 .sidebar .avatar{box-shadow:0 0 0 1.5px var(--q-gold),0 6px 18px rgba(194,162,103,.3)}
@@ -8074,13 +8113,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
 
   function addBackupButton(){
-    var brand=document.querySelector('.sidebar .brand');if(!brand||document.getElementById('qBackupBtn'))return;
-    var b=document.createElement('button');b.id='qBackupBtn';b.innerHTML='<i class="fa-solid fa-cloud-arrow-down"></i>';b.onclick=qOpenBackup;
-    brand.appendChild(b);
-    qUpdateBackupUI();
+    // Backup is now exposed only in the Settings page — no floating
+    // button in the sidebar. Keep any previously-added button out too.
+    var existing=document.getElementById('qBackupBtn');if(existing)existing.remove();
   }
 
   function checkWeeklyNag(){
+    // Nag is off — backup lives only in Settings.
+    return;
     var last=localStorage.getItem('atyaf_last_backup')||'';
     var days=last?Math.floor((Date.now()-new Date(last))/86400000):999;
     var dismissedAt=localStorage.getItem('atyaf_nag_dismissed_at');
