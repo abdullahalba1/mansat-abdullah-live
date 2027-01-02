@@ -3588,13 +3588,15 @@ function tkRenderTabs(){
     const p=a.filter(t=>t.status==='partial').length;
     const n=a.filter(t=>t.status==='pending').length;
     const gem=gems[i%gems.length];
+    const curSt=window._tkStatus||'all';
+    const on=(k)=>curSt===k?' is-on':'';
     return `<div class="tk-year-tab ${gem} is-active is-single">
-      <div class="ty-head"><span class="ty-y">${y}</span></div>
+      <div class="ty-head"><span class="ty-y">${y}</span>${curSt!=='all'?`<button type="button" class="ty-clear" onclick="tkSetStatus('all')" title="إلغاء الفلترة">×</button>`:''}</div>
       <div class="ty-stats">
-        <span class="ty-st"><b>${a.length}</b><em>إجمالي</em></span>
-        <span class="ty-st s-done"><b>${d}</b><em>منجزة</em></span>
-        <span class="ty-st s-pen"><b>${n}</b><em>غير منجزة</em></span>
-        <span class="ty-st s-par"><b>${p}</b><em>جزئية</em></span>
+        <button type="button" class="ty-st${on('all')}" onclick="tkSetStatus('all')"><b>${a.length}</b><em>إجمالي</em></button>
+        <button type="button" class="ty-st s-done${on('done')}" onclick="tkSetStatus('done')"><b>${d}</b><em>منجزة</em></button>
+        <button type="button" class="ty-st s-pen${on('pending')}" onclick="tkSetStatus('pending')"><b>${n}</b><em>غير منجزة</em></button>
+        <button type="button" class="ty-st s-par${on('partial')}" onclick="tkSetStatus('partial')"><b>${p}</b><em>جزئية</em></button>
       </div>
     </div>`;
   }).join('');
@@ -4870,7 +4872,10 @@ function renderTasks(){
     yrSel.value=prev||'all';
     _tkYear=yrSel.value;
   }
-  const yrTasks=_tkYear==='all'?tasks:tasks.filter(t=>{const d=(t.day||t.completedDay||'');return d.slice(0,4)===_tkYear;});
+  let yrTasks=_tkYear==='all'?tasks:tasks.filter(t=>{const d=(t.day||t.completedDay||'');return d.slice(0,4)===_tkYear;});
+  // Optional status filter set by clicking a stat pill
+  const _st=window._tkStatus;
+  if(_st && _st!=='all'){yrTasks=yrTasks.filter(t=>t.status===_st);}
   const total=yrTasks.length,done=yrTasks.filter(t=>t.status==='done').length,rem=total-done;
   const pct=total?Math.round(done/total*100):0;
   const partial=yrTasks.filter(t=>t.status==='partial').length;
@@ -4951,9 +4956,14 @@ function renderTasks(){
   const showYearHeads=(_tkYear==='all');
   // Count per year across the whole filtered set (for header labels)
   const yearCounts={};if(showYearHeads){sorted.forEach(t=>{const y=(t.day||t.completedDay||'').slice(0,4);if(/^\d{4}$/.test(y))yearCounts[y]=(yearCounts[y]||0)+1;});}
+  // Per-year running counter so each year restarts at 1
+  const yrSeq={};
   let lastYr=null;
   tbody.innerHTML=slice.map((t,i)=>{
     const st=t.status;
+    const yKey=(t.day||t.completedDay||'').slice(0,4)||'no';
+    yrSeq[yKey]=(yrSeq[yKey]||0)+1;
+    const seqNum=yrSeq[yKey];
     let head='';
     if(showYearHeads){
       const y=(t.day||t.completedDay||'').slice(0,4);
@@ -4961,7 +4971,7 @@ function renderTasks(){
       if(yLbl!==lastYr){lastYr=yLbl;const canClick=/^\d{4}$/.test(y);head=`<button type="button" class="tk-year-head" ${canClick?`onclick="_tkYear='${y}';_tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value='${y}';_tkPage=0;tkUpdateLock();renderTasks();"`:''} title="${canClick?'اعرض مهام هذه السنة فقط':''}"><span class="tk-year-head-lbl">${yLbl}</span><span class="tk-year-head-cnt">${(yearCounts[y]||0)} مهمة</span>${canClick?'<i class="fa-solid fa-filter tk-year-head-ic"></i>':''}</button>`;}
     }
     return head+`<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}" data-task-id="${t.id}" id="taskRow-${t.id}">
-      <span class="tk-seq">${start+i+1}</span>
+      <span class="tk-seq">${seqNum}</span>
       <div class="tk-title"><span class="tk-title-text">${t.title}</span><small onclick="editTaskTitle(${t.id})" style="cursor:pointer">عدّل</small>${t.note?`<span class="tk-note-inline">${t.note}</span>`:''}</div>
       <span class="tk-date" onclick="editTaskDate(${t.id})" title="اضغط لتغيير التاريخ" style="cursor:pointer">${_shortDate(t.day)}</span>
       <button class="tk-ck ${st==='done'?'on-done':''}" onclick="setTaskStatus(${t.id},'${st==='done'?'pending':'done'}')" title="تمت">✓</button>
