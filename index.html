@@ -1677,6 +1677,7 @@ select option{background:#fff;color:#000}
             <button class="tab-pill" onclick="tkPage(-1)">التالي <i class="fa-solid fa-chevron-left"></i></button>
           </div>
         </div>
+        <div id="tkYearGallery" class="tk-gallery"></div>
         <div id="tkYearTabs" class="tk-year-tabs"></div>
         <div class="tk-grid-head">
           <div class="tk-card tk-head-row">
@@ -3525,14 +3526,37 @@ function tkUpdateLock(){
   b.classList.toggle('on',on);
   const gl=b.querySelector('.tk-lock-glyph');if(gl)gl.textContent=on?'🔓':'🔒';
 }
-function tkSelectYear(y){window._tkYear=y;window._tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value=y;_tkPage=0;tkUpdateLock();renderTasks();}
+function tkSelectYear(y){window._tkYear=y;window._tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value=y;_tkPage=0;tkUpdateLock();renderTasks();window.scrollTo({top:document.querySelector('.tk-card-head').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
+function tkBackGallery(){window._tkYear='all';window._tkYearTouched=false;const s=document.getElementById('tkYearFilter');if(s)s.value='all';tkUpdateLock();renderTasks();}
+function tkRenderGallery(){
+  const host=document.getElementById('tkYearGallery');if(!host)return;
+  const gems=['qc-emerald','qc-ruby','qc-turquoise','qc-agate','qc-iron','qc-pearl'];
+  const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
+  if(!years.length){host.innerHTML='<div style="padding:60px 20px;text-align:center;opacity:.8">لا توجد مهام بعد — أضف أول مهمة من النموذج أعلاه.</div>';return;}
+  host.innerHTML=years.map((y,i)=>{
+    const a=tasks.filter(t=>(t.day||'').slice(0,4)===y);
+    const d=a.filter(t=>t.status==='done').length;
+    const p=a.filter(t=>t.status==='partial').length;
+    const n=a.filter(t=>t.status==='pending').length;
+    const gem=gems[i%gems.length];
+    return `<button type="button" class="tk-poster qc-card ${gem}" onclick="tkSelectYear('${y}')">
+      <div class="tk-poster-year">${y}</div>
+      <div class="tk-poster-sub">حصيلة السنة</div>
+      <div class="tk-poster-stats">
+        <div class="st s-tot"><span class="st-n">${a.length}</span><span class="st-l">الإجمالي</span></div>
+        <div class="st s-done"><span class="st-n">${d}</span><span class="st-l">المنجزة</span></div>
+        <div class="st s-pen"><span class="st-n">${n}</span><span class="st-l">غير المنجزة</span></div>
+        <div class="st s-par"><span class="st-n">${p}</span><span class="st-l">الجزئية</span></div>
+      </div>
+    </button>`;
+  }).join('');
+}
 function tkEditYear(){const cur=(window._tkYear&&window._tkYear!=='all')?window._tkYear:new Date().getFullYear();const v=prompt('أدخل السنة (YYYY):',cur);if(!v)return;const y=String(v).trim();if(!/^\d{4}$/.test(y)){alert('أدخل سنة مكوّنة من 4 أرقام.');return;}tkSelectYear(y);}
 function tkRenderTabs(){
   const host=document.getElementById('tkYearTabs');if(!host)return;
   const gems=['qc-emerald','qc-ruby','qc-turquoise','qc-agate','qc-iron','qc-pearl'];
   const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
   if(!years.length){host.innerHTML='';return;}
-  if(_tkYear==='all'||!years.includes(_tkYear)){window._tkYear=years[0];const s=document.getElementById('tkYearFilter');if(s)s.value=years[0];}
   host.innerHTML=years.map((y,i)=>{
     const a=tasks.filter(t=>(t.day||'').slice(0,4)===y).length;
     const gem=gems[i%gems.length];
@@ -4838,9 +4862,37 @@ function renderTasks(){
   // Year comparison card
   try{renderYearCompare();}catch(e){}
   try{tkUpdateLock();}catch(e){}
-  // Year tabs — always render above the table
-  try{tkRenderTabs();}catch(e){}
-  try{const back=document.getElementById('tkBackToGallery');if(back)back.style.display='none';}catch(e){}
+  // Gallery (landing) vs tabs+table (year detail)
+  try{
+    const isAll=(_tkYear==='all');
+    const gal=document.getElementById('tkYearGallery');
+    const tabs=document.getElementById('tkYearTabs');
+    const gridHead=document.querySelector('.tk-grid-head');
+    const back=document.getElementById('tkBackToGallery');
+    const pager=document.querySelector('.tk-pager');
+    const center=document.getElementById('tkYearCenter');
+    const stats=document.getElementById('tkYearStats');
+    if(isAll){
+      if(gal){tkRenderGallery();gal.style.display='';}
+      if(tabs)tabs.style.display='none';
+      if(gridHead)gridHead.style.display='none';
+      if(tbody)tbody.style.display='none';
+      if(back)back.style.display='none';
+      if(pager)pager.style.display='none';
+      if(center)center.style.display='none';
+      if(stats)stats.style.display='none';
+      return;
+    } else {
+      if(gal)gal.style.display='none';
+      if(tabs){tkRenderTabs();tabs.style.display='';}
+      if(gridHead)gridHead.style.display='';
+      if(tbody)tbody.style.display='';
+      if(back)back.style.display='';
+      if(pager)pager.style.display='';
+      if(center)center.style.display='';
+      if(stats)stats.style.display='';
+    }
+  }catch(e){}
   // Banner
   const banner=g('tkBanner');
   if(banner){
@@ -5845,6 +5897,20 @@ body::after{opacity:.1;filter:none}
 .tk-year-head-cnt{font-size:11px;opacity:.75;font-weight:600;margin-right:auto}
 .tk-year-head-ic{font-size:11px;opacity:.6;color:#0E7A5F}
 .tk-year-head:first-child{margin-top:0}
+/* Year posters gallery (landing) */
+.tk-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;padding:12px 4px 4px}
+.tk-poster{position:relative;display:flex;flex-direction:column;justify-content:space-between;aspect-ratio:3/4;padding:26px 22px;border-radius:20px;cursor:pointer;text-align:center;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease;border:1px solid rgba(255,255,255,.22)}
+.tk-poster:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+.tk-poster-year{font-size:clamp(52px,9vw,92px);font-weight:900;line-height:1;letter-spacing:1px;color:inherit;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;text-shadow:0 4px 18px rgba(0,0,0,.35);margin-top:16px;text-align:center;font-variant-numeric:tabular-nums}
+.tk-poster-sub{font-size:14px;opacity:.85;font-weight:700;letter-spacing:1px;margin-top:8px}
+.tk-poster-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}
+.tk-poster-stats .st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 8px;border-radius:12px;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 12px rgba(0,0,0,.18);color:#111}
+.tk-poster-stats .st-n{font-size:24px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.tk-poster-stats .st-l{font-size:10px;opacity:.75;font-weight:700;letter-spacing:.3px;color:#111}
+.tk-poster-stats .s-tot .st-n{color:#111}
+.tk-poster-stats .s-done .st-n{color:#0E7A5F}
+.tk-poster-stats .s-pen .st-n{color:#C1272D}
+.tk-poster-stats .s-par .st-n{color:#B45309}
 /* Year tabs bar */
 .tk-year-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 4px;margin-bottom:6px}
 .tk-year-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35) !important;cursor:pointer;transition:all .18s ease;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;font-size:14px;font-weight:800;opacity:1;filter:none}
