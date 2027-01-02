@@ -1149,7 +1149,13 @@ select option{background:#fff;color:#000}
       }
       function _mansatCollect(){
         var data={_mansat:1,_date:new Date().toISOString()};
-        try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('atyaf_')===0&&k!=='atyaf_ai_key')data[k]=localStorage.getItem(k);}}catch(e){}
+        // Flush in-memory arrays into localStorage so the backup captures the
+        // latest edits the user made in this session before downloading.
+        try{if(typeof tasks!=='undefined'&&Array.isArray(tasks))localStorage.setItem('atyaf_tasks',JSON.stringify(tasks));}catch(e){}
+        try{if(typeof scheduled!=='undefined'&&Array.isArray(scheduled))localStorage.setItem('atyaf_scheduled',JSON.stringify(scheduled));}catch(e){}
+        try{if(typeof accounts!=='undefined'&&Array.isArray(accounts))localStorage.setItem('atyaf_accounts',JSON.stringify(accounts));}catch(e){}
+        try{if(typeof videos!=='undefined'&&Array.isArray(videos))localStorage.setItem('atyaf_videos',JSON.stringify(videos));}catch(e){}
+        try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('atyaf_')===0&&k!=='atyaf_ai_key'&&k.slice(-3)!=='__t')data[k]=localStorage.getItem(k);}}catch(e){}
         return data;
       }
       async function _mansatExport(){
@@ -1172,9 +1178,14 @@ select option{background:#fff;color:#000}
               if(!src||typeof src!=='object')return;
               Object.keys(src).forEach(function(k){
                 var v=src[k];
-                if(k.indexOf('atyaf_')===0&&v!=null){
+                if(k.indexOf('atyaf_')===0&&v!=null&&k.slice(-3)!=='__t'){
                   var str=(typeof v==='string')?v:JSON.stringify(v);
-                  try{localStorage.setItem(k,str);n++;}catch(e){}
+                  try{localStorage.setItem(k,str);
+                    // Stamp with current time so the cloud sync treats the
+                    // imported value as the freshest copy and pushes it,
+                    // instead of overwriting it with an older cloud snapshot.
+                    localStorage.setItem(k+'__t',String(Date.now()));
+                    n++;}catch(e){}
                 }
               });
             }
