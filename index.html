@@ -1673,8 +1673,7 @@ select option{background:#fff;color:#000}
             <button type="button" id="tkYearLock" class="tk-year-lock" title="أحمر = السنة لم تُغيَّر يدويّاً · أخضر = غُيّرت يدويّاً"><span class="tk-lock-glyph">🔒</span></button>
           </div>
           <div class="tk-pager">
-            <button class="tab-pill" onclick="tkPage(1)"><i class="fa-solid fa-chevron-right"></i> السابق</button>
-            <button class="tab-pill" onclick="tkPage(-1)">التالي <i class="fa-solid fa-chevron-left"></i></button>
+            <select id="tkPagerSel" class="tab-pill tk-pager-sel" onchange="tkPagerPick(this.value)"></select>
           </div>
         </div>
         <div id="tkYearGallery" class="tk-gallery"></div>
@@ -3539,8 +3538,19 @@ function tkUpdateLock(){
   b.classList.toggle('on',on);
   const gl=b.querySelector('.tk-lock-glyph');if(gl)gl.textContent=on?'🔓':'🔒';
 }
-function tkSelectYear(y){window._tkYear=y;window._tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value=y;_tkPage=0;tkUpdateLock();renderTasks();window.scrollTo({top:document.querySelector('.tk-card-head').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
-function tkBackGallery(){window._tkYear='all';window._tkYearTouched=false;const s=document.getElementById('tkYearFilter');if(s)s.value='all';tkUpdateLock();renderTasks();}
+function tkSelectYear(y){window._tkYear=y;window._tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value=y;const p=document.getElementById('tkPagerSel');if(p)p.value=y;_tkPage=0;tkUpdateLock();renderTasks();window.scrollTo({top:document.querySelector('.tk-card-head').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
+function tkPagerPick(v){if(v==='all')tkBackGallery();else tkSelectYear(v);}
+function tkRenderPagerSel(){
+  const sel=document.getElementById('tkPagerSel');if(!sel)return;
+  const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].map(Number).sort((a,b)=>b-a);
+  // Expose next calendar year 1-2 days before Dec 31
+  const now=new Date();const cy=now.getFullYear();const dec30=new Date(cy,11,30);
+  if(now>=dec30 && !years.includes(cy+1)) years.unshift(cy+1);
+  const cur=window._tkYear||'all';
+  sel.innerHTML='<option value="all">الكل</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  sel.value=cur;
+}
+function tkBackGallery(){window._tkYear='all';window._tkYearTouched=false;const s=document.getElementById('tkYearFilter');if(s)s.value='all';const p=document.getElementById('tkPagerSel');if(p)p.value='all';tkUpdateLock();renderTasks();}
 function tkRenderGallery(){
   const host=document.getElementById('tkYearGallery');if(!host)return;
   const gems=['qc-emerald','qc-ruby','qc-turquoise','qc-agate','qc-iron','qc-pearl'];
@@ -4886,6 +4896,7 @@ function renderTasks(){
   // Year comparison card
   try{renderYearCompare();}catch(e){}
   try{tkUpdateLock();}catch(e){}
+  try{tkRenderPagerSel();}catch(e){}
   // Gallery (landing) vs tabs+table (year detail)
   try{
     const isAll=(_tkYear==='all');
