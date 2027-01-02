@@ -3256,6 +3256,17 @@ function setDashPeriod(p,btn){
 setInterval(tickClock,1000);tickClock();
 setTimeout(renderHadith,50);
 window._vidYear=window._vidYear||'all';
+// Keep the channel gallery in sync with any change to the episodes list —
+// whether it comes from this tab, a background cloud-sync pull, or another tab.
+(function(){
+  if(window.__chGalleryWired)return;window.__chGalleryWired=true;
+  function refresh(){try{if(document.getElementById('view-channel')&&typeof renderChannel==='function')renderChannel();}catch(e){}}
+  try{window.addEventListener('storage',function(e){if(e&&e.key==='atyaf_videos'){try{videos=JSON.parse(e.newValue||'[]')||videos;}catch(_){}refresh();}});}catch(e){}
+  try{
+    var oSet=localStorage.setItem.bind(localStorage);
+    localStorage.setItem=function(k,v){var r=oSet(k,v);if(k==='atyaf_videos'){try{videos=JSON.parse(v)||videos;}catch(_){}setTimeout(refresh,0);}return r;};
+  }catch(e){}
+})();
 function vidSelectYear(y){window._vidYear=y;const p=document.getElementById('vidPagerSel');if(p)p.value=y;renderChannel();window.scrollTo({top:document.querySelector('#view-channel .card.glass .tk-card-head').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
 function vidBackGallery(){window._vidYear='all';const p=document.getElementById('vidPagerSel');if(p)p.value='all';renderChannel();}
 function vidPagerPick(v){if(v==='all')vidBackGallery();else vidSelectYear(v);}
