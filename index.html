@@ -2126,6 +2126,8 @@ select option{background:#fff;color:#000}
         <div id="backupMenu" style="display:none;margin-top:12px;display:none;gap:10px;flex-direction:column">
           <button class="secondary-btn" onclick="_mansatExport();closeBackupMenu()" style="width:100%;justify-content:flex-start;gap:10px"><i class="fa-solid fa-download"></i><span>تصدير نسخة احتياطية (تنزيل ملف)</span></button>
           <button class="secondary-btn" onclick="_mansatImport();closeBackupMenu()" style="width:100%;justify-content:flex-start;gap:10px"><i class="fa-solid fa-upload"></i><span>استيراد نسخة احتياطية (رفع ملف)</span></button>
+          <button class="secondary-btn" onclick="document.getElementById('setCsvFile').click()" style="width:100%;justify-content:flex-start;gap:10px"><i class="fa-solid fa-file-csv"></i><span>استيراد حلقات من ملف CSV</span></button>
+          <input type="file" id="setCsvFile" accept=".csv,text/csv" style="display:none" onchange="importCSV(event);closeBackupMenu()">
         </div>
       </div>
 
