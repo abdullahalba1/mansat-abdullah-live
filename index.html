@@ -3540,6 +3540,7 @@ function tkUpdateLock(){
 }
 function tkSelectYear(y){window._tkYear=y;window._tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value=y;const p=document.getElementById('tkPagerSel');if(p)p.value=y;_tkPage=0;tkUpdateLock();renderTasks();window.scrollTo({top:document.querySelector('.tk-card-head').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
 function tkPagerPick(v){if(v==='all')tkBackGallery();else tkSelectYear(v);}
+function tkSetStatus(s){window._tkStatus=(s==='all')?null:s;_tkPage=0;renderTasks();}
 function tkRenderPagerSel(){
   const sel=document.getElementById('tkPagerSel');if(!sel)return;
   const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].map(Number).sort((a,b)=>b-a);
