@@ -1602,12 +1602,13 @@ select option{background:#fff;color:#000}
       </div>
 
       <!-- Top stats: 3 KPIs + big ring -->
-      <div class="card glass" style="margin-bottom:14px;padding:22px">
-        <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-mute)">
+      <div class="card glass qc-card qc-emerald" style="margin-bottom:14px;padding:22px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap">
+          <button onclick="tkExportMenu(event)" class="qc-btn"><i class="fa-solid fa-download"></i> تصدير</button>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.85)">
             <i class="fa-regular fa-calendar"></i>
             <span>السنة</span>
-            <select id="tkYearFilter" onchange="_tkYear=this.value;renderTasks()" style="background:#0a0a0a;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer"></select>
+            <select id="tkYearFilter" onchange="_tkYear=this.value;renderTasks()" style="background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer"></select>
           </label>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr) 200px;gap:20px;align-items:center">
@@ -1629,18 +1630,29 @@ select option{background:#fff;color:#000}
       </div>
 
       <!-- Period cards -->
-      <div class="tk-periods">
-        <div class="tk-per"><div class="tk-per-head">اليوم</div><div class="tk-per-row"><span>أضفت</span><b id="tkAddToday" class="tk-per-add">0</b></div><div class="tk-per-row"><span>أتممت</span><b id="tkDoneToday" class="tk-per-done">0</b></div><div class="tk-per-bar"><div id="tkBarToday"></div></div></div>
-        <div class="tk-per"><div class="tk-per-head">أسبوع</div><div class="tk-per-row"><span>أضفت</span><b id="tkAddWeek" class="tk-per-add">0</b></div><div class="tk-per-row"><span>أتممت</span><b id="tkDoneWeek" class="tk-per-done">0</b></div><div class="tk-per-bar"><div id="tkBarWeek"></div></div></div>
-        <div class="tk-per"><div class="tk-per-head">شهر</div><div class="tk-per-row"><span>أضفت</span><b id="tkAddMonth" class="tk-per-add">0</b></div><div class="tk-per-row"><span>أتممت</span><b id="tkDoneMonth" class="tk-per-done">0</b></div><div class="tk-per-bar"><div id="tkBarMonth"></div></div></div>
-        <div class="tk-per"><div class="tk-per-head">سنة</div><div class="tk-per-row"><span>أضفت</span><b id="tkAddYear" class="tk-per-add">0</b></div><div class="tk-per-row"><span>أتممت</span><b id="tkDoneYear" class="tk-per-done">0</b></div><div class="tk-per-bar"><div id="tkBarYear"></div></div></div>
+      <div class="card qc-card qc-iron" style="padding:14px;margin-bottom:14px">
+        <div class="tk-periods" style="margin:0">
+          <div class="tk-per"><div class="tk-per-head">اليوم</div><div class="tk-per-row"><span>أضفت</span><b id="tkAddToday" class="tk-per-add">0</b></div><div class="tk-per-row"><span>أتممت</span><b id="tkDoneToday" class="tk-per-done">0</b></div><div class="tk-per-bar"><div id="tkBarToday"></div></div></div>
+          <div class="tk-per"><div class="tk-per-head">أسبوع</div><div class="tk-per-row"><span>أضفت</span><b id="tkAddWeek" class="tk-per-add">0</b></div><div class="tk-per-row"><span>أتممت</span><b id="tkDoneWeek" class="tk-per-done">0</b></div><div class="tk-per-bar"><div id="tkBarWeek"></div></div></div>
+          <div class="tk-per"><div class="tk-per-head">شهر</div><div class="tk-per-row"><span>أضفت</span><b id="tkAddMonth" class="tk-per-add">0</b></div><div class="tk-per-row"><span>أتممت</span><b id="tkDoneMonth" class="tk-per-done">0</b></div><div class="tk-per-bar"><div id="tkBarMonth"></div></div></div>
+          <div class="tk-per"><div class="tk-per-head">سنة</div><div class="tk-per-row"><span>أضفت</span><b id="tkAddYear" class="tk-per-add">0</b></div><div class="tk-per-row"><span>أتممت</span><b id="tkDoneYear" class="tk-per-done">0</b></div><div class="tk-per-bar"><div id="tkBarYear"></div></div></div>
+        </div>
+      </div>
+
+      <!-- Year comparison card -->
+      <div class="card qc-card qc-agate" style="padding:18px;margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="margin:0;font-size:15px;font-weight:700"><i class="fa-solid fa-chart-column" style="margin-left:8px"></i>مقارنة السنوات</h3>
+          <span style="font-size:12px;opacity:.85">تطوّرك عبر الزمن</span>
+        </div>
+        <div id="tkYearCompare" style="font-size:13px"></div>
       </div>
 
       <!-- Celebration banner -->
       <div id="tkBanner" class="tk-banner" style="display:none"></div>
 
       <!-- Add task -->
-      <div class="card glass" style="margin:14px 0">
+      <div class="card glass qc-card qc-turquoise" style="margin:14px 0">
         <div class="card-head"><div><div class="card-title"><i class="fa-solid fa-circle-plus"></i>إضافة مهمة</div></div></div>
         <div class="add-form-grid">
           <div style="grid-column:span 2"><label>عنوان المهمة</label><input id="taskTitleInp" placeholder="ماذا ستنجز؟"></div>
@@ -1652,7 +1664,7 @@ select option{background:#fff;color:#000}
       </div>
 
       <!-- Tasks table -->
-      <div class="card glass">
+      <div class="card glass qc-card qc-pearl">
         <div class="card-head">
           <div><div class="card-title"><i class="fa-solid fa-table-list"></i>جدول المهام</div></div>
           <div class="tk-pager">
@@ -4773,10 +4785,12 @@ function renderTasks(){
   if(g('tkPartial'))g('tkPartial').textContent=partial;
   if(g('tkPct'))g('tkPct').textContent=pct+'%';
   const arc=g('tkRingArc');if(arc){const C=2*Math.PI*58;arc.setAttribute('stroke-dasharray',C);arc.setAttribute('stroke-dashoffset',C*(1-pct/100));}
-  // Periods
+  // Periods — filtered by year too; for a past year, baseline = Dec 31 of that year
+  const curYr=new Date().getFullYear();
+  const perNow=(_tkYear!=='all'&&Number(_tkYear)!==curYr)?new Date(Number(_tkYear),11,31,23,59,59):now;
   [['day','Today'],['week','Week'],['month','Month'],['year','Year']].forEach(([p,lbl])=>{
     const key=p.charAt(0).toUpperCase()+p.slice(1);
-    const a=tasks.filter(t=>_withinPeriod(t.day,now,p));
+    const a=yrTasks.filter(t=>_withinPeriod(t.day,perNow,p));
     const d=a.filter(t=>t.status==='done').length;
     const add=a.length;
     const pctP=add?Math.round(d/add*100):0;
@@ -4785,6 +4799,8 @@ function renderTasks(){
     if(ed)ed.textContent=d;
     if(bar)bar.style.width=pctP+'%';
   });
+  // Year comparison card
+  try{renderYearCompare();}catch(e){}
   // Banner
   const banner=g('tkBanner');
   if(banner){
@@ -4792,9 +4808,9 @@ function renderTasks(){
     else if(total>0&&done/total>=.8){banner.textContent='🔥 اقتربت — أنجزت '+pct+'٪ من مهامك';banner.style.display='';}
     else banner.style.display='none';
   }
-  // Table
-  if(!tasks.length){tbody.innerHTML='<div style="padding:40px;color:var(--text-mute);text-align:center">لا توجد مهام بعد — أضف أول مهمة من النموذج أعلاه</div>';const pl=g('tkPageLbl');if(pl)pl.textContent='صفحة 1 من 1';return;}
-  const sorted=[...tasks].sort((a,b)=>(b.id||0)-(a.id||0));
+  // Table — filtered by year
+  if(!yrTasks.length){tbody.innerHTML='<div style="padding:40px;color:var(--text-mute);text-align:center">لا توجد مهام '+(_tkYear==='all'?'بعد — أضف أول مهمة من النموذج أعلاه':'لسنة '+_tkYear)+'</div>';const pl=g('tkPageLbl');if(pl)pl.textContent='صفحة 1 من 1';return;}
+  const sorted=[...yrTasks].sort((a,b)=>(b.id||0)-(a.id||0));
   const totalPages=Math.max(1,Math.ceil(sorted.length/_TK_PER_PAGE));
   if(_tkPage>=totalPages)_tkPage=totalPages-1;
   const start=_tkPage*_TK_PER_PAGE;
@@ -4828,6 +4844,51 @@ function addTask(){
   ['taskTitleInp','taskNoteInp'].forEach(i=>{if(g(i))g(i).value='';});
   if(g('taskStatusInp'))g('taskStatusInp').value='pending';
   renderTasks();
+}
+function renderYearCompare(){
+  const host=document.getElementById('tkYearCompare');if(!host)return;
+  const map={};tasks.forEach(t=>{const y=(t.day||t.completedDay||'').slice(0,4);if(!/^\d{4}$/.test(y))return;(map[y]=map[y]||[]).push(t);});
+  const years=Object.keys(map).sort((a,b)=>b-a);
+  if(!years.length){host.innerHTML='<div style="padding:18px;text-align:center;opacity:.8">لا توجد مهام بعد</div>';return;}
+  const maxPct=100;
+  let html='<div class="ycmp-row hd"><div>السنة</div><div>شريط الإنجاز</div><div>الإجمالي</div><div>المنجزة</div><div>المتبقية</div><div>النسبة</div></div>';
+  years.forEach(y=>{
+    const a=map[y];const d=a.filter(t=>t.status==='done').length;const rem=a.length-d;const pct=a.length?Math.round(d/a.length*100):0;
+    html+=`<div class="ycmp-row"><b>${y}</b><div class="ycmp-pbar"><div style="width:${Math.min(pct,maxPct)}%"></div></div><div class="num">${a.length}</div><div class="num">${d}</div><div class="num">${rem}</div><div class="pct">${pct}%</div></div>`;
+  });
+  host.innerHTML=html;
+}
+function tkExportMenu(ev){
+  ev&&ev.stopPropagation();
+  document.querySelectorAll('.qc-menu').forEach(m=>m.remove());
+  const btn=ev.currentTarget;const r=btn.getBoundingClientRect();
+  const m=document.createElement('div');m.className='qc-menu';
+  m.innerHTML='<div class="it" onclick="tkExport(\'csv\')"><i class="fa-solid fa-file-csv"></i> CSV — جدول بيانات</div>'+
+              '<div class="it" onclick="tkExport(\'json\')"><i class="fa-solid fa-file-code"></i> JSON</div>'+
+              '<div class="it" onclick="tkExport(\'clip\')"><i class="fa-solid fa-copy"></i> نسخ للحافظة</div>';
+  m.style.top=(r.bottom+window.scrollY+6)+'px';m.style.left=(r.left+window.scrollX)+'px';
+  document.body.appendChild(m);
+  setTimeout(()=>{document.addEventListener('click',function _c(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('click',_c);}},{once:false});},10);
+}
+function tkExport(fmt){
+  const yr=window._tkYear||'all';
+  const rows=(yr==='all'?tasks:tasks.filter(t=>(t.day||t.completedDay||'').slice(0,4)===yr));
+  const stMap={done:'تمت',partial:'جزئياً',pending:'لم تُنفذ',no:'ملغاة'};
+  const name='مهامي_'+(yr==='all'?'كل_السنوات':yr);
+  if(fmt==='csv'){
+    const esc=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+    const lines=['العنوان,التاريخ,الحالة,الملاحظة'];
+    rows.forEach(t=>lines.push([esc(t.title),esc(t.day||''),esc(stMap[t.status]||t.status||''),esc(t.note||'')].join(',')));
+    const blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.csv';a.click();
+  } else if(fmt==='json'){
+    const blob=new Blob([JSON.stringify(rows,null,2)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.json';a.click();
+  } else if(fmt==='clip'){
+    const txt=rows.map(t=>`• ${t.title} — ${t.day||''} — ${stMap[t.status]||t.status||''}`).join('\n');
+    navigator.clipboard.writeText(txt).then(()=>{try{toast&&toast('✅ نُسخ '+rows.length+' مهمة');}catch(e){alert('نُسخ '+rows.length+' مهمة');}});
+  }
+  document.querySelectorAll('.qc-menu').forEach(m=>m.remove());
 }
 function toggleTask(id){setTaskStatus(id, (tasks.find(x=>x.id===id)||{}).status==='done'?'pending':'done');}
 function delTask(id){tasks=tasks.filter(t=>t.id!==id);SS('atyaf_tasks',tasks);renderTasks();try{renderScheduled();}catch(e){}}
@@ -5647,6 +5708,69 @@ body::after{opacity:.1;filter:none}
 /* matte cards: flat, no gloss */
 .glass{background:#141414;border:1px solid #ffffff;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .q-d-year.glass{background:rgba(232,226,236,.45) !important;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.55) !important;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.08)}
+
+/* ========== Qatif-inspired gemstone cards (tasks page) ========== */
+.qc-card{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.15) !important;border-radius:16px}
+.qc-card::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.10;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='white' stroke-width='1.1'><circle cx='60' cy='60' r='30'/><circle cx='60' cy='60' r='18'/><path d='M60 30L60 90M30 60L90 60M39 39L81 81M81 39L39 81'/><path d='M60 30L69 51L90 60L69 69L60 90L51 69L30 60L51 51Z'/><path d='M0 60L30 60M90 60L120 60M60 0L60 30M60 90L60 120'/></g></svg>");background-size:160px 160px;background-repeat:repeat;mix-blend-mode:overlay}
+.qc-card>*{position:relative;z-index:1}
+/* gemstone variants — each unique, strong contrast text */
+.qc-agate{background:linear-gradient(145deg,#8B1E1E,#6a1616) !important;color:#fff !important}
+.qc-turquoise{background:linear-gradient(145deg,#40C4C8,#2d9b9e) !important;color:#08323a !important}
+.qc-ruby{background:linear-gradient(145deg,#C1272D,#951f23) !important;color:#fff !important}
+.qc-emerald{background:linear-gradient(145deg,#0E7A5F,#0a5a45) !important;color:#fff !important}
+.qc-iron{background:linear-gradient(145deg,#6E7278,#53575c) !important;color:#fff !important}
+.qc-pearl{background:linear-gradient(145deg,#F5F1E8,#e8e2cf) !important;color:#1a1a1a !important}
+.qc-pearl.qc-card::before,.qc-turquoise.qc-card::before{mix-blend-mode:multiply;opacity:.12}
+.qc-pearl.qc-card::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='1.1'><circle cx='60' cy='60' r='30'/><circle cx='60' cy='60' r='18'/><path d='M60 30L60 90M30 60L90 60M39 39L81 81M81 39L39 81'/><path d='M60 30L69 51L90 60L69 69L60 90L51 69L30 60L51 51Z'/></g></svg>")}
+/* Readable labels/values inside gemstone cards */
+.qc-card .tk-mini-val{color:inherit !important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.qc-card.qc-pearl .tk-mini-val{text-shadow:none}
+.qc-card .tk-mini-lbl{color:inherit !important;opacity:.88;font-weight:700}
+.qc-card .tk-mini-ic{color:inherit !important;opacity:.95}
+.qc-card .tk-per{background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.18) !important;color:inherit}
+.qc-card.qc-pearl .tk-per{background:rgba(0,0,0,.05) !important;border:1px solid rgba(0,0,0,.08) !important}
+.qc-card .tk-per-head{color:inherit !important;opacity:.95;font-weight:800}
+.qc-card .tk-per-row{color:inherit !important;opacity:.9}
+.qc-card .tk-per-row b{color:inherit !important}
+.qc-card .tk-per-bar{background:rgba(255,255,255,.18) !important}
+.qc-card.qc-pearl .tk-per-bar{background:rgba(0,0,0,.08) !important}
+.qc-card .tk-per-bar>div{background:#fff !important}
+.qc-card.qc-pearl .tk-per-bar>div{background:#0E7A5F !important}
+/* Year comparison rows */
+.ycmp-row{display:grid;grid-template-columns:70px 1fr 70px 70px 70px 70px;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.18);font-size:13px}
+.qc-pearl .ycmp-row{border-bottom-color:rgba(0,0,0,.08)}
+.ycmp-row:last-child{border-bottom:0}
+.ycmp-row.hd{font-size:11px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,.3)}
+.ycmp-row b{font-weight:800;font-size:15px}
+.ycmp-row .num{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.ycmp-row .pct{text-align:center;font-weight:800}
+.ycmp-pbar{height:8px;background:rgba(255,255,255,.18);border-radius:4px;overflow:hidden}
+.ycmp-pbar>div{height:100%;background:linear-gradient(90deg,#fff,rgba(255,255,255,.75));border-radius:4px}
+.qc-card.qc-pearl .ycmp-pbar{background:rgba(0,0,0,.08)}
+.qc-card.qc-pearl .ycmp-pbar>div{background:linear-gradient(90deg,#0E7A5F,#40C4C8)}
+/* Export button */
+.qc-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.3);font-size:12px;cursor:pointer;font-family:inherit}
+.qc-btn:hover{background:rgba(0,0,0,.55)}
+.qc-pearl .qc-btn{background:rgba(0,0,0,.08);color:#1a1a1a;border-color:rgba(0,0,0,.2)}
+/* Pearl card overrides for the tasks table + add-task form */
+.qc-card.qc-pearl .tk-card{background:rgba(255,255,255,.55) !important;border:1px solid rgba(0,0,0,.08) !important;color:#1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.qc-card.qc-pearl .tk-head-row{background:rgba(0,0,0,.06) !important;color:#333 !important;border:1px solid rgba(0,0,0,.08) !important}
+.qc-card.qc-pearl .tk-card.done{background:rgba(14,122,95,.12) !important}
+.qc-card.qc-pearl .tk-title-text{color:#111 !important}
+.qc-card.qc-pearl .tk-note-inline,.qc-card.qc-pearl .tk-date,.qc-card.qc-pearl small{color:#555 !important}
+.qc-card.qc-pearl .card-title{color:#1a1a1a !important}
+.qc-card.qc-pearl .tab-pill{background:rgba(0,0,0,.06) !important;color:#1a1a1a !important;border:1px solid rgba(0,0,0,.15) !important}
+.qc-card.qc-pearl .tk-ck{background:rgba(0,0,0,.05) !important;border:1px solid rgba(0,0,0,.15) !important;color:#333 !important}
+.qc-card.qc-pearl #tkPageLbl{color:#555 !important}
+/* Turquoise card: add-task form — dark labels/inputs */
+.qc-card.qc-turquoise .card-title{color:#08323a !important}
+.qc-card.qc-turquoise label{color:#08323a !important;opacity:.9}
+.qc-card.qc-turquoise input,.qc-card.qc-turquoise select,.qc-card.qc-turquoise textarea{background:rgba(255,255,255,.85) !important;color:#08323a !important;border:1px solid rgba(8,50,58,.25) !important}
+.qc-card.qc-turquoise .primary-btn{background:#08323a !important;color:#fff !important;border:none}
+/* Export menu popup */
+.qc-menu{position:absolute;background:#141414;color:#eee;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:1000;font-size:13px}
+.qc-menu .it{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:6px;cursor:pointer}
+.qc-menu .it:hover{background:rgba(255,255,255,.06)}
 .glass-strong{background:#1a1a1a;border:1px solid #ffffff}
 .head-chip,.plat-chip{background:#181818;box-shadow:none}
 .plat-chip.on{background:rgba(74,120,168,.18);border-color:rgba(74,120,168,.6);box-shadow:none}
