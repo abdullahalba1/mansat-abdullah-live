@@ -1609,7 +1609,6 @@ select option{background:#fff;color:#000}
             <i class="fa-regular fa-calendar"></i>
             <span>السنة</span>
             <select id="tkYearFilter" onchange="_tkYear=this.value;_tkYearTouched=true;tkUpdateLock();renderTasks()" style="background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer"></select>
-            <button type="button" id="tkYearLock" class="tk-year-lock" title="أحمر = السنة لم تُغيَّر يدويّاً · أخضر = غُيّرت يدويّاً"><i class="fa-solid fa-lock"></i></button>
           </label>
         </div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr) 200px;gap:20px;align-items:center">
@@ -1672,6 +1671,7 @@ select option{background:#fff;color:#000}
           <div class="tk-pager">
             <button class="tab-pill" onclick="tkPage(1)"><i class="fa-solid fa-chevron-right"></i> السابق</button>
             <button class="tab-pill" onclick="tkPage(-1)">التالي <i class="fa-solid fa-chevron-left"></i></button>
+            <button type="button" id="tkYearLock" class="tk-year-lock" title="أحمر = السنة لم تُغيَّر يدويّاً · أخضر = غُيّرت يدويّاً"><i class="fa-solid fa-lock"></i></button>
           </div>
         </div>
         <div class="tk-grid-head">
