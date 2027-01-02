@@ -1603,6 +1603,13 @@ select option{background:#fff;color:#000}
 
       <!-- Top stats: 3 KPIs + big ring -->
       <div class="card glass" style="margin-bottom:14px;padding:22px">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-mute)">
+            <i class="fa-regular fa-calendar"></i>
+            <span>السنة</span>
+            <select id="tkYearFilter" onchange="_tkYear=this.value;renderTasks()" style="background:#0a0a0a;color:#fff;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer"></select>
+          </label>
+        </div>
         <div style="display:grid;grid-template-columns:repeat(4,1fr) 200px;gap:20px;align-items:center">
           <div class="tk-mini"><div class="tk-mini-ic" style="color:var(--accent)"><i class="fa-regular fa-clock"></i></div><div class="tk-mini-val" id="tkRemaining">0</div><div class="tk-mini-lbl">المتبقية</div></div>
           <div class="tk-mini"><div class="tk-mini-ic" style="color:#60a5fa"><i class="fa-regular fa-circle-half-stroke"></i></div><div class="tk-mini-val" id="tkPartial" style="color:#60a5fa">0</div><div class="tk-mini-lbl">جزئياً</div></div>
@@ -4737,16 +4744,29 @@ function renderDashIdeas(){
     <i class="fa-solid fa-arrow-left" style="color:var(--text-mute);font-size:11px;opacity:.5;margin-right:8px"></i>
   </div>`).join('')+'</div>';
 }
+window._tkYear=window._tkYear||'all';
 function renderTasks(){
   renderDashIdeas();renderDashDone();
   try{const nb=document.getElementById('navBadgeTasks');if(nb){const pend=tasks.filter(t=>t.status==='pending'||t.status==='partial').length;nb.textContent=pend;nb.style.display=pend?'':'none';}}catch(e){}
   try{const nba=document.getElementById('navBadgeAccounts');if(nba){const n=(accounts||[]).length;nba.textContent=n;nba.style.display=n?'':'none';}}catch(e){}
   const tbody=document.getElementById('tkGrid');if(!tbody)return;
   const now=new Date();
-  const total=tasks.length,done=tasks.filter(t=>t.status==='done').length,rem=total-done;
-  const pct=total?Math.round(done/total*100):0;
   const g=i=>document.getElementById(i);
-  const partial=tasks.filter(t=>t.status==='partial').length;
+  // Populate year selector (All + distinct years from tasks)
+  const yrSel=g('tkYearFilter');
+  if(yrSel){
+    const years=[...new Set(tasks.map(t=>{try{return (t.day||t.completedDay||'').slice(0,4);}catch(e){return '';}}).filter(y=>y&&/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
+    const cur=new Date().getFullYear().toString();
+    if(!years.includes(cur))years.unshift(cur);
+    const prev=yrSel.value||_tkYear;
+    yrSel.innerHTML='<option value="all">كل السنوات</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join('');
+    yrSel.value=prev||'all';
+    _tkYear=yrSel.value;
+  }
+  const yrTasks=_tkYear==='all'?tasks:tasks.filter(t=>{const d=(t.day||t.completedDay||'');return d.slice(0,4)===_tkYear;});
+  const total=yrTasks.length,done=yrTasks.filter(t=>t.status==='done').length,rem=total-done;
+  const pct=total?Math.round(done/total*100):0;
+  const partial=yrTasks.filter(t=>t.status==='partial').length;
   if(g('tkTotal'))g('tkTotal').textContent=total;
   if(g('tkDone'))g('tkDone').textContent=done;
   if(g('tkRemaining'))g('tkRemaining').textContent=rem;
