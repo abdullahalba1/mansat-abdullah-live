@@ -1212,8 +1212,20 @@ select option{background:#fff;color:#000}
                 localStorage.setItem(k+'__t',String(Date.now()));
               }catch(e){}
             });
+            // Refresh every section's cards in-place so the user sees the
+            // imported data in Tasks, Channel, Accounts, Schedule, Ideas,
+            // Analytics, Podcast, Profile, Audience and the Dashboard
+            // without waiting for the reload to finish.
+            ['tasks','videos','scheduled','accounts','channel'].forEach(function(k){
+              try{window.dispatchEvent(new StorageEvent('storage',{key:'atyaf_'+k,newValue:localStorage.getItem('atyaf_'+k)}));}catch(e){}
+            });
+            ['renderTasks','renderChannel','renderScheduled','renderAccountsGrid','renderAnalytics','renderAudience','renderProfile','renderPod','renderDashDone','renderDashIdeas','renderDashRibbon','renderYearCompare','renderSettings'].forEach(function(fn){
+              try{if(typeof window[fn]==='function')window[fn]();}catch(e){}
+            });
             _mansatNote('تم استيراد '+n+' عنصر'+(pushedCloud?' (سحابة + محلي)':' (محلي)')+'، جارِ إعادة التحميل…');
-            setTimeout(function(){location.reload();},1400);
+            // Force a network reload (not from bfcache) so every module
+            // re-reads localStorage from scratch.
+            setTimeout(function(){try{location.reload();}catch(e){location.href=location.href;}},1400);
           }catch(e){_mansatNote('ملف غير صالح: '+(e.message||e),true);}};
           r.readAsText(f);};
         inp.click();
