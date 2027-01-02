@@ -1670,7 +1670,7 @@ select option{background:#fff;color:#000}
           <div id="tkYearCenter" class="tk-year-center">
             <span id="tkPageLbl">صفحة 1 من 1</span>
             <button type="button" id="tkYearEdit" class="tk-year-edit" title="تغيير السنة يدويّاً" onclick="tkEditYear()">✏️</button>
-            <button type="button" id="tkYearLock" class="tk-year-lock" title="أحمر = السنة لم تُغيَّر يدويّاً · أخضر = غُيّرت يدويّاً"><span class="tk-lock-glyph">🔒</span></button>
+            <button type="button" id="tkYearLock" class="tk-year-lock" onclick="tkToggleLock()" title="اضغط للتبديل: مقفول = يبقى على السنة المختارة · مفتوح = يتبدّل تلقائياً"><span class="tk-lock-glyph">🔒</span></button>
           </div>
           <div class="tk-pager">
             <select id="tkPagerSel" class="tab-pill tk-pager-sel" onchange="tkPagerPick(this.value)"></select>
@@ -3541,6 +3541,7 @@ function tkUpdateLock(){
 function tkSelectYear(y){window._tkYear=y;window._tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value=y;const p=document.getElementById('tkPagerSel');if(p)p.value=y;_tkPage=0;tkUpdateLock();renderTasks();window.scrollTo({top:document.querySelector('.tk-card-head').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
 function tkPagerPick(v){if(v==='all')tkBackGallery();else tkSelectYear(v);}
 function tkSetStatus(s){window._tkStatus=(s==='all')?null:s;_tkPage=0;renderTasks();}
+function tkToggleLock(){window._tkYearTouched=!window._tkYearTouched;tkUpdateLock();}
 function tkRenderPagerSel(){
   const sel=document.getElementById('tkPagerSel');if(!sel)return;
   const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].map(Number).sort((a,b)=>b-a);
