@@ -1132,8 +1132,6 @@ select option{background:#fff;color:#000}
         _closeUM();
         if(k==='logout'){localStorage.removeItem('atyaf_sess');location.reload();return;}
         if(k==='switch'){localStorage.removeItem('atyaf_sess');location.reload();return;}
-        if(k==='export'){_mansatExport();return;}
-        if(k==='import'){_mansatImport();return;}
         if(k==='install'){_mansatInstall();return;}
         if(k==='profile'){var ni=document.querySelector('.nav-item[data-view="profile"]');if(ni){ni.click();}else{document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});var p=document.getElementById('view-profile');if(p)p.classList.add('active');renderProfile();window.scrollTo({top:0,behavior:'smooth'});}return;}
         if(k==='settings'){var ns=document.querySelector('.nav-item[data-view="settings"]');if(ns){ns.click();}return;}
@@ -8089,13 +8087,14 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   };
 
   function addBackupButton(){
-    var brand=document.querySelector('.sidebar .brand');if(!brand||document.getElementById('qBackupBtn'))return;
-    var b=document.createElement('button');b.id='qBackupBtn';b.innerHTML='<i class="fa-solid fa-cloud-arrow-down"></i>';b.onclick=qOpenBackup;
-    brand.appendChild(b);
-    qUpdateBackupUI();
+    // Backup is now exposed only in the Settings page — no floating
+    // button in the sidebar. Keep any previously-added button out too.
+    var existing=document.getElementById('qBackupBtn');if(existing)existing.remove();
   }
 
   function checkWeeklyNag(){
+    // Nag is off — backup lives only in Settings.
+    return;
     var last=localStorage.getItem('atyaf_last_backup')||'';
     var days=last?Math.floor((Date.now()-new Date(last))/86400000):999;
     var dismissedAt=localStorage.getItem('atyaf_nag_dismissed_at');
