@@ -1665,11 +1665,11 @@ select option{background:#fff;color:#000}
 
       <!-- Tasks table -->
       <div class="card glass qc-card qc-pearl">
-        <div class="card-head">
+        <div class="card-head tk-card-head">
           <div><div class="card-title"><i class="fa-solid fa-table-list"></i>جدول المهام</div></div>
+          <span id="tkPageLbl">صفحة 1 من 1</span>
           <div class="tk-pager">
             <button class="tab-pill" onclick="tkPage(1)"><i class="fa-solid fa-chevron-right"></i> السابق</button>
-            <span id="tkPageLbl" style="color:var(--text-dim);font-size:12px">صفحة 1 من 1</span>
             <button class="tab-pill" onclick="tkPage(-1)">التالي <i class="fa-solid fa-chevron-left"></i></button>
           </div>
         </div>
@@ -3503,7 +3503,15 @@ function _withinPeriod(iso,now,period){
   return false;
 }
 let _tkPage=0;const _TK_PER_PAGE=25;
-function tkPage(dir){const totalPages=Math.max(1,Math.ceil(tasks.length/_TK_PER_PAGE));_tkPage=Math.max(0,Math.min(totalPages-1,_tkPage+(dir>0?-1:1)));renderTasks();}
+function tkPage(dir){
+  const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
+  if(!years.length){renderTasks();return;}
+  let idx=(window._tkYear&&window._tkYear!=='all')?years.indexOf(window._tkYear):-1;
+  if(idx<0)idx=0; else idx=Math.max(0,Math.min(years.length-1,idx+(dir>0?-1:1)));
+  window._tkYear=years[idx];
+  const sel=document.getElementById('tkYearFilter');if(sel)sel.value=years[idx];
+  renderTasks();
+}
 function goToTask(id){
   const sorted=[...tasks].sort((a,b)=>(b.id||0)-(a.id||0));
   const idx=sorted.findIndex(t=>t.id===id);if(idx<0)return;
@@ -4811,14 +4819,37 @@ function renderTasks(){
   // Table — filtered by year
   if(!yrTasks.length){tbody.innerHTML='<div style="padding:40px;color:var(--text-mute);text-align:center">لا توجد مهام '+(_tkYear==='all'?'بعد — أضف أول مهمة من النموذج أعلاه':'لسنة '+_tkYear)+'</div>';const pl=g('tkPageLbl');if(pl)pl.textContent='صفحة 1 من 1';return;}
   const sorted=[...yrTasks].sort((a,b)=>(b.id||0)-(a.id||0));
-  const totalPages=Math.max(1,Math.ceil(sorted.length/_TK_PER_PAGE));
-  if(_tkPage>=totalPages)_tkPage=totalPages-1;
-  const start=_tkPage*_TK_PER_PAGE;
-  const slice=sorted.slice(start,start+_TK_PER_PAGE);
-  const pl=g('tkPageLbl');if(pl)pl.textContent=`صفحة ${_tkPage+1} من ${totalPages}`;
+  const slice=sorted;const start=0;
+  const allYears=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
+  const pl=g('tkPageLbl');
+  if(pl){
+    if(_tkYear==='all'){pl.innerHTML='<span class="tk-yrlbl-big">كل السنوات</span><span class="tk-yrlbl-sub">'+allYears.length+' سنوات</span>';}
+    else{const yi=allYears.indexOf(_tkYear);pl.innerHTML='<span class="tk-yrlbl-big">'+_tkYear+'</span><span class="tk-yrlbl-sub">'+(yi<0?1:yi+1)+'/'+allYears.length+'</span>';}
+  }
+  // Stat strip for the selected year
+  const tbodyHost=tbody.parentElement;
+  let strip=document.getElementById('tkYearStats');
+  if(_tkYear!=='all'){
+    const d=yrTasks.filter(t=>t.status==='done').length;
+    const p=yrTasks.filter(t=>t.status==='partial').length;
+    const n=yrTasks.filter(t=>t.status==='pending').length;
+    const html=`<div id="tkYearStats" class="tk-year-stats"><div class="st s-tot"><span class="st-n">${yrTasks.length}</span><span class="st-l">الإجمالي</span></div><div class="st s-done"><span class="st-n">${d}</span><span class="st-l">المنجزة</span></div><div class="st s-pen"><span class="st-n">${n}</span><span class="st-l">غير المنجزة</span></div><div class="st s-par"><span class="st-n">${p}</span><span class="st-l">الجزئية</span></div></div>`;
+    const gridHead=document.querySelector('.tk-grid-head');
+    if(strip)strip.outerHTML=html; else if(gridHead)gridHead.insertAdjacentHTML('beforebegin',html); else tbody.insertAdjacentHTML('beforebegin',html);
+  } else if(strip){strip.remove();}
+  const showYearHeads=(_tkYear==='all');
+  // Count per year across the whole filtered set (for header labels)
+  const yearCounts={};if(showYearHeads){sorted.forEach(t=>{const y=(t.day||t.completedDay||'').slice(0,4);if(/^\d{4}$/.test(y))yearCounts[y]=(yearCounts[y]||0)+1;});}
+  let lastYr=null;
   tbody.innerHTML=slice.map((t,i)=>{
     const st=t.status;
-    return `<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}" data-task-id="${t.id}" id="taskRow-${t.id}">
+    let head='';
+    if(showYearHeads){
+      const y=(t.day||t.completedDay||'').slice(0,4);
+      const yLbl=/^\d{4}$/.test(y)?y:'بدون تاريخ';
+      if(yLbl!==lastYr){lastYr=yLbl;const canClick=/^\d{4}$/.test(y);head=`<button type="button" class="tk-year-head" ${canClick?`onclick="_tkYear='${y}';const s=document.getElementById('tkYearFilter');if(s)s.value='${y}';_tkPage=0;renderTasks();"`:''} title="${canClick?'اعرض مهام هذه السنة فقط':''}"><span class="tk-year-head-lbl">${yLbl}</span><span class="tk-year-head-cnt">${(yearCounts[y]||0)} مهمة</span>${canClick?'<i class="fa-solid fa-filter tk-year-head-ic"></i>':''}</button>`;}
+    }
+    return head+`<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}" data-task-id="${t.id}" id="taskRow-${t.id}">
       <span class="tk-seq">${start+i+1}</span>
       <div class="tk-title"><span class="tk-title-text">${t.title}</span><small onclick="editTaskTitle(${t.id})" style="cursor:pointer">عدّل</small>${t.note?`<span class="tk-note-inline">${t.note}</span>`:''}</div>
       <span class="tk-date" onclick="editTaskDate(${t.id})" title="اضغط لتغيير التاريخ" style="cursor:pointer">${_shortDate(t.day)}</span>
@@ -5714,12 +5745,13 @@ body::after{opacity:.1;filter:none}
 .qc-card::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.10;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='white' stroke-width='1.1'><circle cx='60' cy='60' r='30'/><circle cx='60' cy='60' r='18'/><path d='M60 30L60 90M30 60L90 60M39 39L81 81M81 39L39 81'/><path d='M60 30L69 51L90 60L69 69L60 90L51 69L30 60L51 51Z'/><path d='M0 60L30 60M90 60L120 60M60 0L60 30M60 90L60 120'/></g></svg>");background-size:160px 160px;background-repeat:repeat;mix-blend-mode:overlay}
 .qc-card>*{position:relative;z-index:1}
 /* gemstone variants — each unique, strong contrast text */
-.qc-agate{background:linear-gradient(145deg,#8B1E1E,#6a1616) !important;color:#fff !important}
-.qc-turquoise{background:linear-gradient(145deg,#40C4C8,#2d9b9e) !important;color:#08323a !important}
-.qc-ruby{background:linear-gradient(145deg,#C1272D,#951f23) !important;color:#fff !important}
-.qc-emerald{background:linear-gradient(145deg,#0E7A5F,#0a5a45) !important;color:#fff !important}
-.qc-iron{background:linear-gradient(145deg,#6E7278,#53575c) !important;color:#fff !important}
-.qc-pearl{background:linear-gradient(145deg,#F5F1E8,#e8e2cf) !important;color:#1a1a1a !important}
+.qc-card{backdrop-filter:blur(18px) saturate(160%) !important;-webkit-backdrop-filter:blur(18px) saturate(160%) !important;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18) !important}
+.qc-agate{background:rgba(139,30,30,.55) !important;color:#fff !important;border:1px solid rgba(255,255,255,.22) !important}
+.qc-turquoise{background:rgba(64,196,200,.5) !important;color:#08323a !important;border:1px solid rgba(255,255,255,.35) !important}
+.qc-ruby{background:rgba(193,39,45,.55) !important;color:#fff !important;border:1px solid rgba(255,255,255,.22) !important}
+.qc-emerald{background:rgba(14,122,95,.55) !important;color:#fff !important;border:1px solid rgba(255,255,255,.25) !important}
+.qc-iron{background:rgba(110,114,120,.5) !important;color:#fff !important;border:1px solid rgba(255,255,255,.22) !important}
+.qc-pearl{background:rgba(245,241,232,.55) !important;color:#1a1a1a !important;border:1px solid rgba(255,255,255,.55) !important}
 .qc-pearl.qc-card::before,.qc-turquoise.qc-card::before{mix-blend-mode:multiply;opacity:.12}
 .qc-pearl.qc-card::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='1.1'><circle cx='60' cy='60' r='30'/><circle cx='60' cy='60' r='18'/><path d='M60 30L60 90M30 60L90 60M39 39L81 81M81 39L39 81'/><path d='M60 30L69 51L90 60L69 69L60 90L51 69L30 60L51 51Z'/></g></svg>")}
 /* Readable labels/values inside gemstone cards */
@@ -5772,6 +5804,36 @@ body::after{opacity:.1;filter:none}
 .qc-card.qc-turquoise label{color:#08323a !important;opacity:.9}
 .qc-card.qc-turquoise input,.qc-card.qc-turquoise select,.qc-card.qc-turquoise textarea{background:rgba(255,255,255,.85) !important;color:#08323a !important;border:1px solid rgba(8,50,58,.25) !important}
 .qc-card.qc-turquoise .primary-btn{background:#08323a !important;color:#fff !important;border:none}
+/* Year section headers inside the tasks table */
+.tk-year-head{display:flex;align-items:center;gap:10px;margin:14px 2px 6px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(14,122,95,.14),rgba(14,122,95,.04));border:1px solid rgba(14,122,95,.3);border-right:3px solid #0E7A5F;font-family:'Rubik','Inter',sans-serif;cursor:pointer;width:100%;text-align:right;transition:all .15s ease;color:#0E7A5F;font-size:inherit}
+.tk-year-head:hover{background:linear-gradient(90deg,rgba(14,122,95,.22),rgba(14,122,95,.08));transform:translateX(-2px);box-shadow:0 4px 10px rgba(14,122,95,.15)}
+.tk-year-head:active{transform:translateX(0)}
+.qc-pearl .tk-year-head{background:linear-gradient(90deg,rgba(14,122,95,.16),rgba(14,122,95,.03));color:#0E7A5F}
+.tk-year-head-lbl{font-size:16px;font-weight:800;letter-spacing:.5px;color:#0E7A5F}
+.tk-year-head-cnt{font-size:11px;opacity:.75;font-weight:600;margin-right:auto}
+.tk-year-head-ic{font-size:11px;opacity:.6;color:#0E7A5F}
+.tk-year-head:first-child{margin-top:0}
+/* Centered year label — absolute, in card-head */
+.tk-card-head{position:relative}
+#tkPageLbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;font-family:'Rubik','Inter',sans-serif;pointer-events:none}
+.tk-yrlbl-big{font-size:22px;font-weight:800;line-height:1;letter-spacing:.5px;color:#0E7A5F;font-family:'Rubik','Inter',sans-serif}
+.tk-yrlbl-sub{font-size:10.5px;opacity:.65;letter-spacing:.5px}
+.qc-pearl .tk-yrlbl-big{color:#0E7A5F}
+/* Year stat strip — proper glass cards */
+.tk-year-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:4px 2px 16px;padding:0;font-family:'Rubik','Inter',sans-serif}
+.tk-year-stats .st{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;border-radius:16px;background:rgba(255,255,255,.22);backdrop-filter:blur(22px) saturate(200%);-webkit-backdrop-filter:blur(22px) saturate(200%);border:1px solid rgba(255,255,255,.5);box-shadow:0 10px 24px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.15);text-align:center;overflow:hidden}
+.tk-year-stats .st::after{content:'';position:absolute;top:0;left:0;right:0;height:45%;background:linear-gradient(180deg,rgba(255,255,255,.4),transparent);pointer-events:none;border-radius:16px 16px 0 0;z-index:0}
+.tk-year-stats .s-done{background:rgba(14,122,95,.18);border-color:rgba(14,122,95,.45)}
+.tk-year-stats .s-pen{background:rgba(139,30,30,.18);border-color:rgba(139,30,30,.45)}
+.tk-year-stats .s-par{background:rgba(198,124,0,.2);border-color:rgba(198,124,0,.45)}
+.tk-year-stats .s-tot{background:rgba(26,26,26,.1);border-color:rgba(26,26,26,.3)}
+.tk-year-stats .st-n{position:relative;z-index:1;font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tk-year-stats .st-l{position:relative;z-index:1;font-size:11px;opacity:.78;font-weight:700;letter-spacing:.3px}
+.tk-year-stats .s-tot .st-n{color:#1a1a1a}
+.tk-year-stats .s-done .st-n,.tk-year-stats .s-done .st-l{color:#0a5a45}
+.tk-year-stats .s-pen .st-n,.tk-year-stats .s-pen .st-l{color:#8B1E1E}
+.tk-year-stats .s-par .st-n,.tk-year-stats .s-par .st-l{color:#7a4d00}
+@media(max-width:600px){.tk-year-stats{grid-template-columns:repeat(2,1fr)}}
 /* Export menu popup */
 .qc-menu{position:absolute;background:#141414;color:#eee;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:1000;font-size:13px}
 .qc-menu .it{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:6px;cursor:pointer}
