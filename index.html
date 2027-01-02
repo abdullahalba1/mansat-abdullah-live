@@ -4823,8 +4823,8 @@ function renderTasks(){
   const allYears=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
   const pl=g('tkPageLbl');
   if(pl){
-    if(_tkYear==='all'){pl.textContent='كل السنوات ('+allYears.length+')';}
-    else{const yi=allYears.indexOf(_tkYear);pl.textContent=(yi<0?1:yi+1)+'/'+allYears.length;}
+    if(_tkYear==='all'){pl.innerHTML='<span class="tk-yrlbl-big">كل السنوات</span><span class="tk-yrlbl-sub">'+allYears.length+' سنوات</span>';}
+    else{const yi=allYears.indexOf(_tkYear);pl.innerHTML='<span class="tk-yrlbl-big">'+_tkYear+'</span><span class="tk-yrlbl-sub">'+(yi<0?1:yi+1)+'/'+allYears.length+'</span>';}
   }
   // Stat strip for the selected year
   const tbodyHost=tbody.parentElement;
@@ -4833,7 +4833,7 @@ function renderTasks(){
     const d=yrTasks.filter(t=>t.status==='done').length;
     const p=yrTasks.filter(t=>t.status==='partial').length;
     const n=yrTasks.filter(t=>t.status==='pending').length;
-    const html=`<div id="tkYearStats" class="tk-year-stats"><span class="st s-done"><i class="fa-solid fa-check"></i> ${d} منجزة</span><span class="st s-par"><i class="fa-solid fa-circle-half-stroke"></i> ${p} جزئية</span><span class="st s-pen"><i class="fa-solid fa-xmark"></i> ${n} غير منجزة</span><span class="st s-tot">الإجمالي ${yrTasks.length}</span></div>`;
+    const html=`<div id="tkYearStats" class="tk-year-stats"><div class="st s-tot"><span class="st-n">${yrTasks.length}</span><span class="st-l">الإجمالي</span></div><div class="st s-done"><span class="st-n">${d}</span><span class="st-l">المنجزة</span></div><div class="st s-pen"><span class="st-n">${n}</span><span class="st-l">غير المنجزة</span></div><div class="st s-par"><span class="st-n">${p}</span><span class="st-l">الجزئية</span></div></div>`;
     if(strip)strip.outerHTML=html; else tbody.insertAdjacentHTML('beforebegin',html);
   } else if(strip){strip.remove();}
   const showYearHeads=(_tkYear==='all');
@@ -5811,13 +5811,24 @@ body::after{opacity:.1;filter:none}
 .tk-year-head-cnt{font-size:11px;opacity:.75;font-weight:600;margin-right:auto}
 .tk-year-head-ic{font-size:11px;opacity:.6;color:#0E7A5F}
 .tk-year-head:first-child{margin-top:0}
-/* Year stat strip */
-.tk-year-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px 12px;padding:10px 12px;background:rgba(0,0,0,.04);border-radius:12px;border:1px solid rgba(0,0,0,.08);font-family:'Rubik','Inter',sans-serif;font-size:12px;font-weight:700}
-.tk-year-stats .st{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;background:#fff;border:1px solid rgba(0,0,0,.08)}
-.tk-year-stats .s-done{color:#0E7A5F;border-color:rgba(14,122,95,.3);background:rgba(14,122,95,.08)}
-.tk-year-stats .s-par{color:#c67c00;border-color:rgba(198,124,0,.3);background:rgba(198,124,0,.08)}
-.tk-year-stats .s-pen{color:#8B1E1E;border-color:rgba(139,30,30,.3);background:rgba(139,30,30,.08)}
-.tk-year-stats .s-tot{color:#1a1a1a;margin-right:auto;font-weight:800}
+/* Centered year label in pager */
+#tkPageLbl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;flex:0 0 auto;min-width:80px;background:transparent !important;border:0 !important;padding:0 !important;box-shadow:none !important;font-family:'Rubik','Inter',sans-serif}
+.tk-yrlbl-big{font-size:22px;font-weight:800;line-height:1;letter-spacing:.5px;color:#0E7A5F;font-family:'Rubik','Inter',sans-serif}
+.tk-yrlbl-sub{font-size:10.5px;opacity:.65;letter-spacing:.5px}
+.qc-pearl .tk-yrlbl-big{color:#0E7A5F}
+/* Year stat strip — glass cards */
+.tk-year-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 2px 14px;padding:0;font-family:'Rubik','Inter',sans-serif}
+.tk-year-stats .st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 10px;border-radius:14px;background:rgba(255,255,255,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 12px rgba(0,0,0,.05),inset 0 1px 0 rgba(255,255,255,.8);text-align:center}
+.tk-year-stats .st-n{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.tk-year-stats .st-l{font-size:11px;opacity:.75;font-weight:700;letter-spacing:.3px}
+.tk-year-stats .s-tot .st-n{color:#1a1a1a}
+.tk-year-stats .s-done{background:linear-gradient(145deg,rgba(14,122,95,.18),rgba(14,122,95,.06));border-color:rgba(14,122,95,.35)}
+.tk-year-stats .s-done .st-n,.tk-year-stats .s-done .st-l{color:#0E7A5F}
+.tk-year-stats .s-pen{background:linear-gradient(145deg,rgba(139,30,30,.18),rgba(139,30,30,.06));border-color:rgba(139,30,30,.35)}
+.tk-year-stats .s-pen .st-n,.tk-year-stats .s-pen .st-l{color:#8B1E1E}
+.tk-year-stats .s-par{background:linear-gradient(145deg,rgba(198,124,0,.18),rgba(198,124,0,.06));border-color:rgba(198,124,0,.35)}
+.tk-year-stats .s-par .st-n,.tk-year-stats .s-par .st-l{color:#8a5600}
+@media(max-width:600px){.tk-year-stats{grid-template-columns:repeat(2,1fr)}}
 /* Export menu popup */
 .qc-menu{position:absolute;background:#141414;color:#eee;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:1000;font-size:13px}
 .qc-menu .it{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:6px;cursor:pointer}
