@@ -4816,9 +4816,19 @@ function renderTasks(){
   const start=_tkPage*_TK_PER_PAGE;
   const slice=sorted.slice(start,start+_TK_PER_PAGE);
   const pl=g('tkPageLbl');if(pl)pl.textContent=`صفحة ${_tkPage+1} من ${totalPages}`;
+  const showYearHeads=(_tkYear==='all');
+  // Count per year across the whole filtered set (for header labels)
+  const yearCounts={};if(showYearHeads){sorted.forEach(t=>{const y=(t.day||t.completedDay||'').slice(0,4);if(/^\d{4}$/.test(y))yearCounts[y]=(yearCounts[y]||0)+1;});}
+  let lastYr=null;
   tbody.innerHTML=slice.map((t,i)=>{
     const st=t.status;
-    return `<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}" data-task-id="${t.id}" id="taskRow-${t.id}">
+    let head='';
+    if(showYearHeads){
+      const y=(t.day||t.completedDay||'').slice(0,4);
+      const yLbl=/^\d{4}$/.test(y)?y:'بدون تاريخ';
+      if(yLbl!==lastYr){lastYr=yLbl;head=`<div class="tk-year-head"><span class="tk-year-head-lbl">${yLbl}</span><span class="tk-year-head-cnt">${(yearCounts[y]||0)} مهمة</span></div>`;}
+    }
+    return head+`<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}" data-task-id="${t.id}" id="taskRow-${t.id}">
       <span class="tk-seq">${start+i+1}</span>
       <div class="tk-title"><span class="tk-title-text">${t.title}</span><small onclick="editTaskTitle(${t.id})" style="cursor:pointer">عدّل</small>${t.note?`<span class="tk-note-inline">${t.note}</span>`:''}</div>
       <span class="tk-date" onclick="editTaskDate(${t.id})" title="اضغط لتغيير التاريخ" style="cursor:pointer">${_shortDate(t.day)}</span>
@@ -5772,6 +5782,12 @@ body::after{opacity:.1;filter:none}
 .qc-card.qc-turquoise label{color:#08323a !important;opacity:.9}
 .qc-card.qc-turquoise input,.qc-card.qc-turquoise select,.qc-card.qc-turquoise textarea{background:rgba(255,255,255,.85) !important;color:#08323a !important;border:1px solid rgba(8,50,58,.25) !important}
 .qc-card.qc-turquoise .primary-btn{background:#08323a !important;color:#fff !important;border:none}
+/* Year section headers inside the tasks table */
+.tk-year-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 6px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(14,122,95,.12),transparent);border-right:3px solid #0E7A5F;font-family:'Rubik','Inter',sans-serif}
+.qc-pearl .tk-year-head{background:linear-gradient(90deg,rgba(14,122,95,.18),transparent);color:#0E7A5F}
+.tk-year-head-lbl{font-size:16px;font-weight:800;letter-spacing:.5px;color:#0E7A5F}
+.tk-year-head-cnt{font-size:11px;opacity:.75;font-weight:600}
+.tk-year-head:first-child{margin-top:0}
 /* Export menu popup */
 .qc-menu{position:absolute;background:#141414;color:#eee;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:1000;font-size:13px}
 .qc-menu .it{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:6px;cursor:pointer}
