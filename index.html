@@ -5745,12 +5745,13 @@ body::after{opacity:.1;filter:none}
 .qc-card::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.10;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='white' stroke-width='1.1'><circle cx='60' cy='60' r='30'/><circle cx='60' cy='60' r='18'/><path d='M60 30L60 90M30 60L90 60M39 39L81 81M81 39L39 81'/><path d='M60 30L69 51L90 60L69 69L60 90L51 69L30 60L51 51Z'/><path d='M0 60L30 60M90 60L120 60M60 0L60 30M60 90L60 120'/></g></svg>");background-size:160px 160px;background-repeat:repeat;mix-blend-mode:overlay}
 .qc-card>*{position:relative;z-index:1}
 /* gemstone variants — each unique, strong contrast text */
-.qc-agate{background:linear-gradient(145deg,#8B1E1E,#6a1616) !important;color:#fff !important}
-.qc-turquoise{background:linear-gradient(145deg,#40C4C8,#2d9b9e) !important;color:#08323a !important}
-.qc-ruby{background:linear-gradient(145deg,#C1272D,#951f23) !important;color:#fff !important}
-.qc-emerald{background:linear-gradient(145deg,#0E7A5F,#0a5a45) !important;color:#fff !important}
-.qc-iron{background:linear-gradient(145deg,#6E7278,#53575c) !important;color:#fff !important}
-.qc-pearl{background:linear-gradient(145deg,#F5F1E8,#e8e2cf) !important;color:#1a1a1a !important}
+.qc-card{backdrop-filter:blur(18px) saturate(160%) !important;-webkit-backdrop-filter:blur(18px) saturate(160%) !important;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18) !important}
+.qc-agate{background:rgba(139,30,30,.55) !important;color:#fff !important;border:1px solid rgba(255,255,255,.22) !important}
+.qc-turquoise{background:rgba(64,196,200,.5) !important;color:#08323a !important;border:1px solid rgba(255,255,255,.35) !important}
+.qc-ruby{background:rgba(193,39,45,.55) !important;color:#fff !important;border:1px solid rgba(255,255,255,.22) !important}
+.qc-emerald{background:rgba(14,122,95,.55) !important;color:#fff !important;border:1px solid rgba(255,255,255,.25) !important}
+.qc-iron{background:rgba(110,114,120,.5) !important;color:#fff !important;border:1px solid rgba(255,255,255,.22) !important}
+.qc-pearl{background:rgba(245,241,232,.55) !important;color:#1a1a1a !important;border:1px solid rgba(255,255,255,.55) !important}
 .qc-pearl.qc-card::before,.qc-turquoise.qc-card::before{mix-blend-mode:multiply;opacity:.12}
 .qc-pearl.qc-card::before{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><g fill='none' stroke='%23000' stroke-width='1.1'><circle cx='60' cy='60' r='30'/><circle cx='60' cy='60' r='18'/><path d='M60 30L60 90M30 60L90 60M39 39L81 81M81 39L39 81'/><path d='M60 30L69 51L90 60L69 69L60 90L51 69L30 60L51 51Z'/></g></svg>")}
 /* Readable labels/values inside gemstone cards */
