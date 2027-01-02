@@ -3558,10 +3558,21 @@ function tkRenderTabs(){
   const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
   if(!years.length){host.innerHTML='';return;}
   host.innerHTML=years.map((y,i)=>{
-    const a=tasks.filter(t=>(t.day||'').slice(0,4)===y).length;
+    const a=tasks.filter(t=>(t.day||'').slice(0,4)===y);
+    const d=a.filter(t=>t.status==='done').length;
+    const p=a.filter(t=>t.status==='partial').length;
+    const n=a.filter(t=>t.status==='pending').length;
     const gem=gems[i%gems.length];
     const active=(y===_tkYear)?' is-active':'';
-    return `<button type="button" class="tk-year-tab ${gem}${active}" onclick="tkSelectYear('${y}')"><span class="ty-y">${y}</span><span class="ty-c">${a}</span></button>`;
+    return `<button type="button" class="tk-year-tab ${gem}${active}" onclick="tkSelectYear('${y}')">
+      <div class="ty-head"><span class="ty-y">${y}</span></div>
+      <div class="ty-stats">
+        <span class="ty-st"><b>${a.length}</b><em>إجمالي</em></span>
+        <span class="ty-st s-done"><b>${d}</b><em>منجزة</em></span>
+        <span class="ty-st s-pen"><b>${n}</b><em>غير منجزة</em></span>
+        <span class="ty-st s-par"><b>${p}</b><em>جزئية</em></span>
+      </div>
+    </button>`;
   }).join('');
 }
 function goToTask(id){
@@ -4890,7 +4901,7 @@ function renderTasks(){
       if(back)back.style.display='';
       if(pager)pager.style.display='';
       if(center)center.style.display='';
-      if(stats)stats.style.display='';
+      if(stats)stats.style.display='none';
     }
   }catch(e){}
   // Banner
@@ -4910,17 +4921,8 @@ function renderTasks(){
     if(_tkYear==='all'){pl.innerHTML='<span class="tk-yrlbl-big">كل السنوات</span><span class="tk-yrlbl-sub">'+allYears.length+' سنوات</span>';}
     else{const yi=allYears.indexOf(_tkYear);pl.innerHTML='<span class="tk-yrlbl-big">'+_tkYear+'</span><span class="tk-yrlbl-sub">'+(yi<0?1:yi+1)+'/'+allYears.length+'</span>';}
   }
-  // Stat strip for the selected year
-  const tbodyHost=tbody.parentElement;
-  let strip=document.getElementById('tkYearStats');
-  if(_tkYear!=='all'){
-    const d=yrTasks.filter(t=>t.status==='done').length;
-    const p=yrTasks.filter(t=>t.status==='partial').length;
-    const n=yrTasks.filter(t=>t.status==='pending').length;
-    const html=`<div id="tkYearStats" class="tk-year-stats"><div class="st s-tot"><span class="st-n">${yrTasks.length}</span><span class="st-l">الإجمالي</span></div><div class="st s-done"><span class="st-n">${d}</span><span class="st-l">المنجزة</span></div><div class="st s-pen"><span class="st-n">${n}</span><span class="st-l">غير المنجزة</span></div><div class="st s-par"><span class="st-n">${p}</span><span class="st-l">الجزئية</span></div></div>`;
-    const gridHead=document.querySelector('.tk-grid-head');
-    if(strip)strip.outerHTML=html; else if(gridHead)gridHead.insertAdjacentHTML('beforebegin',html); else tbody.insertAdjacentHTML('beforebegin',html);
-  } else if(strip){strip.remove();}
+  // Stat strip now lives inside each year tab — remove legacy strip if present
+  {const strip=document.getElementById('tkYearStats');if(strip)strip.remove();}
   const showYearHeads=(_tkYear==='all');
   // Count per year across the whole filtered set (for header labels)
   const yearCounts={};if(showYearHeads){sorted.forEach(t=>{const y=(t.day||t.completedDay||'').slice(0,4);if(/^\d{4}$/.test(y))yearCounts[y]=(yearCounts[y]||0)+1;});}
@@ -5911,15 +5913,21 @@ body::after{opacity:.1;filter:none}
 .tk-poster-stats .s-done .st-n{color:#0E7A5F}
 .tk-poster-stats .s-pen .st-n{color:#C1272D}
 .tk-poster-stats .s-par .st-n{color:#B45309}
-/* Year tabs bar */
-.tk-year-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 4px;margin-bottom:6px}
-.tk-year-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35) !important;cursor:pointer;transition:all .18s ease;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;font-size:14px;font-weight:800;opacity:1;filter:none}
-.tk-year-tab:not(.is-active){opacity:.9}
-.tk-year-tab:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.tk-year-tab.is-active{opacity:1;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5),0 0 0 2px rgba(255,255,255,.4);transform:translateY(-1px);font-weight:900}
-.tk-year-tab .ty-y{font-size:16px;font-weight:900;letter-spacing:.5px;font-variant-numeric:tabular-nums}
-.tk-year-tab .ty-c{font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-variant-numeric:tabular-nums}
-.qc-pearl.tk-year-tab .ty-c{background:#1a1a1a;color:#fff}
+/* Year tabs bar (merged with stats) */
+.tk-year-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:14px 4px 6px}
+.tk-year-tab{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.35) !important;cursor:pointer;transition:all .18s ease;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;font-weight:800;opacity:1;filter:none;text-align:center}
+.tk-year-tab:not(.is-active){opacity:.6;filter:saturate(.8)}
+.tk-year-tab:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.tk-year-tab.is-active{opacity:1;filter:none;box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5),0 0 0 2px rgba(255,255,255,.5);transform:translateY(-2px)}
+.tk-year-tab .ty-head{display:flex;align-items:center;justify-content:center;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif}
+.tk-year-tab .ty-y{font-size:24px;font-weight:900;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+.tk-year-tab .ty-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tk-year-tab .ty-st{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.92);color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.tk-year-tab .ty-st b{font-size:18px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:#111}
+.tk-year-tab .ty-st em{font-size:9.5px;font-weight:700;opacity:.8;font-style:normal;letter-spacing:.2px;color:#111}
+.tk-year-tab .ty-st.s-done b{color:#0E7A5F}
+.tk-year-tab .ty-st.s-pen b{color:#C1272D}
+.tk-year-tab .ty-st.s-par b{color:#B45309}
 /* Solid, clear tab backgrounds */
 .tk-year-tab.qc-emerald{background:#0E7A5F !important;color:#fff !important}
 .tk-year-tab.qc-ruby{background:#C1272D !important;color:#fff !important}
