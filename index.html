@@ -5820,16 +5820,12 @@ body::after{opacity:.1;filter:none}
 .qc-pearl .tk-yrlbl-big{color:#0E7A5F}
 /* Year stat strip — proper glass cards */
 .tk-year-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:4px 2px 16px;padding:0;font-family:'Rubik','Inter',sans-serif}
-.tk-year-stats .st{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.75),rgba(255,255,255,.35));backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.04);text-align:center;overflow:hidden}
-.tk-year-stats .st::before{content:'';position:absolute;top:0;left:0;right:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.55),transparent);pointer-events:none;border-radius:16px 16px 0 0}
-.tk-year-stats .st-n{position:relative;z-index:1;font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px rgba(255,255,255,.6)}
+.tk-year-stats .st{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;border-radius:16px;background:rgba(255,255,255,.35);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.85);text-align:center;overflow:hidden}
+.tk-year-stats .st-n{position:relative;z-index:1;font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .tk-year-stats .st-l{position:relative;z-index:1;font-size:11px;opacity:.78;font-weight:700;letter-spacing:.3px}
 .tk-year-stats .s-tot .st-n{color:#1a1a1a}
-.tk-year-stats .s-done{background:linear-gradient(145deg,rgba(14,122,95,.28),rgba(14,122,95,.08));border-color:rgba(14,122,95,.4)}
 .tk-year-stats .s-done .st-n,.tk-year-stats .s-done .st-l{color:#0a5a45}
-.tk-year-stats .s-pen{background:linear-gradient(145deg,rgba(139,30,30,.28),rgba(139,30,30,.08));border-color:rgba(139,30,30,.4)}
 .tk-year-stats .s-pen .st-n,.tk-year-stats .s-pen .st-l{color:#8B1E1E}
-.tk-year-stats .s-par{background:linear-gradient(145deg,rgba(198,124,0,.3),rgba(198,124,0,.1));border-color:rgba(198,124,0,.45)}
 .tk-year-stats .s-par .st-n,.tk-year-stats .s-par .st-l{color:#7a4d00}
 @media(max-width:600px){.tk-year-stats{grid-template-columns:repeat(2,1fr)}}
 /* Export menu popup */
