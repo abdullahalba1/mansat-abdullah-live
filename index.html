@@ -3536,26 +3536,66 @@ function importCSV(e){
       if(lines.length<2)return;
       const parse=line=>{const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(q){if(c==='"'&&line[i+1]==='"'){cur+='"';i++;}else if(c==='"'){q=false;}else cur+=c;}else{if(c===','){out.push(cur);cur='';}else if(c==='"')q=true;else cur+=c;}}out.push(cur);return out;};
       const num=s=>{if(s==null||s==='')return null;const n=parseFloat(String(s).replace(/,/g,''));return isNaN(n)?null:n;};
+      // Map a header cell to one of the known episode fields. Accepts both the
+      // original column order (idx,title,type,status,duration,date,...) and
+      // the new Arabic-labeled layout (العنوان, التاريخ, المشاهدات, …) so a
+      // CSV produced by the platform itself or downloaded from the backup
+      // helper both import cleanly.
+      const H=lines[0];
+      const heads=parse(H).map(h=>h.trim());
+      const fieldByHead={
+        '#':null,'id':null,'idx':null,
+        'title':'title','العنوان':'title','عنوان':'title','عنوان الحلقة':'title',
+        'date':'date','تاريخ النشر':'date','التاريخ':'date','تاريخ':'date','date_published':'date',
+        'type':'type','النوع':'type',
+        'status':'status','الحالة':'status',
+        'duration':'duration','المدة':'duration','المدة (د)':'duration','مدة':'duration','duration (min)':'duration',
+        'views':'views','المشاهدات':'views','مشاهدات':'views',
+        'likes':'likes','الإعجابات':'likes','إعجابات':'likes',
+        'comments':'comments','التعليقات':'comments','تعليقات':'comments',
+        'hours':'hours','ساعات المشاهدة':'hours','ساعات':'hours','watch time':'hours','watch time (hours)':'hours',
+        'ctr':'ctr','ctr %':'ctr','نسبة النقر':'ctr','نسبة النقر %':'ctr',
+        'period':'period','الفترة':'period','الفترة (يوم)':'period','فترة':'period',
+        'share':'share','نسبة الوصول':'share','نسبة الوصول %':'share','share %':'share',
+        'dailyavg':'dailyAvg','daily avg':'dailyAvg','المعدل اليومي':'dailyAvg','معدل يومي':'dailyAvg',
+        'engagement':'engagement','التفاعل':'engagement','التفاعل %':'engagement','engagement %':'engagement',
+        'minperview':'minPerView','min per view':'minPerView','min/view':'minPerView','دقيقة/مشاهدة':'minPerView','min / view':'minPerView',
+        'retention':'retention','الاحتفاظ':'retention','الاحتفاظ %':'retention','retention %':'retention',
+        'growth':'growth','النمو':'growth','النمو %':'growth','growth %':'growth','% نمو':'growth',
+        'time':'time','الوقت':'time',
+        'ruling':'ruling'
+      };
+      const cols=heads.map(h=>fieldByHead[h.toLowerCase()]!==undefined?fieldByHead[h.toLowerCase()]:fieldByHead[h]||null);
+      // Figure out the highest existing id once so appended rows get unique ids.
+      const existing=(Array.isArray(videos)?videos:[]).slice();
+      const baseId=Math.max(Date.now(), existing.reduce((m,v)=>Math.max(m, (v&&+v.id)||0), 0)+1);
       const imported=[];
       for(let i=1;i<lines.length;i++){
-        const c=parse(lines[i]);if(c.length<6)continue;
-        imported.push({
-          id:Date.now()+i,
-          title:(c[1]||'').trim(),
-          type:/شورت|short/i.test(c[2]||'')?'short':'long',
-          status:/مسودة|draft/i.test(c[3]||'')?'draft':(/مجدول|scheduled/i.test(c[3]||'')?'scheduled':'pub'),
-          duration:num(c[4])||0,
-          date:(c[5]||'').trim(),
-          time:(c[6]||'').trim(),
-          ruling:(c[7]||'').trim(),
-          views:num(c[8])||0,likes:num(c[9])||0,comments:num(c[10])||0,
-          hours:num(c[11])||0,ctr:num(c[12])||0,
-          period:num(c[13]),share:num(c[14]),dailyAvg:num(c[15]),
-          engagement:num(c[16]),minPerView:num(c[17]),retention:num(c[18]),growth:num(c[19])
-        });
+        const c=parse(lines[i]);
+        if(c.length<2)continue;
+        const row={id:baseId+i,title:'',type:'long',status:'pub',views:0,likes:0,comments:0,duration:0,hours:0,ctr:0};
+        let filled=false;
+        for(let j=0;j<heads.length;j++){
+          const field=cols[j];if(!field)continue;
+          const raw=(c[j]||'').trim();
+          if(raw==='')continue;
+          if(field==='type'){row.type=/شورت|short/i.test(raw)?'short':'long';filled=true;}
+          else if(field==='status'){row.status=/مسودة|draft/i.test(raw)?'draft':(/مجدول|scheduled/i.test(raw)?'scheduled':'pub');filled=true;}
+          else if(field==='title'||field==='date'||field==='time'||field==='ruling'){row[field]=raw;if(field==='title'&&raw)filled=true;}
+          else {const n=num(raw);if(n!=null){row[field]=n;filled=true;}}
+        }
+        if(filled && row.title)imported.push(row);
       }
-      if(imported.length){videos=imported;SS('atyaf_videos',videos);renderChannel();
-        const m=document.createElement('div');m.textContent=`تم استيراد ${imported.length} حلقة`;m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(5,105,133,.95);color:#fff;padding:12px 24px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(m);setTimeout(()=>m.remove(),2500);
+      if(imported.length){
+        // Append to existing episodes rather than replacing, so a user who
+        // uploads a CSV does not lose the rows they already had.
+        videos=existing.concat(imported);
+        SS('atyaf_videos',videos);
+        try{localStorage.setItem('atyaf_videos__t',String(Date.now()));}catch(_){}
+        renderChannel();
+        const m=document.createElement('div');m.textContent=`تمت إضافة ${imported.length} حلقة`;m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(5,105,133,.95);color:#fff;padding:12px 24px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(m);setTimeout(()=>m.remove(),2500);
+      } else {
+        const m=document.createElement('div');m.textContent='لم يُضف شيء — تحقق من أعمدة الملف';m.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:rgba(179,38,30,.95);color:#fff;padding:12px 24px;border-radius:12px;z-index:9999;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.4)';document.body.appendChild(m);setTimeout(()=>m.remove(),3000);
       }
     }catch(err){console.error(err);}
     e.target.value='';
