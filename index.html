@@ -3540,6 +3540,7 @@ function tkUpdateLock(){
 }
 function tkSelectYear(y){window._tkYear=y;window._tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value=y;const p=document.getElementById('tkPagerSel');if(p)p.value=y;_tkPage=0;tkUpdateLock();renderTasks();window.scrollTo({top:document.querySelector('.tk-card-head').getBoundingClientRect().top+window.scrollY-20,behavior:'smooth'});}
 function tkPagerPick(v){if(v==='all')tkBackGallery();else tkSelectYear(v);}
+function tkSetStatus(s){window._tkStatus=(s==='all')?null:s;_tkPage=0;renderTasks();}
 function tkRenderPagerSel(){
   const sel=document.getElementById('tkPagerSel');if(!sel)return;
   const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].map(Number).sort((a,b)=>b-a);
@@ -3580,22 +3581,25 @@ function tkRenderTabs(){
   const gems=['qc-emerald','qc-ruby','qc-turquoise','qc-agate','qc-iron','qc-pearl'];
   const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
   if(!years.length){host.innerHTML='';return;}
+  // Show only the currently selected year — the other years are in the dropdown above
   host.innerHTML=years.map((y,i)=>{
+    if(y!==_tkYear)return '';
     const a=tasks.filter(t=>(t.day||'').slice(0,4)===y);
     const d=a.filter(t=>t.status==='done').length;
     const p=a.filter(t=>t.status==='partial').length;
     const n=a.filter(t=>t.status==='pending').length;
     const gem=gems[i%gems.length];
-    const active=(y===_tkYear)?' is-active':'';
-    return `<button type="button" class="tk-year-tab ${gem}${active}" onclick="tkSelectYear('${y}')">
-      <div class="ty-head"><span class="ty-y">${y}</span></div>
+    const curSt=window._tkStatus||'all';
+    const on=(k)=>curSt===k?' is-on':'';
+    return `<div class="tk-year-tab ${gem} is-active is-single">
+      <div class="ty-head"><span class="ty-y">${y}</span>${curSt!=='all'?`<button type="button" class="ty-clear" onclick="tkSetStatus('all')" title="إلغاء الفلترة">×</button>`:''}</div>
       <div class="ty-stats">
-        <span class="ty-st"><b>${a.length}</b><em>إجمالي</em></span>
-        <span class="ty-st s-done"><b>${d}</b><em>منجزة</em></span>
-        <span class="ty-st s-pen"><b>${n}</b><em>غير منجزة</em></span>
-        <span class="ty-st s-par"><b>${p}</b><em>جزئية</em></span>
+        <button type="button" class="ty-st${on('all')}" onclick="tkSetStatus('all')"><b>${a.length}</b><em>إجمالي</em></button>
+        <button type="button" class="ty-st s-done${on('done')}" onclick="tkSetStatus('done')"><b>${d}</b><em>منجزة</em></button>
+        <button type="button" class="ty-st s-pen${on('pending')}" onclick="tkSetStatus('pending')"><b>${n}</b><em>غير منجزة</em></button>
+        <button type="button" class="ty-st s-par${on('partial')}" onclick="tkSetStatus('partial')"><b>${p}</b><em>جزئية</em></button>
       </div>
-    </button>`;
+    </div>`;
   }).join('');
 }
 function goToTask(id){
@@ -4869,7 +4873,10 @@ function renderTasks(){
     yrSel.value=prev||'all';
     _tkYear=yrSel.value;
   }
-  const yrTasks=_tkYear==='all'?tasks:tasks.filter(t=>{const d=(t.day||t.completedDay||'');return d.slice(0,4)===_tkYear;});
+  let yrTasks=_tkYear==='all'?tasks:tasks.filter(t=>{const d=(t.day||t.completedDay||'');return d.slice(0,4)===_tkYear;});
+  // Optional status filter set by clicking a stat pill
+  const _st=window._tkStatus;
+  if(_st && _st!=='all'){yrTasks=yrTasks.filter(t=>t.status===_st);}
   const total=yrTasks.length,done=yrTasks.filter(t=>t.status==='done').length,rem=total-done;
   const pct=total?Math.round(done/total*100):0;
   const partial=yrTasks.filter(t=>t.status==='partial').length;
@@ -4950,9 +4957,14 @@ function renderTasks(){
   const showYearHeads=(_tkYear==='all');
   // Count per year across the whole filtered set (for header labels)
   const yearCounts={};if(showYearHeads){sorted.forEach(t=>{const y=(t.day||t.completedDay||'').slice(0,4);if(/^\d{4}$/.test(y))yearCounts[y]=(yearCounts[y]||0)+1;});}
+  // Per-year running counter so each year restarts at 1
+  const yrSeq={};
   let lastYr=null;
   tbody.innerHTML=slice.map((t,i)=>{
     const st=t.status;
+    const yKey=(t.day||t.completedDay||'').slice(0,4)||'no';
+    yrSeq[yKey]=(yrSeq[yKey]||0)+1;
+    const seqNum=yrSeq[yKey];
     let head='';
     if(showYearHeads){
       const y=(t.day||t.completedDay||'').slice(0,4);
@@ -4960,7 +4972,7 @@ function renderTasks(){
       if(yLbl!==lastYr){lastYr=yLbl;const canClick=/^\d{4}$/.test(y);head=`<button type="button" class="tk-year-head" ${canClick?`onclick="_tkYear='${y}';_tkYearTouched=true;const s=document.getElementById('tkYearFilter');if(s)s.value='${y}';_tkPage=0;tkUpdateLock();renderTasks();"`:''} title="${canClick?'اعرض مهام هذه السنة فقط':''}"><span class="tk-year-head-lbl">${yLbl}</span><span class="tk-year-head-cnt">${(yearCounts[y]||0)} مهمة</span>${canClick?'<i class="fa-solid fa-filter tk-year-head-ic"></i>':''}</button>`;}
     }
     return head+`<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}" data-task-id="${t.id}" id="taskRow-${t.id}">
-      <span class="tk-seq">${start+i+1}</span>
+      <span class="tk-seq">${seqNum}</span>
       <div class="tk-title"><span class="tk-title-text">${t.title}</span><small onclick="editTaskTitle(${t.id})" style="cursor:pointer">عدّل</small>${t.note?`<span class="tk-note-inline">${t.note}</span>`:''}</div>
       <span class="tk-date" onclick="editTaskDate(${t.id})" title="اضغط لتغيير التاريخ" style="cursor:pointer">${_shortDate(t.day)}</span>
       <button class="tk-ck ${st==='done'?'on-done':''}" onclick="setTaskStatus(${t.id},'${st==='done'?'pending':'done'}')" title="تمت">✓</button>
@@ -5939,7 +5951,9 @@ body::after{opacity:.1;filter:none}
 .tk-poster-stats .s-pen .st-n{color:#C1272D}
 .tk-poster-stats .s-par .st-n{color:#B45309}
 /* Year tabs bar (merged with stats) */
-.tk-year-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:14px 4px 6px}
+.tk-year-tabs{display:flex;justify-content:center;gap:14px;padding:14px 4px 6px}
+.tk-year-tab.is-single{min-width:min(720px,100%);cursor:default}
+.tk-year-tab.is-single:hover{transform:none;filter:none}
 .tk-year-tab{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.35) !important;cursor:pointer;transition:all .18s ease;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;font-weight:800;opacity:1;filter:none;text-align:center}
 .tk-year-tab:not(.is-active){opacity:.6;filter:saturate(.8)}
 .tk-year-tab:hover{transform:translateY(-2px);filter:brightness(1.08)}
