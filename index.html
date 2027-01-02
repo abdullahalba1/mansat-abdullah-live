@@ -5821,7 +5821,12 @@ body::after{opacity:.1;filter:none}
 .qc-pearl .tk-yrlbl-big{color:#0E7A5F}
 /* Year stat strip — proper glass cards */
 .tk-year-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:4px 2px 16px;padding:0;font-family:'Rubik','Inter',sans-serif}
-.tk-year-stats .st{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;border-radius:16px;background:rgba(255,255,255,.35);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border:1px solid rgba(255,255,255,.55);box-shadow:0 6px 18px rgba(0,0,0,.06),inset 0 1px 0 rgba(255,255,255,.85);text-align:center;overflow:hidden}
+.tk-year-stats .st{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;border-radius:16px;background:rgba(255,255,255,.22);backdrop-filter:blur(22px) saturate(200%);-webkit-backdrop-filter:blur(22px) saturate(200%);border:1px solid rgba(255,255,255,.5);box-shadow:0 10px 24px rgba(0,0,0,.12),0 2px 4px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.15);text-align:center;overflow:hidden}
+.tk-year-stats .st::after{content:'';position:absolute;top:0;left:0;right:0;height:45%;background:linear-gradient(180deg,rgba(255,255,255,.4),transparent);pointer-events:none;border-radius:16px 16px 0 0;z-index:0}
+.tk-year-stats .s-done{background:rgba(14,122,95,.18);border-color:rgba(14,122,95,.45)}
+.tk-year-stats .s-pen{background:rgba(139,30,30,.18);border-color:rgba(139,30,30,.45)}
+.tk-year-stats .s-par{background:rgba(198,124,0,.2);border-color:rgba(198,124,0,.45)}
+.tk-year-stats .s-tot{background:rgba(26,26,26,.1);border-color:rgba(26,26,26,.3)}
 .tk-year-stats .st-n{position:relative;z-index:1;font-size:28px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
 .tk-year-stats .st-l{position:relative;z-index:1;font-size:11px;opacity:.78;font-weight:700;letter-spacing:.3px}
 .tk-year-stats .s-tot .st-n{color:#1a1a1a}
