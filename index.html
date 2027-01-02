@@ -5847,12 +5847,21 @@ body::after{opacity:.1;filter:none}
 .tk-year-head:first-child{margin-top:0}
 /* Year tabs bar */
 .tk-year-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px 4px;margin-bottom:6px}
-.tk-year-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);cursor:pointer;transition:all .18s ease;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;font-size:14px;font-weight:700;opacity:.55;filter:saturate(.7)}
-.tk-year-tab:hover{opacity:.85;transform:translateY(-1px)}
-.tk-year-tab.is-active{opacity:1;filter:none;box-shadow:0 6px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.4);transform:translateY(-1px)}
+.tk-year-tab{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35) !important;cursor:pointer;transition:all .18s ease;font-family:'Thmanyah Sans','Rubik','Inter',sans-serif;font-size:14px;font-weight:800;opacity:1;filter:none}
+.tk-year-tab:not(.is-active){opacity:.9}
+.tk-year-tab:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.tk-year-tab.is-active{opacity:1;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.5),0 0 0 2px rgba(255,255,255,.4);transform:translateY(-1px);font-weight:900}
 .tk-year-tab .ty-y{font-size:16px;font-weight:900;letter-spacing:.5px;font-variant-numeric:tabular-nums}
-.tk-year-tab .ty-c{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.25);font-variant-numeric:tabular-nums}
-.qc-pearl.tk-year-tab .ty-c{background:rgba(0,0,0,.1)}
+.tk-year-tab .ty-c{font-size:12px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-variant-numeric:tabular-nums}
+.qc-pearl.tk-year-tab .ty-c{background:#1a1a1a;color:#fff}
+/* Solid, clear tab backgrounds */
+.tk-year-tab.qc-emerald{background:#0E7A5F !important;color:#fff !important}
+.tk-year-tab.qc-ruby{background:#C1272D !important;color:#fff !important}
+.tk-year-tab.qc-turquoise{background:#40C4C8 !important;color:#0b2e31 !important}
+.tk-year-tab.qc-turquoise .ty-c{background:rgba(11,46,49,.6);color:#fff}
+.tk-year-tab.qc-agate{background:#8B1E1E !important;color:#fff !important}
+.tk-year-tab.qc-iron{background:#6E7278 !important;color:#fff !important}
+.tk-year-tab.qc-pearl{background:#F5F1E8 !important;color:#1a1a1a !important}
 /* Year filter lock button */
 .tk-year-lock{display:inline-flex !important;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;background:#dc2626 !important;color:#fff !important;border:1px solid rgba(255,255,255,.4) !important;cursor:pointer;transition:all .18s ease;padding:0;box-shadow:0 0 0 2px rgba(220,38,38,.25);line-height:1}
 .tk-lock-glyph{font-size:15px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
