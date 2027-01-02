@@ -1145,12 +1145,26 @@ select option{background:#fff;color:#000}
       }
       function _mansatCollect(){
         var data={_mansat:1,_date:new Date().toISOString()};
-        // Flush in-memory arrays into localStorage so the backup captures the
-        // latest edits the user made in this session before downloading.
-        try{if(typeof tasks!=='undefined'&&Array.isArray(tasks))localStorage.setItem('atyaf_tasks',JSON.stringify(tasks));}catch(e){}
-        try{if(typeof scheduled!=='undefined'&&Array.isArray(scheduled))localStorage.setItem('atyaf_scheduled',JSON.stringify(scheduled));}catch(e){}
-        try{if(typeof accounts!=='undefined'&&Array.isArray(accounts))localStorage.setItem('atyaf_accounts',JSON.stringify(accounts));}catch(e){}
-        try{if(typeof videos!=='undefined'&&Array.isArray(videos))localStorage.setItem('atyaf_videos',JSON.stringify(videos));}catch(e){}
+        // Flush every known in-memory state into localStorage so the backup
+        // captures the latest of every section (Tasks, Channel, Scheduled,
+        // Accounts, Schedule, Achievements, Segments, Channel goals, …) —
+        // not just what the current view happened to persist.
+        function flush(key,val,isArr){
+          try{
+            if(typeof val==='undefined')return;
+            if(isArr && !Array.isArray(val))return;
+            localStorage.setItem(key,JSON.stringify(val));
+          }catch(e){}
+        }
+        try{flush('atyaf_tasks',typeof tasks!=='undefined'?tasks:undefined,true);}catch(e){}
+        try{flush('atyaf_scheduled',typeof scheduled!=='undefined'?scheduled:undefined,true);}catch(e){}
+        try{flush('atyaf_accounts',typeof accounts!=='undefined'?accounts:undefined,true);}catch(e){}
+        try{flush('atyaf_videos',typeof videos!=='undefined'?videos:undefined,true);}catch(e){}
+        try{flush('atyaf_achievements',typeof achievements!=='undefined'?achievements:undefined,true);}catch(e){}
+        try{flush('atyaf_segments',typeof segments!=='undefined'?segments:undefined,true);}catch(e){}
+        try{flush('atyaf_channel',typeof channel!=='undefined'?channel:undefined,false);}catch(e){}
+        // Collect every stored atyaf_* key, skipping transient or session-only
+        // keys (auth secret, per-key timestamps).
         try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('atyaf_')===0&&k!=='atyaf_ai_key'&&k.slice(-3)!=='__t')data[k]=localStorage.getItem(k);}}catch(e){}
         return data;
       }
