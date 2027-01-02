@@ -4826,7 +4826,7 @@ function renderTasks(){
     if(showYearHeads){
       const y=(t.day||t.completedDay||'').slice(0,4);
       const yLbl=/^\d{4}$/.test(y)?y:'بدون تاريخ';
-      if(yLbl!==lastYr){lastYr=yLbl;head=`<div class="tk-year-head"><span class="tk-year-head-lbl">${yLbl}</span><span class="tk-year-head-cnt">${(yearCounts[y]||0)} مهمة</span></div>`;}
+      if(yLbl!==lastYr){lastYr=yLbl;const canClick=/^\d{4}$/.test(y);head=`<button type="button" class="tk-year-head" ${canClick?`onclick="_tkYear='${y}';const s=document.getElementById('tkYearFilter');if(s)s.value='${y}';_tkPage=0;renderTasks();"`:''} title="${canClick?'اعرض مهام هذه السنة فقط':''}"><span class="tk-year-head-lbl">${yLbl}</span><span class="tk-year-head-cnt">${(yearCounts[y]||0)} مهمة</span>${canClick?'<i class="fa-solid fa-filter tk-year-head-ic"></i>':''}</button>`;}
     }
     return head+`<div class="tk-card ${st==='done'?'done':''}" data-tk-id="${t.id}" data-task-id="${t.id}" id="taskRow-${t.id}">
       <span class="tk-seq">${start+i+1}</span>
@@ -5783,10 +5783,13 @@ body::after{opacity:.1;filter:none}
 .qc-card.qc-turquoise input,.qc-card.qc-turquoise select,.qc-card.qc-turquoise textarea{background:rgba(255,255,255,.85) !important;color:#08323a !important;border:1px solid rgba(8,50,58,.25) !important}
 .qc-card.qc-turquoise .primary-btn{background:#08323a !important;color:#fff !important;border:none}
 /* Year section headers inside the tasks table */
-.tk-year-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 2px 6px;padding:8px 12px;border-radius:10px;background:linear-gradient(90deg,rgba(14,122,95,.12),transparent);border-right:3px solid #0E7A5F;font-family:'Rubik','Inter',sans-serif}
-.qc-pearl .tk-year-head{background:linear-gradient(90deg,rgba(14,122,95,.18),transparent);color:#0E7A5F}
+.tk-year-head{display:flex;align-items:center;gap:10px;margin:14px 2px 6px;padding:10px 14px;border-radius:12px;background:linear-gradient(90deg,rgba(14,122,95,.14),rgba(14,122,95,.04));border:1px solid rgba(14,122,95,.3);border-right:3px solid #0E7A5F;font-family:'Rubik','Inter',sans-serif;cursor:pointer;width:100%;text-align:right;transition:all .15s ease;color:#0E7A5F;font-size:inherit}
+.tk-year-head:hover{background:linear-gradient(90deg,rgba(14,122,95,.22),rgba(14,122,95,.08));transform:translateX(-2px);box-shadow:0 4px 10px rgba(14,122,95,.15)}
+.tk-year-head:active{transform:translateX(0)}
+.qc-pearl .tk-year-head{background:linear-gradient(90deg,rgba(14,122,95,.16),rgba(14,122,95,.03));color:#0E7A5F}
 .tk-year-head-lbl{font-size:16px;font-weight:800;letter-spacing:.5px;color:#0E7A5F}
-.tk-year-head-cnt{font-size:11px;opacity:.75;font-weight:600}
+.tk-year-head-cnt{font-size:11px;opacity:.75;font-weight:600;margin-right:auto}
+.tk-year-head-ic{font-size:11px;opacity:.6;color:#0E7A5F}
 .tk-year-head:first-child{margin-top:0}
 /* Export menu popup */
 .qc-menu{position:absolute;background:#141414;color:#eee;border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:6px;min-width:180px;box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:1000;font-size:13px}
