@@ -3512,11 +3512,24 @@ let _tkPage=0;const _TK_PER_PAGE=25;
 function tkPage(dir){
   const years=[...new Set(tasks.map(t=>(t.day||t.completedDay||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort((a,b)=>b-a);
   if(!years.length){renderTasks();return;}
-  let idx=(window._tkYear&&window._tkYear!=='all')?years.indexOf(window._tkYear):-1;
-  if(idx<0)idx=0; else idx=Math.max(0,Math.min(years.length-1,idx+(dir>0?-1:1)));
-  window._tkYear=years[idx];
-  window._tkYearTouched=true;
-  const sel=document.getElementById('tkYearFilter');if(sel)sel.value=years[idx];
+  const cur=window._tkYear;
+  // Page order: gallery (all) → years[0] → years[1] → ...
+  // dir<0 means "التالي" (next), dir>0 means "السابق" (previous)
+  const step=(dir>0?-1:1);
+  if(cur==='all'){
+    if(step>0){window._tkYear=years[0];window._tkYearTouched=true;}
+    else return; // already at gallery, no previous
+  } else {
+    const idx=years.indexOf(cur);
+    if(idx<0){window._tkYear=years[0];window._tkYearTouched=true;}
+    else {
+      const next=idx+step;
+      if(next<0){window._tkYear='all';window._tkYearTouched=false;}
+      else if(next>=years.length)return; // at last year
+      else {window._tkYear=years[next];window._tkYearTouched=true;}
+    }
+  }
+  const sel=document.getElementById('tkYearFilter');if(sel)sel.value=window._tkYear;
   try{tkUpdateLock();}catch(e){}
   renderTasks();
 }
@@ -4889,7 +4902,7 @@ function renderTasks(){
       if(gridHead)gridHead.style.display='none';
       if(tbody)tbody.style.display='none';
       if(back)back.style.display='none';
-      if(pager)pager.style.display='none';
+      if(pager)pager.style.display='';
       if(center)center.style.display='none';
       if(stats)stats.style.display='none';
       return;
